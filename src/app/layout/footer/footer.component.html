@@ -1,0 +1,18 @@
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__top">
+      <a class="brand" routerLink="/">
+        <span class="brand__mark pixel-corners">&lt;/&gt;</span>
+        <span class="brand__name">{{ profile.name }}</span>
+      </a>
+
+      <app-social-links [github]="profile.socials.github" [linkedin]="profile.socials.linkedin" [email]="profile.socials.email" />
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>{{ year }} {{ profile.name }}. {{ 'footer.rights' | t }}</p>
+      <p>{{ 'footer.builtWith' | t }}</p>
+      <a class="back-to-top" routerLink="/">{{ 'footer.backToTop' | t }}</a>
+    </div>
+  </div>
+</footer>

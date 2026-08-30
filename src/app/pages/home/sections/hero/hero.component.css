@@ -1,0 +1,116 @@
+:host {
+  display: block;
+}
+
+.hero {
+  position: relative;
+  min-height: min(100vh, 820px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding-top: var(--header-height);
+}
+
+.hero__content-wrap {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 72px;
+}
+
+.hero__content {
+  max-width: 720px;
+  padding: 32px;
+  background: color-mix(in srgb, var(--color-bg-elevated) 85%, transparent);
+  backdrop-filter: blur(6px);
+  transition:
+    background-color var(--transition-atmosphere) ease,
+    border-color var(--transition-atmosphere) ease;
+}
+
+.hero__greeting {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--color-accent);
+}
+
+.hero__name {
+  margin-top: 14px;
+  font-family: var(--font-pixel);
+  font-size: clamp(22px, 5vw, 40px);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.hero__role {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-accent-2);
+}
+
+.hero__tagline {
+  margin-top: 14px;
+  max-width: 56ch;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+.hero__skills {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero__actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero__actions + app-social-links {
+  display: inline-block;
+  margin-top: 24px;
+}
+
+.hero__scroll-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--color-text);
+  opacity: 0.85;
+}
+
+.hero__scroll-arrow {
+  width: 12px;
+  height: 12px;
+  border-right: 3px solid var(--color-text);
+  border-bottom: 3px solid var(--color-text);
+  transform: rotate(45deg);
+  animation: bounce 1.8s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__content {
+    padding: 22px;
+  }
+}

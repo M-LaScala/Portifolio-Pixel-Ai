@@ -1,0 +1,91 @@
+<button
+  type="button"
+  class="atmosphere-fab pixel-frame pixel-corners"
+  (click)="toggle()"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="dialog"
+  [attr.aria-label]="i18n.t('atmosphere.trigger')"
+>
+  <app-pixel-icon name="gear" [dot]="3" />
+</button>
+
+@if (open()) {
+  <div class="atmosphere-backdrop" (click)="close()"></div>
+
+  <div class="atmosphere-popover" role="dialog" [attr.aria-label]="i18n.t('atmosphere.title')">
+    <app-pixel-panel>
+      <header class="popover__header">
+        <div>
+          <span class="eyebrow">{{ 'atmosphere.trigger' | t }}</span>
+          <h3 class="popover__title">{{ 'atmosphere.title' | t }}</h3>
+        </div>
+        <button type="button" class="popover__close" (click)="close()" [attr.aria-label]="i18n.t('atmosphere.close')">
+          <app-pixel-icon name="close" [dot]="2" />
+        </button>
+      </header>
+
+      <p class="popover__subtitle">{{ 'atmosphere.subtitle' | t }}</p>
+
+      <div class="picker-group">
+        <span class="picker-label">{{ 'atmosphere.timeLabel' | t }}</span>
+        <div class="picker-options">
+          @for (time of times; track time) {
+            <button
+              type="button"
+              class="picker-btn"
+              [class.is-active]="atmosphere.time() === time"
+              (click)="atmosphere.setTime(time)"
+            >
+              <app-pixel-icon [name]="time === 'day' ? 'sun' : 'moon'" [dot]="2" />
+              <span>{{ ('atmosphere.' + time) | t }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="picker-group">
+        <span class="picker-label">{{ 'atmosphere.seasonLabel' | t }}</span>
+        <div class="picker-options">
+          @for (season of seasons; track season) {
+            <button
+              type="button"
+              class="picker-btn"
+              [class.is-active]="atmosphere.season() === season"
+              (click)="atmosphere.setSeason(season)"
+            >
+              <span>{{ ('atmosphere.' + season) | t }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="picker-group">
+        <span class="picker-label">{{ 'atmosphere.weatherLabel' | t }}</span>
+        <div class="picker-options">
+          @for (weather of atmosphere.availableWeather(); track weather) {
+            <button
+              type="button"
+              class="picker-btn"
+              [class.is-active]="atmosphere.weather() === weather"
+              (click)="atmosphere.setWeather(weather)"
+            >
+              <app-pixel-icon [name]="weatherIcons[weather]" [dot]="2" />
+              <span>{{ ('atmosphere.' + weather) | t }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <footer class="popover__footer">
+        <button type="button" class="pixel-btn" [class.is-active]="atmosphere.auto()" (click)="atmosphere.enableAuto()">
+          <app-pixel-icon name="dice" [dot]="2" />
+          {{ 'atmosphere.autoMode' | t }}
+        </button>
+        <button type="button" class="pixel-btn pixel-btn--ghost" (click)="atmosphere.randomize()">
+          {{ 'atmosphere.randomize' | t }}
+        </button>
+      </footer>
+      <p class="popover__hint">{{ 'atmosphere.autoHint' | t }}</p>
+    </app-pixel-panel>
+  </div>
+}

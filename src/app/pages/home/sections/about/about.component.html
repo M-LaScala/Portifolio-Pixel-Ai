@@ -1,0 +1,61 @@
+<section class="about section" id="about">
+  <div class="container">
+    <app-section-heading [kicker]="'about.kicker' | t" [heading]="'about.title' | t" [lead]="profile.summary[i18n.lang()]" />
+
+    <div class="about__grid">
+      <app-pixel-panel>
+        <h3 class="about__card-title">
+          <app-pixel-icon name="pin" [dot]="2" />
+          {{ 'about.educationTitle' | t }}
+        </h3>
+        <ul class="about__list">
+          @for (item of profile.education; track item.period) {
+            <li>
+              <strong>{{ item.title[i18n.lang()] }}</strong>
+              <span>{{ item.place[i18n.lang()] }} · {{ item.period }}</span>
+            </li>
+          }
+        </ul>
+      </app-pixel-panel>
+
+      <app-pixel-panel>
+        <h3 class="about__card-title">
+          <app-pixel-icon name="gear" [dot]="2" />
+          {{ 'about.experienceTitle' | t }}
+        </h3>
+        <ul class="about__list">
+          @for (item of profile.experience; track item.period) {
+            <li>
+              <strong>{{ item.title[i18n.lang()] }}</strong>
+              <span>{{ item.place[i18n.lang()] }} · {{ item.period }}</span>
+            </li>
+          }
+        </ul>
+      </app-pixel-panel>
+
+      <app-pixel-panel>
+        <h3 class="about__card-title">
+          <app-pixel-icon name="leaf" [dot]="2" />
+          {{ 'about.interestsTitle' | t }}
+        </h3>
+        <ul class="about__tags">
+          @for (interest of profile.interests; track interest.en) {
+            <li><app-tag-chip [label]="interest[i18n.lang()]" /></li>
+          }
+        </ul>
+      </app-pixel-panel>
+
+      <app-pixel-panel>
+        <h3 class="about__card-title">
+          <app-pixel-icon name="check" [dot]="2" />
+          {{ 'about.focusTitle' | t }}
+        </h3>
+        <ul class="about__tags">
+          @for (focus of profile.focusAreas; track focus) {
+            <li><app-tag-chip [label]="focus" /></li>
+          }
+        </ul>
+      </app-pixel-panel>
+    </div>
+  </div>
+</section>

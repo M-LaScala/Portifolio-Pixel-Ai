@@ -1,0 +1,29 @@
+:host {
+  display: inline-flex;
+}
+
+.lang-switch {
+  display: inline-flex;
+  border: 2px solid var(--color-border);
+}
+
+.lang-switch__option {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  padding: 8px 10px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast) ease,
+    color var(--transition-fast) ease;
+}
+
+.lang-switch__option + .lang-switch__option {
+  border-left: 2px solid var(--color-border);
+}
+
+.lang-switch__option.is-active {
+  background: var(--color-accent);
+  color: var(--color-bg-elevated);
+}

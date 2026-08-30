@@ -1,0 +1,19 @@
+:host {
+  display: inline-block;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  padding: 6px 8px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--transition-atmosphere) ease,
+    border-color var(--transition-atmosphere) ease,
+    color var(--transition-atmosphere) ease;
+}

@@ -1,0 +1,46 @@
+<div class="scene" aria-hidden="true">
+  <div class="scene__sky"></div>
+
+  @if (atmosphere.time() === 'night') {
+    <div class="scene__stars">
+      @for (star of stars; track star.id) {
+        <span
+          class="star"
+          [style.top.%]="star.top"
+          [style.left.%]="star.left"
+          [style.width.px]="star.size"
+          [style.height.px]="star.size"
+          [style.animation-delay.s]="star.delay"
+        ></span>
+      }
+    </div>
+  }
+
+  <div class="scene__celestial pixel-corners" [class.scene__celestial--glow]="atmosphere.weather() === 'sun'"></div>
+
+  <div class="scene__clouds">
+    @for (cloud of clouds; track cloud.id) {
+      <span
+        class="cloud"
+        [style.top.%]="cloud.top"
+        [style.width.px]="cloud.width"
+        [style.height.px]="cloud.width * 0.3"
+        [style.animation-duration.s]="cloud.duration"
+        [style.animation-delay.s]="cloud.delay"
+      ></span>
+    }
+  </div>
+
+  <div class="scene__hills"></div>
+
+  <div class="scene__trees">
+    @for (tree of trees; track tree.id) {
+      <span class="tree" [style.left.%]="tree.left" [style.scale]="tree.scale">
+        <span class="tree__canopy"></span>
+        <span class="tree__trunk"></span>
+      </span>
+    }
+  </div>
+
+  <div class="scene__ground"></div>
+</div>

@@ -1,0 +1,55 @@
+:host {
+  display: block;
+}
+
+.about__grid {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.about__card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--color-accent);
+}
+
+.about__list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.about__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.about__list strong {
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.about__list span {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.about__tags {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .about__grid {
+    grid-template-columns: 1fr;
+  }
+}

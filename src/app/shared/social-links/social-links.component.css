@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.social-links {
+  display: flex;
+  gap: 12px;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition:
+    color var(--transition-fast) ease,
+    transform var(--transition-fast) ease,
+    background-color var(--transition-atmosphere) ease;
+}
+
+.social-link:hover,
+.social-link:focus-visible {
+  color: var(--color-accent);
+  transform: translateY(-3px);
+}

@@ -1,0 +1,248 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.scene__sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--color-sky-top), var(--color-sky-bottom));
+  transition: background-color var(--transition-atmosphere) ease;
+}
+
+:host-context([data-weather='rain']) .scene__sky {
+  filter: saturate(0.6) brightness(0.88);
+}
+
+.scene__stars {
+  position: absolute;
+  inset: 0;
+}
+
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.scene__celestial {
+  position: absolute;
+  top: 12%;
+  right: 14%;
+  width: 64px;
+  height: 64px;
+  background: var(--color-accent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  transition:
+    background-color var(--transition-atmosphere) ease,
+    box-shadow var(--transition-atmosphere) ease;
+}
+
+.scene__celestial--glow {
+  box-shadow: 0 0 70px 12px color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+
+.scene__clouds {
+  position: absolute;
+  inset: 0;
+}
+
+.cloud {
+  position: absolute;
+  left: -180px;
+  border-radius: 40px;
+  background: color-mix(in srgb, var(--color-bg-elevated) 80%, var(--color-sky-bottom));
+  opacity: 0.85;
+  animation-name: drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  transition: background-color var(--transition-atmosphere) ease;
+}
+
+.cloud::before,
+.cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud::before {
+  width: 55%;
+  height: 220%;
+  top: -110%;
+  left: 12%;
+}
+
+.cloud::after {
+  width: 65%;
+  height: 260%;
+  top: -140%;
+  right: 8%;
+}
+
+@keyframes drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 130vw 0;
+  }
+}
+
+.scene__hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 88px;
+  height: 130px;
+  opacity: 0.55;
+  background: color-mix(in srgb, var(--color-ground) 55%, black);
+  clip-path: polygon(
+    0% 100%,
+    0% 45%,
+    10% 58%,
+    20% 32%,
+    32% 52%,
+    45% 22%,
+    58% 48%,
+    70% 26%,
+    82% 50%,
+    92% 30%,
+    100% 46%,
+    100% 100%
+  );
+  transition: background-color var(--transition-atmosphere) ease;
+}
+
+.scene__trees {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 68px;
+  height: 120px;
+  pointer-events: none;
+}
+
+.tree {
+  position: absolute;
+  bottom: 0;
+  width: 40px;
+  height: 110px;
+}
+
+.tree__trunk {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 10px;
+  height: 34px;
+  background: #4a3826;
+}
+
+.tree__canopy {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  translate: -50% 0;
+  width: 40px;
+  height: 62px;
+  background: var(--color-tree);
+  clip-path: polygon(
+    50% 0%,
+    15% 38%,
+    32% 38%,
+    0% 72%,
+    24% 72%,
+    8% 100%,
+    92% 100%,
+    76% 72%,
+    100% 72%,
+    68% 38%,
+    85% 38%
+  );
+  transform-origin: bottom center;
+  animation: sway 5s ease-in-out infinite;
+  transition: background-color var(--transition-atmosphere) ease;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+  50% {
+    rotate: 3deg;
+  }
+}
+
+:host-context([data-season='winter']) .tree__canopy::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  translate: -50% 0;
+  width: 80%;
+  height: 14px;
+  background: #f4f9fc;
+  clip-path: polygon(0 100%, 10% 35%, 30% 70%, 50% 15%, 70% 70%, 90% 35%, 100% 100%);
+}
+
+:host-context([data-season='spring']) .tree__canopy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, #f7b8d1 2.5px, transparent 3px);
+  background-size: 13px 13px;
+  opacity: 0.9;
+}
+
+.scene__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  background: var(--color-ground);
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-ground) 82%, black) 0 8px,
+    transparent 8px 16px
+  );
+  transition: background-color var(--transition-atmosphere) ease;
+}
+
+@media (max-width: 720px) {
+  .scene__hills {
+    height: 90px;
+  }
+
+  .tree {
+    width: 30px;
+  }
+
+  .scene__celestial {
+    width: 44px;
+    height: 44px;
+  }
+}

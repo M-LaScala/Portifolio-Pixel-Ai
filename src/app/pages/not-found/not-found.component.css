@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-height));
+  padding: 48px 20px;
+}
+
+.not-found__panel {
+  max-width: 420px;
+  text-align: center;
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  background: var(--color-bg-elevated);
+}
+
+.not-found__title {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--color-text);
+}
+
+.not-found__description {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}

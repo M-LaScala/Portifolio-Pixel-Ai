@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+.heading--center {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.section-lead--center {
+  margin-left: auto;
+  margin-right: auto;
+}
