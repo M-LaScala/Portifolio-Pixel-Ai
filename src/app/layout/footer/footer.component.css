@@ -32,16 +32,6 @@
   color: var(--color-text);
 }
 
-.brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  background: var(--color-accent);
-  color: var(--color-bg-elevated);
-}
-
 .site-footer__bottom {
   margin-top: 24px;
   display: flex;

@@ -33,16 +33,6 @@
   flex-shrink: 0;
 }
 
-.brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: var(--color-accent);
-  color: var(--color-bg-elevated);
-}
-
 .site-header__actions {
   display: flex;
   align-items: center;

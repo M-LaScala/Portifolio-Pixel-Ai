@@ -2,9 +2,9 @@ import { TranslationDictionary } from '../translation.model';
 
 export const en: TranslationDictionary = {
   meta: {
-    title: 'Alex Silva · Pixel Portfolio',
+    title: 'Matheus La Scala · Pixel Portfolio',
     description:
-      'Developer portfolio with a pixel-art visual identity and a living atmosphere system that shifts with time of day, season and weather.'
+      'Back-end developer portfolio with a pixel-art visual identity and a living atmosphere system that shifts with time of day, season and weather.'
   },
   nav: {
     home: 'Home',
@@ -17,8 +17,8 @@ export const en: TranslationDictionary = {
   },
   hero: {
     greeting: "Hi, I'm",
-    name: 'Alex Silva',
-    pixelBadge: 'full-stack developer',
+    name: 'Matheus La Scala',
+    pixelBadge: 'back-end developer',
     viewProjects: 'View projects',
     contactMe: 'Get in touch',
     resume: 'Resume',
@@ -28,7 +28,7 @@ export const en: TranslationDictionary = {
     kicker: 'About me',
     title: 'A little of my story',
     lead:
-      "I'm a developer who loves turning ideas into solid, accessible digital experiences with personality. I enjoy mixing software engineering with a bit of art — this portfolio is proof of that.",
+      "I'm a back-end developer experienced in C#/.NET, REST APIs and Oracle PL/SQL, passionate about building solid integrations and enterprise systems. I enjoy mixing software engineering with a bit of art — this portfolio is proof of that.",
     educationTitle: 'Education',
     experienceTitle: 'Experience',
     interestsTitle: 'Interests',

@@ -12,7 +12,6 @@ export interface ProjectItem {
   featured?: boolean;
 }
 
-// Placeholder content — replace with your real projects.
 export const PROJECTS: ProjectItem[] = [
   {
     id: 'pixel-portfolio',
@@ -22,39 +21,7 @@ export const PROJECTS: ProjectItem[] = [
       en: 'This very portfolio: an Angular site with a pixel-art identity and a dynamic weather/season atmosphere.'
     },
     tags: ['Angular', 'TypeScript', 'CSS'],
-    githubUrl: 'https://github.com/your-username/pixel-portfolio',
+    githubUrl: 'https://github.com/M-LaScala/Portifolio-Pixel-Ai',
     featured: true
-  },
-  {
-    id: 'task-quest',
-    title: 'TaskQuest',
-    description: {
-      pt: 'Aplicativo de produtividade gamificado, onde tarefas concluídas rendem experiência e recompensas.',
-      en: 'Gamified productivity app where completed tasks grant experience points and rewards.'
-    },
-    tags: ['Angular', 'Node.js', 'MongoDB'],
-    githubUrl: 'https://github.com/your-username/task-quest',
-    liveUrl: 'https://task-quest.example.com'
-  },
-  {
-    id: 'weather-hud',
-    title: 'Weather HUD',
-    description: {
-      pt: 'Dashboard de clima em tempo real com uma interface inspirada em HUDs de jogos retrô.',
-      en: 'Real-time weather dashboard with an interface inspired by retro game HUDs.'
-    },
-    tags: ['TypeScript', 'REST API', 'Chart.js'],
-    githubUrl: 'https://github.com/your-username/weather-hud'
-  },
-  {
-    id: 'devlog-cms',
-    title: 'Devlog CMS',
-    description: {
-      pt: 'Micro-CMS para blogs pessoais de desenvolvedores, com foco em performance e simplicidade.',
-      en: 'Micro-CMS for developer personal blogs, focused on performance and simplicity.'
-    },
-    tags: ['Node.js', 'Express', 'SQLite'],
-    githubUrl: 'https://github.com/your-username/devlog-cms',
-    liveUrl: 'https://devlog-cms.example.com'
   }
 ];

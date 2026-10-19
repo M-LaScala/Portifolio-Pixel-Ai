@@ -2,9 +2,9 @@ import { TranslationDictionary } from '../translation.model';
 
 export const pt: TranslationDictionary = {
   meta: {
-    title: 'Alex Silva · Portfólio Pixel',
+    title: 'Matheus La Scala · Portfólio Pixel',
     description:
-      'Portfólio de desenvolvedor(a) com identidade visual em pixel art e um sistema de atmosfera que muda com o tempo, a estação e o clima.'
+      'Portfólio de desenvolvedor back-end com identidade visual em pixel art e um sistema de atmosfera que muda com o tempo, a estação e o clima.'
   },
   nav: {
     home: 'Início',
@@ -17,8 +17,8 @@ export const pt: TranslationDictionary = {
   },
   hero: {
     greeting: 'Olá, eu sou',
-    name: 'Alex Silva',
-    pixelBadge: 'desenvolvedor(a) full-stack',
+    name: 'Matheus La Scala',
+    pixelBadge: 'desenvolvedor back-end',
     viewProjects: 'Ver projetos',
     contactMe: 'Falar comigo',
     resume: 'Currículo',
@@ -28,7 +28,7 @@ export const pt: TranslationDictionary = {
     kicker: 'Sobre mim',
     title: 'Um pouco da minha história',
     lead:
-      'Sou desenvolvedor(a) apaixonado(a) por transformar ideias em experiências digitais sólidas, acessíveis e com personalidade. Gosto de misturar engenharia de software com um pouco de arte — este portfólio é prova disso.',
+      'Sou desenvolvedor back-end com experiência em C#/.NET, APIs REST e Oracle PL/SQL, apaixonado por construir integrações e sistemas corporativos sólidos. Gosto de misturar engenharia de software com um pouco de arte — este portfólio é prova disso.',
     educationTitle: 'Formação',
     experienceTitle: 'Experiência',
     interestsTitle: 'Interesses',

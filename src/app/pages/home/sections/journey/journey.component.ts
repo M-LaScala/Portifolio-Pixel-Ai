@@ -16,6 +16,9 @@ import { TagChipComponent } from '../../../../shared/ui/tag-chip/tag-chip.compon
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class JourneyComponent {
-  protected readonly journey = JOURNEY;
+  protected readonly tracks = (['work', 'education'] as const).map(kind => ({
+    kind,
+    items: JOURNEY.filter(item => item.kind === kind).sort((a, b) => a.start.localeCompare(b.start))
+  }));
   protected readonly i18n = inject(I18nService);
 }

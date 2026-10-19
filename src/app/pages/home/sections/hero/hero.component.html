@@ -19,7 +19,7 @@
         <app-pixel-button href="#contact" variant="ghost">{{ 'hero.contactMe' | t }}</app-pixel-button>
         <app-pixel-button
           [href]="profile.resume[i18n.lang()]"
-          [download]="'resume-' + i18n.lang()"
+          [download]="'CV - Matheus La Scala - ' + i18n.lang().toUpperCase() + '.pdf'"
           [external]="true"
           variant="ghost"
         >

@@ -1,5 +1,10 @@
 :host {
-  display: inline-block;
+  display: inline-flex;
+}
+
+.pixel-btn {
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 button:disabled {

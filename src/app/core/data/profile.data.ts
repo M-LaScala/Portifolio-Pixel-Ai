@@ -21,51 +21,78 @@ export interface ProfileData {
   focusAreas: string[];
 }
 
-// Placeholder content — replace with your real information.
 export const PROFILE: ProfileData = {
-  name: 'Alex Silva',
-  role: { pt: 'Desenvolvedor(a) Full-Stack', en: 'Full-Stack Developer' },
+  name: 'Matheus La Scala',
+  role: { pt: 'Desenvolvedor Back-end', en: 'Back-end Developer' },
   tagline: {
-    pt: 'Construindo mundos pixelados na web, um componente de cada vez.',
-    en: 'Building pixelated worlds on the web, one component at a time.'
+    pt: 'Construindo APIs, integrações e sistemas corporativos robustos com C#/.NET e Oracle PL/SQL.',
+    en: 'Building robust APIs, integrations and enterprise systems with C#/.NET and Oracle PL/SQL.'
   },
   summary: {
     pt:
-      'Desenvolvedor(a) full-stack com foco em aplicações web modernas, acessíveis e performáticas. ' +
-      'Curioso(a) por natureza, gosto de explorar a fronteira entre engenharia de software e design ' +
-      'interativo — este portfólio pixelado é um reflexo disso.',
+      'Desenvolvedor de Software desde dezembro de 2020, especializado em C#/.NET, APIs REST e Oracle PL/SQL, ' +
+      'com foco em desenvolvimento backend e integrações entre sistemas e bancos de dados. ' +
+      'Experiência prática em projetos complexos de automação comercial, operações logísticas (WMS AG/AD) ' +
+      'e sistemas corporativos de grande porte.',
     en:
-      'Full-stack developer focused on modern, accessible and performant web applications. ' +
-      "Naturally curious, I love exploring the border between software engineering and interactive " +
-      'design — this pixelated portfolio is a reflection of that.'
+      'Software Developer since December 2020, specialized in C#/.NET, REST APIs and Oracle PL/SQL, ' +
+      'focused on backend development and integrations between systems and databases. ' +
+      'Hands-on experience in complex projects involving retail automation, logistics operations (WMS AG/AD) ' +
+      'and large-scale enterprise systems.'
   },
-  location: { pt: 'Brasil', en: 'Brazil' },
-  email: 'alex.silva@example.com',
-  skills: ['Angular', 'TypeScript', 'Node.js', 'RxJS', 'CSS', 'SQL', 'Git', 'Docker'],
+  location: { pt: 'Santos, São Paulo, Brasil', en: 'Santos, São Paulo, Brazil' },
+  email: 'matheus.lascala02@gmail.com',
+  skills: ['C#', '.NET', 'ASP.NET Core', 'REST APIs', 'Oracle PL/SQL', 'Angular', 'Docker', 'Git'],
   socials: {
-    github: 'https://github.com/your-username',
-    linkedin: 'https://linkedin.com/in/your-username',
-    email: 'mailto:alex.silva@example.com'
+    github: 'https://github.com/M-LaScala',
+    linkedin: 'https://linkedin.com/in/matheuslascala/',
+    email: 'mailto:matheus.lascala02@gmail.com'
   },
-  resume: { pt: 'resume/curriculo-pt.pdf', en: 'resume/resume-en.pdf' },
+  resume: {
+    pt: 'resume/CV%20-%20Matheus%20La%20Scala%20-%20PT.pdf',
+    en: 'resume/CV%20-%20Matheus%20La%20Scala%20-%20EN.pdf'
+  },
   education: [
     {
-      title: { pt: 'Bacharelado em Ciência da Computação', en: 'B.Sc. in Computer Science' },
-      place: { pt: 'Universidade Federal', en: 'Federal University' },
-      period: '2016 – 2020'
+      title: {
+        pt: 'Pós-graduação em Arquitetura de Sistemas .NET com Azure',
+        en: 'Postgraduate in .NET Systems Architecture with Azure'
+      },
+      place: { pt: 'FIAP', en: 'FIAP' },
+      period: '2024 – 2025'
+    },
+    {
+      title: { pt: 'Bacharelado em Sistemas de Informação', en: 'B.Sc. in Information Systems' },
+      place: { pt: 'Universidade Católica de Santos', en: 'Universidade Católica de Santos' },
+      period: '2020 – 2023'
+    },
+    {
+      title: { pt: 'Curso Internacional Intensivo de Inglês', en: 'Intensive International English Course' },
+      place: { pt: 'EC Malta', en: 'EC Malta' },
+      period: '2025'
     }
   ],
   experience: [
     {
-      title: { pt: 'Desenvolvedor(a) Full-Stack', en: 'Full-Stack Developer' },
-      place: { pt: 'Empresa Atual', en: 'Current Company' },
-      period: '2022 – atual'
+      title: { pt: 'Desenvolvedor .NET', en: '.NET Developer' },
+      place: { pt: 'FCamara', en: 'FCamara' },
+      period: '2026 – atual'
+    },
+    {
+      title: { pt: 'Desenvolvedor de Software I', en: 'Software Developer I' },
+      place: { pt: 'Techno Software Ltda', en: 'Techno Software Ltda' },
+      period: '2022 – 2026'
+    },
+    {
+      title: { pt: 'Estagiário de sistemas', en: 'Systems Intern' },
+      place: { pt: 'Brasil Terminal Portuário', en: 'Brasil Terminal Portuário' },
+      period: '2020 – 2022'
     }
   ],
   interests: [
-    { pt: 'Pixel art & game design', en: 'Pixel art & game design' },
-    { pt: 'Acessibilidade web', en: 'Web accessibility' },
-    { pt: 'Open source', en: 'Open source' }
+    { pt: 'Arquitetura de software', en: 'Software architecture' },
+    { pt: 'Integrações e mensageria', en: 'Integrations & messaging' },
+    { pt: 'Banco de dados Oracle', en: 'Oracle databases' }
   ],
-  focusAreas: ['Frontend Architecture', 'Design Systems', 'API Design', 'Performance']
+  focusAreas: ['C# / .NET', 'REST APIs', 'Oracle PL/SQL', 'Clean Architecture']
 };

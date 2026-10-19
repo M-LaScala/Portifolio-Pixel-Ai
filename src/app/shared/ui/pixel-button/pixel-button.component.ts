@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { PixelIconComponent } from '../pixel-icon/pixel-icon.component';
 import { PixelGlyphName } from '../pixel-icon/pixel-icon.glyphs';
@@ -11,7 +12,7 @@ import { PixelGlyphName } from '../pixel-icon/pixel-icon.glyphs';
 @Component({
   selector: 'app-pixel-button',
   standalone: true,
-  imports: [PixelIconComponent],
+  imports: [PixelIconComponent, NgTemplateOutlet],
   templateUrl: './pixel-button.component.html',
   styleUrl: './pixel-button.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

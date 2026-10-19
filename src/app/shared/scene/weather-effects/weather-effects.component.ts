@@ -1,34 +1,27 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  PLATFORM_ID,
+  ViewChild,
+  effect,
+  inject
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { AtmosphereService } from '../../../core/atmosphere/atmosphere.service';
+import { PixelStage } from '../../../core/sprites/pixel-stage';
+import { SpriteAtlasService } from '../../../core/sprites/sprite-atlas';
+import { WeatherRenderer } from './weather-renderer';
 
-interface RainDrop {
-  id: number;
-  left: number;
-  duration: number;
-  delay: number;
-}
-
-interface SnowFlake {
-  id: number;
-  left: number;
-  duration: number;
-  delay: number;
-  size: number;
-  drift: number;
-}
-
-interface FallingLeaf {
-  id: number;
-  left: number;
-  duration: number;
-  delay: number;
-  drift: number;
-  variant: number;
-}
+/** Each sprite pixel is drawn as a 2x2 block on screen. */
+const PIXEL_SCALE = 2;
 
 /**
- * Full-viewport, pointer-events-none ambient layer. Renders the particles for
- * the active weather event so it touches the whole interface, not just the hero.
+ * Full-viewport, pointer-events-none ambient layer. Draws the active weather (rain, snow,
+ * falling leaves, sun glow) from sprite sheets on a canvas so it touches the whole interface.
  */
 @Component({
   selector: 'app-weather-effects',
@@ -37,31 +30,36 @@ interface FallingLeaf {
   styleUrl: './weather-effects.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WeatherEffectsComponent {
-  protected readonly atmosphere = inject(AtmosphereService);
+export class WeatherEffectsComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('canvas', { static: true }) private readonly canvas!: ElementRef<HTMLCanvasElement>;
 
-  protected readonly rainDrops: RainDrop[] = Array.from({ length: 70 }, (_, id) => ({
-    id,
-    left: Math.random() * 100,
-    duration: 0.45 + Math.random() * 0.5,
-    delay: Math.random() * 2
-  }));
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly zone = inject(NgZone);
+  private readonly atmosphere = inject(AtmosphereService);
+  private readonly atlas = inject(SpriteAtlasService);
 
-  protected readonly snowFlakes: SnowFlake[] = Array.from({ length: 55 }, (_, id) => ({
-    id,
-    left: Math.random() * 100,
-    duration: 7 + Math.random() * 8,
-    delay: Math.random() * 10,
-    size: 2 + Math.random() * 3,
-    drift: Math.random() * 50 - 25
-  }));
+  private renderer?: WeatherRenderer;
+  private stage?: PixelStage;
 
-  protected readonly leaves: FallingLeaf[] = Array.from({ length: 28 }, (_, id) => ({
-    id,
-    left: Math.random() * 100,
-    duration: 7 + Math.random() * 6,
-    delay: Math.random() * 10,
-    drift: Math.random() * 70 - 35,
-    variant: id % 3
-  }));
+  constructor() {
+    effect(() => {
+      const current = this.atmosphere.current();
+      if (!this.renderer) return;
+      this.renderer.setAtmosphere(current);
+      requestAnimationFrame(() => this.stage?.redraw());
+    });
+  }
+
+  ngAfterViewInit(): void {
+    if (!this.isBrowser) return;
+    this.renderer = new WeatherRenderer(this.atlas.sheets);
+    this.renderer.setAtmosphere(this.atmosphere.current());
+    this.stage = new PixelStage(this.canvas.nativeElement, PIXEL_SCALE, this.zone, this.renderer);
+    this.stage.start();
+    this.atlas.load().then(() => this.stage?.redraw());
+  }
+
+  ngOnDestroy(): void {
+    this.stage?.destroy();
+  }
 }

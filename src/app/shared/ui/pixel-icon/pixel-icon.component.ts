@@ -10,7 +10,8 @@ import { PIXEL_GLYPHS, PixelGlyphName, glyphToBoxShadow } from './pixel-icon.gly
   standalone: true,
   templateUrl: './pixel-icon.component.html',
   styleUrl: './pixel-icon.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[style.width]': 'boxSizePx()', '[style.height]': 'boxSizePx()' }
 })
 export class PixelIconComponent {
   readonly name = input.required<PixelGlyphName | string>();
@@ -20,4 +21,5 @@ export class PixelIconComponent {
   protected readonly glyph = computed(() => PIXEL_GLYPHS[this.name()] ?? PIXEL_GLYPHS['pin']);
   protected readonly boxShadow = computed(() => glyphToBoxShadow(this.glyph(), this.dot()));
   protected readonly boxSize = computed(() => (this.glyph()[0]?.length ?? 8) * this.dot());
+  protected readonly boxSizePx = computed(() => `${this.boxSize()}px`);
 }

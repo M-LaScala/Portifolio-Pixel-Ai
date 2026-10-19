@@ -1,3 +1,10 @@
+<ng-template #body>
+  @if (icon()) {
+    <app-pixel-icon [name]="icon()!" [dot]="2" />
+  }
+  <ng-content />
+</ng-template>
+
 @if (href(); as link) {
   <a
     class="pixel-btn"
@@ -7,16 +14,10 @@
     [attr.rel]="external() ? 'noopener noreferrer' : null"
     [attr.download]="download() ?? null"
   >
-    @if (icon()) {
-      <app-pixel-icon [name]="icon()!" [dot]="2" />
-    }
-    <ng-content />
+    <ng-container [ngTemplateOutlet]="body" />
   </a>
 } @else {
-  <button [attr.type]="submit() ? 'submit' : 'button'" class="pixel-btn" [class.pixel-btn--ghost]="variant() === 'ghost'" [disabled]="disabled()">
-    @if (icon()) {
-      <app-pixel-icon [name]="icon()!" [dot]="2" />
-    }
-    <ng-content />
-  </button>
+  <button [attr.type]="submit() ? 'submit' : 'button'" class="pixel-btn" [class.pixel-btn--ghost]="variant() === 'ghost'"   [disabled]="disabled()">
+      <ng-container [ngTemplateOutlet]="body" />
+    </button>
 }
