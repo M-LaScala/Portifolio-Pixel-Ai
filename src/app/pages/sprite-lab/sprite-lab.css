@@ -1,0 +1,137 @@
+.lab {
+  display: grid;
+  gap: 16px;
+}
+
+.lead {
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.seasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.season {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 5px;
+  font-size: var(--fs-sm);
+  background: var(--parchment-2);
+  border: 0;
+  box-shadow: inset 0 0 0 var(--px) var(--ink-soft);
+}
+
+.season.is-on {
+  background: var(--gold);
+  box-shadow: inset 0 0 0 var(--px) var(--ink);
+}
+
+.zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+
+.zoom input {
+  accent-color: var(--dotnet);
+}
+
+.palette summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.palette ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.palette li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 8px;
+  background: var(--parchment-2);
+  box-shadow: inset 0 0 0 var(--px) var(--ink-soft);
+}
+
+.card__art {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 60px;
+  padding: 8px;
+  overflow: auto;
+  background-color: #b9c6d6;
+  background-image:
+    linear-gradient(45deg, #a7b4c4 25%, transparent 25%, transparent 75%, #a7b4c4 75%),
+    linear-gradient(45deg, #a7b4c4 25%, transparent 25%, transparent 75%, #a7b4c4 75%);
+  background-position:
+    0 0,
+    6px 6px;
+  background-size: 12px 12px;
+}
+
+.card__art img {
+  image-rendering: pixelated;
+}
+
+.card__id {
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--ink-soft);
+}
+
+.card .px-btn {
+  justify-self: start;
+}

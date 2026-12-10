@@ -1,0 +1,74 @@
+/*
+ * Design tokens. Every UI colour lives here so the whole interface can be re-skinned in one place.
+ * `--px` is the size of one "UI pixel": borders, bevels and notches are multiples of it,
+ * which keeps the HTML interface on the same pixel grid feeling as the canvas world.
+ */
+:root {
+  --px: 3px;
+
+  /* Ink & paper */
+  --ink: #2b1a12;
+  --ink-soft: #5a3d2a;
+  --ink-faint: #8a6a4e;
+  --parchment: #f3e2bf;
+  --parchment-2: #ead3a4;
+  --parchment-3: #d9b983;
+  --paper-line: rgba(90, 61, 42, 0.18);
+
+  /* Wood */
+  --wood-light: #c08a4c;
+  --wood: #8a5a32;
+  --wood-dark: #5c3a21;
+
+  /* Slate (HUD glass) */
+  --slate: rgba(18, 14, 28, 0.86);
+  --slate-solid: #17121f;
+  --slate-line: #3a3350;
+  --slate-light: #6a5f8a;
+  --slate-text: #fff6e0;
+  --slate-muted: #b9aed6;
+
+  /* Accents */
+  --gold: #ffd36b;
+  --gold-light: #fff0b0;
+  --gold-dark: #c9952e;
+  --dotnet: #6b4fd8;
+  --dotnet-light: #9a83ff;
+  --leaf: #5fae4e;
+  --leaf-dark: #3b7a33;
+  --sky: #5fa8e0;
+  --berry: #d0533f;
+  --berry-dark: #8f2f24;
+
+  /* Typography */
+  --font-display: 'Press Start 2P', 'Pixelify Sans', monospace;
+  --font-body: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+  --fs-xxs: 10px;
+  --fs-xs: 12px;
+  --fs-sm: 15px;
+  --fs-md: 18px;
+  --fs-lg: 22px;
+  --fs-xl: 28px;
+
+  /* Layout */
+  --hud-h: 64px;
+  --hotbar-h: 96px;
+  --stage-gap: 20px;
+  --radius: 0;
+
+  /* Motion */
+  --step-fast: 120ms;
+  --step: 220ms;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --px: 2px;
+    --hud-h: 56px;
+    --hotbar-h: 84px;
+    --stage-gap: 12px;
+    --fs-md: 17px;
+    --fs-lg: 19px;
+    --fs-xl: 22px;
+  }
+}

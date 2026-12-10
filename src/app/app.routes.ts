@@ -1,8 +1,19 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home.component';
-import { NotFoundComponent } from './pages/not-found/not-found.component';
+import type { TranslationKey } from './core/i18n/i18n.service';
+import type { LocationId } from './game/world/layout';
+
+/**
+ * Every page is a place in the world: `data.location` tells the hero where to walk.
+ * Titles are translation keys, resolved by I18nTitleStrategy.
+ */
+const page = (location: LocationId | null, title: TranslationKey) => ({ title, data: { location } });
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
-  { path: '**', component: NotFoundComponent }
+  { path: '', ...page('home', 'pages.home'), loadComponent: () => import('./pages/home/home').then((m) => m.Home) },
+  { path: 'about', ...page('about', 'pages.about'), loadComponent: () => import('./pages/about/about').then((m) => m.About) },
+  { path: 'career', ...page('career', 'pages.career'), loadComponent: () => import('./pages/career/career').then((m) => m.Career) },
+  { path: 'contact', ...page('contact', 'pages.contact'), loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact) },
+  { path: 'cv', ...page('cv', 'pages.cv'), loadComponent: () => import('./pages/cv/cv').then((m) => m.Cv) },
+  { path: 'sprite-lab', ...page(null, 'pages.lab'), loadComponent: () => import('./pages/sprite-lab/sprite-lab').then((m) => m.SpriteLab) },
+  { path: '**', ...page(null, 'pages.notFound'), loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound) }
 ];

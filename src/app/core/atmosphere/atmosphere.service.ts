@@ -1,128 +1,88 @@
-import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { I18nService } from '../i18n/i18n.service';
+import { localStore } from '../platform/storage';
 import {
   Atmosphere,
+  SEASONS,
   Season,
   TimeOfDay,
-  WeatherEvent,
-  compatibleWeatherEvents,
+  Weather,
+  coerceWeather,
   isAtmosphere,
-  isWeatherCompatible,
-  randomAtmosphere
-} from './atmosphere.types';
+  possibleWeathers,
+  rollAtmosphere
+} from './atmosphere.model';
 
-const AUTO_KEY = 'pixel-portfolio:atmosphere:auto';
-const VALUE_KEY = 'pixel-portfolio:atmosphere:value';
+const LAST_KEY = 'atmosphere:last';
+const SEEN_KEY = 'atmosphere:seen-seasons';
 
 /**
- * Drives the "living world" of the portfolio: the current time of day, season and
- * weather event. In automatic mode a fresh, coherent combination is rolled every
- * time the visitor opens the site; manual choices are persisted and take over.
+ * Owns the living world's state. A new combination is rolled on every visit (never repeating the
+ * previous visit); manual changes from the almanac only last for the current session.
  */
 @Injectable({ providedIn: 'root' })
 export class AtmosphereService {
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly i18n = inject(I18nService);
 
-  private readonly initial = this.resolveInitial();
+  readonly current = signal<Atmosphere>(this.rollForVisit());
+  readonly time = computed(() => this.current().time);
+  readonly season = computed(() => this.current().season);
+  readonly weather = computed(() => this.current().weather);
+  readonly availableWeathers = computed(() => possibleWeathers(this.season()));
 
-  readonly time = signal<TimeOfDay>(this.initial.time);
-  readonly season = signal<Season>(this.initial.season);
-  readonly weather = signal<WeatherEvent>(this.initial.weather);
-  readonly auto = signal<boolean>(this.initial.auto);
+  /** Seasons seen across all visits — feeds the "four seasons" achievement. */
+  readonly seenSeasons = signal<Season[]>(localStore.getJson<Season[]>(SEEN_KEY, []).filter((s) => SEASONS.includes(s)));
 
-  readonly current = computed<Atmosphere>(() => ({
-    time: this.time(),
-    season: this.season(),
-    weather: this.weather()
-  }));
+  /** Incremented on every manual change, so listeners can tell user actions from the initial roll. */
+  readonly manualChanges = signal(0);
 
-  /** Weather options compatible with the currently selected time + season. */
-  readonly availableWeather = computed<WeatherEvent[]>(() =>
-    compatibleWeatherEvents(this.time(), this.season())
-  );
+  readonly forecast = computed(() => {
+    const { season, time, weather } = this.current();
+    const d = this.i18n.dict().atmosphere;
+    return `${d.season[season]} · ${d.time[time]} · ${d.weather[weather]}`.toLowerCase();
+  });
 
   constructor() {
-    // Reflect the current atmosphere onto <html data-time data-season data-weather>
-    // so the whole app can theme itself purely through CSS attribute selectors.
     effect(() => {
-      const atmosphere = this.current();
-      if (!this.isBrowser) return;
-      const root = document.documentElement;
-      root.setAttribute('data-time', atmosphere.time);
-      root.setAttribute('data-season', atmosphere.season);
-      root.setAttribute('data-weather', atmosphere.weather);
-    });
-
-    effect(() => {
-      const auto = this.auto();
-      if (!this.isBrowser) return;
-      localStorage.setItem(AUTO_KEY, String(auto));
-      if (!auto) {
-        localStorage.setItem(VALUE_KEY, JSON.stringify(this.current()));
+      const season = this.season();
+      const seen = this.seenSeasons();
+      if (!seen.includes(season)) {
+        const next = [...seen, season];
+        this.seenSeasons.set(next);
+        localStore.setJson(SEEN_KEY, next);
       }
     });
-  }
-
-  /** Rolls a brand-new coherent combination and switches to automatic mode. */
-  randomize(): void {
-    const next = randomAtmosphere();
-    this.time.set(next.time);
-    this.season.set(next.season);
-    this.weather.set(next.weather);
-  }
-
-  enableAuto(): void {
-    this.auto.set(true);
-    this.randomize();
-  }
-
-  setTime(time: TimeOfDay): void {
-    this.auto.set(false);
-    this.time.set(time);
-    this.ensureWeatherIsCompatible();
+    effect(() => document.documentElement.setAttribute('data-season', this.season()));
+    effect(() => document.documentElement.setAttribute('data-time', this.time()));
   }
 
   setSeason(season: Season): void {
-    this.auto.set(false);
-    this.season.set(season);
-    this.ensureWeatherIsCompatible();
+    this.apply({ ...this.current(), season, weather: coerceWeather(this.weather(), season) });
   }
 
-  setWeather(weather: WeatherEvent): void {
-    if (!isWeatherCompatible(weather, this.time(), this.season())) return;
-    this.auto.set(false);
-    this.weather.set(weather);
+  setTime(time: TimeOfDay): void {
+    this.apply({ ...this.current(), time });
   }
 
-  private ensureWeatherIsCompatible(): void {
-    if (isWeatherCompatible(this.weather(), this.time(), this.season())) return;
-    const [fallback] = compatibleWeatherEvents(this.time(), this.season());
-    this.weather.set(fallback ?? 'clear');
+  setWeather(weather: Weather): void {
+    if (!this.availableWeathers().includes(weather)) return;
+    this.apply({ ...this.current(), weather });
   }
 
-  private resolveInitial(): Atmosphere & { auto: boolean } {
-    if (!this.isBrowser) {
-      return { time: 'day', season: 'spring', weather: 'sun', auto: true };
-    }
+  reroll(): void {
+    this.apply(rollAtmosphere(Math.random, this.current()));
+  }
 
-    const savedAuto = localStorage.getItem(AUTO_KEY);
-    const auto = savedAuto === null ? true : savedAuto === 'true';
+  private apply(next: Atmosphere): void {
+    this.current.set(next);
+    this.manualChanges.update((n) => n + 1);
+  }
 
-    if (!auto) {
-      const raw = localStorage.getItem(VALUE_KEY);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (isAtmosphere(parsed)) {
-            return { ...parsed, auto: false };
-          }
-        } catch {
-          // Ignore corrupted storage and fall through to a fresh random roll.
-        }
-      }
-    }
-
-    return { ...randomAtmosphere(), auto: true };
+  private rollForVisit(): Atmosphere {
+    const stored = localStore.getJson<unknown>(LAST_KEY, null);
+    const previous = isAtmosphere(stored) ? stored : null;
+    const next = rollAtmosphere(Math.random, previous);
+    localStore.setJson(LAST_KEY, next);
+    return next;
   }
 }

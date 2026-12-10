@@ -1,31 +1,42 @@
-import { Injectable, PLATFORM_ID, effect, inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { Lang } from './i18n.types';
-import { TranslationDictionary } from './translation.model';
-import { en } from './translations/en';
-import { pt } from './translations/pt';
+import { Injectable, computed, effect, signal } from '@angular/core';
+import { localStore } from '../platform/storage';
+import { en } from './dictionaries/en';
+import { Dictionary, pt } from './dictionaries/pt';
+import { LOCALE_BY_LANG, Lang, Localized } from './lang';
 
-const STORAGE_KEY = 'pixel-portfolio:lang';
-const DICTIONARIES: Record<Lang, TranslationDictionary> = { pt, en };
+const DICTIONARIES: Record<Lang, Dictionary> = { pt, en };
+const STORAGE_KEY = 'lang';
+
+/** Every dotted path that resolves to a string in the dictionary, e.g. `'nav.home'`. */
+type Leaves<T, P extends string = ''> = {
+  [K in keyof T & string]: T[K] extends string
+    ? `${P}${K}`
+    : T[K] extends readonly unknown[]
+      ? never
+      : Leaves<T[K], `${P}${K}.`>;
+}[keyof T & string];
+
+export type TranslationKey = Leaves<Dictionary>;
+export type TranslationVars = Record<string, string | number>;
 
 /**
- * Lightweight, signal-based i18n service. Switching languages updates every
- * template instantly (no reload) since components read `t()` on each change
- * detection pass and the active language is a signal.
+ * Runtime, signal-based i18n. Switching language updates every template instantly,
+ * without a reload or a second build — ideal for a static GitHub Pages deployment.
  */
 @Injectable({ providedIn: 'root' })
 export class I18nService {
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly isBrowser = isPlatformBrowser(this.platformId);
-
-  readonly lang = signal<Lang>(this.resolveInitialLang());
+  readonly lang = signal<Lang>(this.initialLang());
+  readonly dict = computed(() => DICTIONARIES[this.lang()]);
+  readonly locale = computed(() => LOCALE_BY_LANG[this.lang()]);
 
   constructor() {
     effect(() => {
-      const current = this.lang();
-      if (!this.isBrowser) return;
-      localStorage.setItem(STORAGE_KEY, current);
-      document.documentElement.lang = current;
+      const lang = this.lang();
+      localStore.set(STORAGE_KEY, lang);
+      document.documentElement.lang = LOCALE_BY_LANG[lang];
+      document
+        .querySelector('meta[name="description"]')
+        ?.setAttribute('content', DICTIONARIES[lang].meta.description);
     });
   }
 
@@ -34,35 +45,45 @@ export class I18nService {
   }
 
   toggle(): void {
-    this.lang.set(this.lang() === 'pt' ? 'en' : 'pt');
+    this.lang.update((lang) => (lang === 'pt' ? 'en' : 'pt'));
   }
 
-  /** Resolves a dotted key path (e.g. "nav.home") against the active dictionary. */
-  t(key: string, vars?: Record<string, string | number>): string {
-    const dict = DICTIONARIES[this.lang()];
+  t(key: TranslationKey, vars?: TranslationVars): string {
     const raw = key
       .split('.')
-      .reduce<unknown>(
-        (acc, part) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[part] : undefined),
-        dict
-      );
-
-    let text = typeof raw === 'string' ? raw : key;
-    if (vars) {
-      for (const [name, value] of Object.entries(vars)) {
-        text = text.replace(new RegExp(`{{\\s*${name}\\s*}}`, 'g'), String(value));
-      }
-    }
-    return text;
+      .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], this.dict());
+    const text = typeof raw === 'string' ? raw : key;
+    return vars ? interpolate(text, vars) : text;
   }
 
-  private resolveInitialLang(): Lang {
-    if (!this.isBrowser) return 'pt';
+  /** Picks the active language from a `{ pt, en }` content object. */
+  pick<T>(value: Localized<T>): T {
+    return value[this.lang()];
+  }
 
-    const saved = localStorage.getItem(STORAGE_KEY);
+  format(text: string, vars: TranslationVars): string {
+    return interpolate(text, vars);
+  }
+
+  /** Formats a `YYYY-MM` string as a short localized month + year (e.g. "set. 2022" / "Sep 2022"). */
+  monthYear(yearMonth: string): string {
+    const [year, month] = yearMonth.split('-').map(Number);
+    const date = new Date(Date.UTC(year, (month || 1) - 1, 15));
+    return new Intl.DateTimeFormat(this.locale(), { month: 'short', year: 'numeric', timeZone: 'UTC' })
+      .format(date)
+      .replace(/ de /g, ' ');
+  }
+
+  private initialLang(): Lang {
+    const saved = localStore.get(STORAGE_KEY);
     if (saved === 'pt' || saved === 'en') return saved;
-
-    const browserLang = navigator.language?.toLowerCase() ?? '';
-    return browserLang.startsWith('pt') ? 'pt' : 'en';
+    const preferred = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase();
+    return preferred.startsWith('pt') ? 'pt' : 'en';
   }
+}
+
+function interpolate(text: string, vars: TranslationVars): string {
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) =>
+    name in vars ? String(vars[name]) : match
+  );
 }

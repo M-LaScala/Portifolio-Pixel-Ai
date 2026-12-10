@@ -1,0 +1,70 @@
+<app-game-window [title]="'cv.title' | t" icon="chest">
+  <div class="cv px-stagger">
+    <p class="lead">{{ 'cv.lead' | t }}</p>
+
+    <div class="vault" [class.is-open]="world.chestOpen()">
+      <div class="vault__rays" aria-hidden="true"></div>
+      <button type="button" class="vault__chest" (click)="open()" [disabled]="world.chestOpen()" [attr.aria-label]="'cv.open' | t">
+        <app-icon name="landmark.chest" [frame]="world.chestOpen() ? 1 : 0" [scale]="5" />
+      </button>
+      @if (!world.chestOpen()) {
+        <button type="button" class="px-btn vault__cta" (click)="open()">
+          <app-icon name="lock" [scale]="2" />
+          {{ 'cv.open' | t }}
+        </button>
+      } @else {
+        <p class="vault__found" role="status">{{ 'cv.opened' | t }}</p>
+      }
+    </div>
+
+    @if (world.chestOpen()) {
+      <ul class="loot">
+        @for (lang of scrolls(); track lang) {
+          @let file = profile.cv[lang];
+          <li class="scroll">
+            <span class="scroll__icon"><app-icon name="scroll" [scale]="3" /></span>
+            <div class="scroll__info">
+              <p class="scroll__rarity">★ {{ 'cv.rarity' | t }}</p>
+              <h2 class="scroll__title">{{ i18n.dict().cv.files[lang] }}</h2>
+              <p class="scroll__size">{{ 'cv.size' | t: { n: file.sizeKb } }}</p>
+            </div>
+            <div class="scroll__actions">
+              <a class="px-btn px-btn--leaf px-btn--sm" [href]="file.file" [attr.download]="file.downloadName" (click)="loot()">
+                <app-icon name="download" [scale]="2" />
+                {{ 'cv.download' | t }}
+              </a>
+              <a class="px-btn px-btn--paper px-btn--sm" [href]="file.file" target="_blank" rel="noopener" (click)="loot()">
+                <app-icon name="external" [scale]="2" />
+                {{ 'cv.view' | t }}
+                <span class="sr-only">{{ 'common.newTab' | t }}</span>
+              </a>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    <section class="quick">
+      <h2 class="px-heading">{{ 'cv.quickLook' | t }}</h2>
+      <dl class="quick__list">
+        <div>
+          <dt><app-icon name="briefcase" [scale]="2" /></dt>
+          <dd>{{ i18n.pick(profile.role) }} · {{ years }}+ {{ 'home.stats.years' | t }}</dd>
+        </div>
+        <div>
+          <dt><app-icon name="gear" [scale]="2" /></dt>
+          <dd>{{ i18n.pick(profile.headline) }}</dd>
+        </div>
+        <div>
+          <dt><app-icon name="pin" [scale]="2" /></dt>
+          <dd>{{ i18n.pick(profile.location) }}</dd>
+        </div>
+      </dl>
+      <div class="quick__tags">
+        @for (skill of equipped; track $index) {
+          <span class="px-chip px-chip--gold">{{ skillName(skill) }}</span>
+        }
+      </div>
+    </section>
+  </div>
+</app-game-window>

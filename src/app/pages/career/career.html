@@ -1,0 +1,146 @@
+<app-game-window [title]="'career.title' | t" icon="sword">
+  <div class="summary">
+    <div>
+      <strong>{{ years }}+</strong>
+      <span>{{ 'career.stats.years' | t }}</span>
+    </div>
+    <div>
+      <strong>{{ quests.length }}</strong>
+      <span>{{ 'career.stats.companies' | t }}</span>
+    </div>
+    <div>
+      <strong>{{ stats.goLives }}</strong>
+      <span>{{ 'career.stats.goLives' | t }}</span>
+    </div>
+    <div>
+      <strong>{{ stats.deliveries }}</strong>
+      <span>{{ 'career.stats.deliveries' | t }}</span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" (keydown)="onTabKey($event)">
+    <button
+      type="button"
+      role="tab"
+      id="tab-quests"
+      class="tab"
+      [class.is-on]="tab() === 'quests'"
+      [attr.aria-selected]="tab() === 'quests'"
+      [attr.tabindex]="tab() === 'quests' ? 0 : -1"
+      aria-controls="panel-quests"
+      (click)="select('quests')"
+    >
+      <app-icon name="scroll" [scale]="2" />
+      {{ 'career.tabs.quests' | t }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="tab-inventory"
+      class="tab"
+      [class.is-on]="tab() === 'inventory'"
+      [attr.aria-selected]="tab() === 'inventory'"
+      [attr.tabindex]="tab() === 'inventory' ? 0 : -1"
+      aria-controls="panel-inventory"
+      (click)="select('inventory')"
+    >
+      <app-icon name="briefcase" [scale]="2" />
+      {{ 'career.tabs.inventory' | t }}
+    </button>
+  </div>
+
+  @if (tab() === 'quests') {
+    <div class="quests px-stagger" role="tabpanel" id="panel-quests" aria-labelledby="tab-quests">
+      @for (quest of quests; track quest.id) {
+        @let active = !quest.end;
+        @let expanded = open() === quest.id;
+        <article class="quest" [class.is-active]="active">
+          <header class="quest__head">
+            <span class="quest__badge" [class.is-active]="active">
+              <app-icon [name]="active ? 'sword' : 'check'" [scale]="active ? 1 : 2" />
+            </span>
+            <div class="quest__title">
+              <h2>{{ i18n.pick(quest.role) }}</h2>
+              <p class="quest__company">{{ quest.company }}</p>
+              <p class="quest__meta">
+                <app-icon name="calendar" [scale]="1" />
+                {{ period(quest) }} · {{ duration(quest) }}
+              </p>
+            </div>
+            <div class="quest__chips">
+              <span class="px-chip" [class.px-chip--gold]="active">
+                {{ (active ? 'career.status.active' : 'career.status.done') | t }}
+              </span>
+              <span class="px-chip">{{ i18n.dict().career.mode[quest.mode] }}</span>
+            </div>
+          </header>
+
+          @if (quest.highlights.length) {
+            <div class="quest__rewards" [attr.aria-label]="'career.rewards' | t">
+              @for (h of quest.highlights; track h.value) {
+                <div class="reward">
+                  <strong>{{ h.value }}</strong>
+                  <span>{{ i18n.pick(h.label) }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          @if (quest.objectives.length) {
+            <button type="button" class="quest__toggle" [attr.aria-expanded]="expanded" (click)="toggle(quest.id)">
+              <span>{{ 'career.objectives' | t }} ({{ quest.objectives.length }})</span>
+              <span aria-hidden="true">{{ expanded ? '▲' : '▼' }}</span>
+            </button>
+            @if (expanded) {
+              <ul class="quest__objectives">
+                @for (o of quest.objectives; track $index) {
+                  <li>
+                    <app-icon name="check" [scale]="1" />
+                    <span>{{ i18n.pick(o) }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="quest__empty">{{ 'career.emptyQuest' | t }}</p>
+          }
+
+          <div class="quest__stack" [attr.aria-label]="'career.equipment' | t">
+            @for (s of quest.stack; track s) {
+              <span class="tag">{{ s }}</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="inventory px-stagger" role="tabpanel" id="panel-inventory" aria-labelledby="tab-inventory">
+      <section>
+        <h2 class="px-heading">{{ 'career.equipped' | t }}</h2>
+        <p class="hint">{{ 'career.equippedHint' | t }}</p>
+        <ul class="equipped">
+          @for (item of equipped; track $index) {
+            <li class="equipped__slot">
+              <span class="equipped__glow" aria-hidden="true"></span>
+              <span>{{ skillName(item) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      @for (cat of categories; track cat) {
+        <section>
+          <h2 class="px-heading">
+            <app-icon [name]="categoryIcon[cat]" [scale]="2" />
+            {{ i18n.dict().career.categories[cat] }}
+          </h2>
+          <ul class="items">
+            @for (skill of skills[cat]; track $index) {
+              <li class="item">{{ skillName(skill) }}</li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  }
+</app-game-window>

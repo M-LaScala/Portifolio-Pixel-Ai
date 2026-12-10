@@ -1,0 +1,272 @@
+/**
+ * Portuguese dictionary — the source of truth for the dictionary *shape*.
+ * `en.ts` is typed against it, so a missing or extra key is a compile error.
+ * Placeholders use {{name}} and are filled by `I18nService.t(key, vars)`.
+ */
+export const pt = {
+  meta: {
+    siteName: 'Matheus La Scala',
+    titleSuffix: 'Desenvolvedor Back-end',
+    description:
+      'Portfólio de Matheus La Scala, desenvolvedor back-end C#/.NET e Oracle PL/SQL — um mundo em pixel art que muda a cada visita.'
+  },
+  nav: {
+    main: 'Navegação principal',
+    skip: 'Pular para o conteúdo',
+    home: 'Início',
+    about: 'Sobre',
+    career: 'Carreira',
+    contact: 'Contato',
+    cv: 'Currículo',
+    shortcut: 'Atalho: tecla {{key}}'
+  },
+  pages: {
+    home: 'Início',
+    about: 'Sobre mim',
+    career: 'Carreira',
+    contact: 'Contato',
+    cv: 'Currículo',
+    notFound: 'Página não encontrada',
+    lab: 'Sprite Lab'
+  },
+  common: {
+    close: 'Fechar',
+    back: 'Voltar',
+    newTab: '(abre em nova aba)',
+    present: 'Atual',
+    yearsShort: '{{n}} a',
+    monthsShort: '{{n}} m',
+    and: 'e'
+  },
+  hud: {
+    home: 'Ir para o início',
+    forecast: 'Previsão: {{forecast}}. Abrir o almanaque do clima',
+    date: '{{season}} · Dia {{day}}',
+    year: 'Ano {{year}}',
+    soundOn: 'Desligar som',
+    soundOff: 'Ligar som',
+    achievements: 'Conquistas ({{n}} de {{total}})',
+    language: 'Mudar idioma',
+    motion: 'Movimento reduzido'
+  },
+  atmosphere: {
+    time: {
+      dawn: 'Amanhecer',
+      day: 'Dia',
+      dusk: 'Entardecer',
+      night: 'Noite'
+    },
+    season: {
+      spring: 'Primavera',
+      summer: 'Verão',
+      autumn: 'Outono',
+      winter: 'Inverno'
+    },
+    weather: {
+      clear: 'Céu limpo',
+      cloudy: 'Nublado',
+      rain: 'Chuva',
+      storm: 'Tempestade',
+      snow: 'Neve',
+      fog: 'Neblina',
+      windy: 'Ventania'
+    }
+  },
+  almanac: {
+    title: 'Almanaque',
+    lead: 'O mundo sorteia estação, hora e clima a cada visita. Aqui você brinca de meteorologista.',
+    season: 'Estação',
+    time: 'Hora do dia',
+    weather: 'Clima',
+    reroll: 'Sortear',
+    incompatible: 'Não acontece no(a) {{season}}'
+  },
+  boot: {
+    title: 'Gerando mundo',
+    steps: [
+      'Erguendo montanhas...',
+      'Plantando árvores...',
+      'Enchendo o lago...',
+      'Acendendo a fogueira...',
+      'Consultando o almanaque...'
+    ],
+    forecast: 'Previsão de hoje',
+    start: 'Pressione qualquer tecla',
+    startTouch: 'Toque para começar',
+    skip: 'Pular'
+  },
+  world: {
+    enter: 'Entrar',
+    label: 'Mundo em pixel art. Use A/D ou as setas para andar e E para entrar nas construções.'
+  },
+  home: {
+    kicker: 'Jogador 1 · Pronto',
+    ctaJourney: 'Iniciar jornada',
+    ctaCv: 'Pegar currículo',
+    ctaContact: 'Enviar carta',
+    speaker: 'Matheus',
+    dialogue: [
+      'Olá, viajante! Eu sou o Matheus, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
+      'O almanaque de hoje marca {{forecast}}. Volte outro dia: o mundo muda a cada visita.',
+      'A cabana guarda minha história, o quadro de missões conta minha carreira e o baú... bem, o baú guarda meu currículo.'
+    ],
+    dialogueNext: 'Próxima fala',
+    stats: {
+      years: 'anos de XP',
+      goLives: 'go-lives de WMS',
+      deliveries: 'entregas PL/SQL',
+      tef: 'no tempo de integração TEF'
+    },
+    controls: {
+      title: 'Controles',
+      walk: 'Andar',
+      run: 'Correr',
+      jump: 'Pular',
+      interact: 'Entrar',
+      travel: 'Viajar',
+      touch: 'Toque no chão para andar e nas construções para entrar.'
+    }
+  },
+  about: {
+    title: 'Ficha do personagem',
+    class: 'Classe',
+    level: 'Nv.',
+    xp: 'XP para o nível {{n}}',
+    base: 'Base',
+    mode: 'Modo',
+    modeValue: 'Remoto ou híbrido',
+    since: 'Na estrada desde {{date}}',
+    bio: 'História',
+    specialties: 'Especialidades',
+    education: 'Academia',
+    certifications: 'Conquistas reais',
+    languages: 'Idiomas',
+    credits: 'Feito com Angular e pixel art procedural.',
+    lab: 'Abrir o Sprite Lab'
+  },
+  career: {
+    title: 'Diário de missões',
+    tabs: {
+      quests: 'Missões',
+      inventory: 'Inventário'
+    },
+    status: {
+      active: 'Em andamento',
+      done: 'Concluída'
+    },
+    objectives: 'Objetivos',
+    rewards: 'Recompensas',
+    equipment: 'Equipamentos',
+    mode: {
+      remote: 'Remoto',
+      hybrid: 'Híbrido',
+      onsite: 'Presencial'
+    },
+    emptyQuest: 'Missão recém-iniciada — o diário desta jornada está sendo escrito agora mesmo.',
+    equipped: 'Equipados',
+    equippedHint: 'A build principal: o que eu uso todo dia.',
+    stats: {
+      years: 'anos de XP',
+      companies: 'empresas',
+      goLives: 'go-lives',
+      deliveries: 'entregas'
+    },
+    categories: {
+      backend: 'Back-end',
+      frontend: 'Front-end',
+      databases: 'Bancos de dados',
+      devops: 'DevOps & deploy',
+      architecture: 'Arquitetura & boas práticas',
+      methods: 'Metodologias & ferramentas'
+    }
+  },
+  contact: {
+    title: 'Correio do vilarejo',
+    lead: 'Escreva uma carta e o pombo-correio leva direto para o meu e-mail.',
+    name: 'Seu nome',
+    email: 'Seu e-mail',
+    subject: 'Assunto',
+    subjects: {
+      job: 'Proposta de trabalho',
+      freelance: 'Projeto freelance',
+      chat: 'Só um oi'
+    },
+    message: 'Mensagem',
+    messagePlaceholder: 'Conte um pouco sobre a vaga, o projeto ou só diga oi...',
+    send: 'Enviar carta',
+    sent: 'Carta despachada! Seu app de e-mail abriu com a mensagem pronta.',
+    channels: 'Canais diretos',
+    copy: 'Copiar e-mail',
+    copied: 'E-mail copiado!',
+    location: 'Localização',
+    mailSubject: '[Portfólio] {{subject}} — {{name}}',
+    mailFrom: 'De: {{name}} <{{email}}>',
+    errors: {
+      required: 'Campo obrigatório',
+      email: 'E-mail inválido',
+      minLength: 'Escreva pelo menos {{n}} caracteres'
+    }
+  },
+  cv: {
+    title: 'Sala do tesouro',
+    lead: 'Um baú lendário guarda o currículo completo. Abra e escolha seu pergaminho.',
+    open: 'Abrir baú',
+    opened: 'Você encontrou 2 pergaminhos!',
+    rarity: 'Item lendário',
+    download: 'Baixar',
+    view: 'Ver',
+    files: {
+      pt: 'Currículo — Português',
+      en: 'Resume — English'
+    },
+    quickLook: 'Resumo rápido',
+    size: '{{n}} KB · PDF'
+  },
+  notFound: {
+    title: 'Você caiu numa caverna!',
+    text: 'Essa trilha não leva a lugar nenhum. Bora voltar para a superfície?',
+    back: 'Voltar ao início'
+  },
+  achievements: {
+    title: 'Conquistas',
+    unlocked: 'Conquista desbloqueada!',
+    locked: 'Bloqueada',
+    secret: 'Conquista secreta',
+    progress: '{{n}} de {{total}} desbloqueadas',
+    reset: 'Zerar progresso',
+    items: {
+      'first-steps': { title: 'Primeiros passos', desc: 'Ande pelo mundo.' },
+      explorer: { title: 'Explorador', desc: 'Visite todas as áreas do mapa.' },
+      'weather-wizard': { title: 'Meteorologista', desc: 'Mude o clima pelo almanaque.' },
+      'four-seasons': { title: 'Quatro estações', desc: 'Veja o mundo nas quatro estações (vale entre visitas).' },
+      'cat-friend': { title: 'Amigo dos gatos', desc: 'Faça carinho no gato da cabana.' },
+      splash: { title: 'Tchibum!', desc: 'Toque na água do lago.' },
+      miner: { title: 'Minerador', desc: 'Encontre o cristal escondido na terra.' },
+      polyglot: { title: 'Poliglota', desc: 'Troque o idioma do site.' },
+      loot: { title: 'Saque lendário', desc: 'Pegue o currículo no baú.' },
+      stargazer: { title: 'Desejo concedido', desc: 'Faça surgir uma estrela cadente no céu noturno.' },
+      messenger: { title: 'Pombo-correio', desc: 'Envie uma carta.' },
+      konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
+    }
+  },
+  lab: {
+    title: 'Sprite Lab',
+    lead: 'Todos os sprites do mundo, renderizados com a paleta de cada estação. Exporte em PNG, redesenhe no seu editor favorito e registre o arquivo em public/assets/sprites/overrides.json.',
+    season: 'Estação',
+    zoom: 'Zoom',
+    export: 'PNG',
+    frames: '{{n}} quadro(s)',
+    override: 'substituído por PNG',
+    palette: 'Paleta da estação',
+    group: {
+      hero: 'Herói',
+      landmark: 'Construções',
+      prop: 'Objetos',
+      critter: 'Bichos',
+      tree: 'Árvores',
+      icon: 'Ícones'
+    }
+  }
+};
+
+export type Dictionary = typeof pt;

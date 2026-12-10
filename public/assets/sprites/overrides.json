@@ -1,0 +1,7 @@
+{
+  "$help": "Replace any sprite with a hand-drawn PNG. Export the current art from /sprite-lab, redraw it, save it next to this file and add an entry. Keys: \"<sprite id>\" (all seasons) or \"<sprite id>@<season>\" (one season). Frames are laid out horizontally. Optional glowFile = same layout, only the pixels that glow at night.",
+  "$example": {
+    "landmark.cabin": { "file": "cabin.png", "frames": 1, "glowFile": "cabin-glow.png" },
+    "tree.oak.0@autumn": { "file": "oak-autumn.png" }
+  }
+}

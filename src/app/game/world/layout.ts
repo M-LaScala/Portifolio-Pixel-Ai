@@ -1,0 +1,121 @@
+import type { Season } from '../../core/atmosphere/atmosphere.model';
+import { mulberry32, pick, range } from '../engine/random';
+
+/**
+ * The map of the world, in internal pixels (x grows to the right, the ground line is y = 0 and
+ * negative y goes up). Move a landmark or add a tree here and the world updates — no other code needed.
+ */
+
+export type LocationId = 'home' | 'about' | 'career' | 'contact' | 'cv';
+
+export interface LocationDef {
+  id: LocationId;
+  /** Router path (without the leading slash). */
+  route: string;
+  /** Sprite that represents the place. */
+  sprite: string;
+  x: number;
+  /** Where the hero stops when travelling here. */
+  standX: number;
+  /** Interaction radius around standX for the "press E" prompt. */
+  reach: number;
+}
+
+export const WORLD_WIDTH = 1180;
+/** Extra decorated ground beyond each edge so wide screens never see the void. */
+export const WORLD_PAD = 260;
+
+export const LOCATIONS: Record<LocationId, LocationDef> = {
+  home: { id: 'home', route: '', sprite: 'landmark.campfire', x: 190, standX: 166, reach: 34 },
+  about: { id: 'about', route: 'about', sprite: 'landmark.cabin', x: 392, standX: 366, reach: 38 },
+  career: { id: 'career', route: 'career', sprite: 'landmark.board', x: 604, standX: 576, reach: 34 },
+  contact: { id: 'contact', route: 'contact', sprite: 'landmark.mailbox', x: 792, standX: 772, reach: 30 },
+  cv: { id: 'cv', route: 'cv', sprite: 'landmark.chest', x: 994, standX: 970, reach: 34 }
+};
+
+export const LOCATION_ORDER: readonly LocationId[] = ['home', 'about', 'career', 'contact', 'cv'];
+
+/** Depth planes: `back` sits behind landmarks with slight parallax, `front` passes in front of the hero. */
+export type Plane = 'back' | 'main' | 'front';
+
+export interface SceneryItem {
+  sprite: string;
+  x: number;
+  plane: Plane;
+  /** Only show in these seasons (all seasons when omitted). */
+  seasons?: readonly Season[];
+  /** Mirror horizontally. */
+  flip?: boolean;
+  /** Vertical nudge (positive = down, e.g. to sink a rock into the ground). */
+  dy?: number;
+  /** Can be clicked to shake (trees/bushes). */
+  shake?: boolean;
+}
+
+const WARM: readonly Season[] = ['spring', 'summer'];
+const FALLISH: readonly Season[] = ['autumn'];
+
+/** Hand-placed scenery around the landmarks. */
+export const SCENERY: readonly SceneryItem[] = [
+  // West woods
+  { sprite: 'tree.pine.2', x: -40, plane: 'main', shake: true },
+  { sprite: 'tree.oak.2', x: 34, plane: 'main', shake: true },
+  { sprite: 'tree.pine.0', x: 92, plane: 'main', shake: true },
+  { sprite: 'tree.bush.0', x: 122, plane: 'main', shake: true },
+  { sprite: 'prop.flowers', x: 140, plane: 'main', seasons: WARM },
+  { sprite: 'prop.mushrooms', x: 110, plane: 'main', seasons: ['autumn', 'spring'] },
+  // Campfire (home)
+  { sprite: 'prop.log', x: 214, plane: 'main' },
+  { sprite: 'prop.lamp', x: 240, plane: 'main' },
+  { sprite: 'prop.snowman', x: 262, plane: 'main', seasons: ['winter'] },
+  { sprite: 'prop.sign', x: 286, plane: 'main' },
+  { sprite: 'tree.oak.0', x: 318, plane: 'main', shake: true },
+  { sprite: 'prop.leafpile', x: 300, plane: 'main', seasons: FALLISH },
+  // Cabin (about)
+  { sprite: 'tree.bush.1', x: 352, plane: 'main', shake: true, seasons: ['spring', 'summer', 'autumn'] },
+  { sprite: 'prop.fence', x: 438, plane: 'main' },
+  { sprite: 'prop.fence', x: 456, plane: 'main' },
+  { sprite: 'prop.pumpkin', x: 448, plane: 'main', seasons: FALLISH },
+  { sprite: 'prop.sunflower', x: 474, plane: 'main', seasons: ['summer'] },
+  { sprite: 'prop.sunflower', x: 482, plane: 'main', seasons: ['summer'] },
+  { sprite: 'tree.blossom.0', x: 514, plane: 'main', shake: true },
+  { sprite: 'prop.flowers', x: 540, plane: 'main', seasons: WARM, flip: true },
+  // Quest board (career)
+  { sprite: 'tree.bush.2', x: 556, plane: 'main', shake: true },
+  { sprite: 'prop.pebbles', x: 630, plane: 'main' },
+  { sprite: 'tree.pine.1', x: 664, plane: 'main', shake: true },
+  { sprite: 'prop.lamp', x: 700, plane: 'main' },
+  { sprite: 'tree.oak.1', x: 734, plane: 'main', shake: true },
+  { sprite: 'prop.leafpile', x: 748, plane: 'main', seasons: FALLISH, flip: true },
+  // Mailbox (contact)
+  { sprite: 'prop.flowers', x: 812, plane: 'main', seasons: WARM },
+  { sprite: 'tree.bush.0', x: 836, plane: 'main', shake: true, flip: true },
+  { sprite: 'tree.pine.2', x: 884, plane: 'main', shake: true },
+  { sprite: 'prop.boulder.0', x: 922, plane: 'main', dy: 2 },
+  { sprite: 'prop.mushrooms', x: 940, plane: 'main', seasons: ['autumn'] },
+  // Cave & chest (cv)
+  { sprite: 'landmark.cave', x: 1060, plane: 'back', dy: 2 },
+  { sprite: 'prop.boulder.1', x: 1112, plane: 'main', dy: 2 },
+  { sprite: 'tree.pine.0', x: 1146, plane: 'main', shake: true },
+  { sprite: 'tree.oak.2', x: 1212, plane: 'main', shake: true },
+  { sprite: 'tree.pine.1', x: 1268, plane: 'main', shake: true },
+  { sprite: 'tree.bush.2', x: 1300, plane: 'main', shake: true },
+  // Foreground tufts that pass in front of the hero
+  { sprite: 'tree.bush.1', x: 66, plane: 'front' },
+  { sprite: 'tree.bush.0', x: 690, plane: 'front', flip: true },
+  { sprite: 'tree.bush.1', x: 1180, plane: 'front' }
+];
+
+/** A row of trees behind the landmarks (seeded, so it is the same on every visit). */
+export function backForest(seed = 7): SceneryItem[] {
+  const random = mulberry32(seed);
+  const trees = ['tree.pine.0', 'tree.pine.1', 'tree.pine.2', 'tree.oak.0', 'tree.oak.1', 'tree.oak.2'];
+  const items: SceneryItem[] = [];
+  for (let x = -WORLD_PAD; x < WORLD_WIDTH + WORLD_PAD; x += range(random, 44, 96)) {
+    items.push({ sprite: pick(random, trees), x: Math.round(x), plane: 'back', flip: random() < 0.5 });
+  }
+  return items;
+}
+
+/** The hidden crystal in the dirt bank (secret achievement). x in world px, y below the ground line. */
+export const HIDDEN_GEM = { x: 1128, y: 7 };
