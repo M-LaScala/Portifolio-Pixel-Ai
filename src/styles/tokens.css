@@ -9,7 +9,8 @@
   /* Ink & paper */
   --ink: #2b1a12;
   --ink-soft: #5a3d2a;
-  --ink-faint: #8a6a4e;
+  --ink-faint: #8a6a4e; /* decoration only (strokes, patterns): too light for text */
+  --ink-muted: #70563f; /* secondary text on paper: >= 4.5:1 on parchment and parchment-2 */
   --parchment: #f3e2bf;
   --parchment-2: #ead3a4;
   --parchment-3: #d9b983;
@@ -34,6 +35,7 @@
   --gold-dark: #c9952e;
   --dotnet: #6b4fd8;
   --dotnet-light: #9a83ff;
+  --dotnet-ink: #5d3ed4; /* .NET purple for text on paper: >= 4.5:1 on parchment and parchment-2 */
   --leaf: #5fae4e;
   --leaf-dark: #3b7a33;
   --sky: #5fa8e0;
@@ -43,7 +45,7 @@
   /* Typography */
   --font-display: 'Press Start 2P', 'Pixelify Sans', monospace;
   --font-body: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
-  --fs-xxs: 10px;
+  --fs-caps: 11px; /* floor for Press Start 2P: short uppercase labels, tags, keys */
   --fs-xs: 12px;
   --fs-sm: 15px;
   --fs-md: 18px;

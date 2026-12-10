@@ -60,7 +60,7 @@ import { PixelIcon } from '../shared/pixel-icon';
     }
     small {
       font-family: var(--font-display);
-      font-size: 9px;
+      font-size: var(--fs-caps);
       color: var(--gold);
       text-transform: uppercase;
     }

@@ -28,7 +28,7 @@ let nextId = 0;
   template: `
     <section #panel class="window px-frame px-frame--wood" [class.is-expanded]="expanded()" [attr.aria-labelledby]="titleId">
       <header class="window__bar">
-        <button type="button" class="window__grip" (click)="toggle()" [attr.aria-expanded]="expanded()" [attr.aria-label]="title()">
+        <button type="button" class="window__grip" (click)="toggle()" [attr.aria-expanded]="expanded()" [attr.aria-label]="(expanded() ? 'common.collapsePanel' : 'common.expandPanel') | t">
           <span></span>
         </button>
         <span class="window__icon"><app-icon [name]="icon()" [scale]="2" /></span>

@@ -27,7 +27,7 @@
 
 .boot__kicker {
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: var(--fs-caps);
   color: var(--slate-muted);
   letter-spacing: 0.1em;
   animation: px-blink 1.2s steps(2) infinite;
@@ -63,7 +63,7 @@
 
 .boot__label {
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: var(--fs-caps);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -94,7 +94,7 @@
   margin-top: 6px;
   padding: 10px 16px;
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: var(--fs-caps);
   color: var(--slate-text);
   background: none;
   border: 0;

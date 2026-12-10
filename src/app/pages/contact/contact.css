@@ -95,7 +95,7 @@ textarea.px-input {
 .count {
   margin-left: auto;
   font-size: var(--fs-xs);
-  color: var(--ink-faint);
+  color: var(--ink-muted);
 }
 
 .send {
@@ -135,7 +135,7 @@ textarea.px-input {
 }
 
 .channels a:hover {
-  color: var(--dotnet);
+  color: var(--dotnet-ink);
 }
 
 .slot {

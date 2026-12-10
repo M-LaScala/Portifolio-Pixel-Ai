@@ -48,7 +48,7 @@
 
 .brand__text strong {
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: var(--fs-caps);
   letter-spacing: 0.02em;
 }
 
@@ -93,8 +93,9 @@
 }
 
 .calendar__text strong {
-  font-family: var(--font-display);
-  font-size: 9px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 600;
   color: var(--slate-text);
 }
 
@@ -144,7 +145,7 @@
 .tool__lang,
 .tool__count {
   font-family: var(--font-display);
-  font-size: 9px;
+  font-size: var(--fs-caps);
 }
 
 @media (max-width: 900px) {

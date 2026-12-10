@@ -61,7 +61,7 @@
 .vault__found {
   position: relative;
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: var(--fs-caps);
   color: var(--gold);
   text-align: center;
   animation: px-pop-in 0.3s steps(4);
@@ -109,7 +109,7 @@
 
 .scroll__rarity {
   font-family: var(--font-display);
-  font-size: 8px;
+  font-size: var(--fs-caps);
   color: var(--gold);
   text-transform: uppercase;
 }

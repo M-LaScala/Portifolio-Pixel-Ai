@@ -36,7 +36,9 @@ export const pt = {
     present: 'Atual',
     yearsShort: '{{n}} a',
     monthsShort: '{{n}} m',
-    and: 'e'
+    and: 'e',
+    expandPanel: 'Expandir painel',
+    collapsePanel: 'Recolher painel'
   },
   hud: {
     home: 'Ir para o início',

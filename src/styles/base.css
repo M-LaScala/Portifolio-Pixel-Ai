@@ -124,13 +124,15 @@ ol {
   border: var(--px) solid var(--wood-dark);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+/*
+ * Reduced motion. WorldService sets [data-reduced-motion] on <html> from the visitor's choice in the
+ * almanac, or from the OS setting when they never chose, so one switch drives both the canvas and the UI.
+ */
+:root[data-reduced-motion] *,
+:root[data-reduced-motion] *::before,
+:root[data-reduced-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

@@ -33,7 +33,9 @@ export const en: Dictionary = {
     present: 'Present',
     yearsShort: '{{n}} yr',
     monthsShort: '{{n}} mo',
-    and: 'and'
+    and: 'and',
+    expandPanel: 'Expand panel',
+    collapsePanel: 'Collapse panel'
   },
   hud: {
     home: 'Go to home',

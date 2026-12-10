@@ -48,7 +48,7 @@
 .card__attrs dt {
   min-width: 64px;
   font-size: var(--fs-sm);
-  color: var(--ink-faint);
+  color: var(--ink-muted);
 }
 
 .card__attrs dd {
@@ -71,7 +71,7 @@
 
 .lvl {
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: var(--fs-caps);
   padding: 3px 6px;
   color: var(--slate-text);
   background: var(--dotnet);
