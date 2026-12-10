@@ -44,7 +44,7 @@
   margin-bottom: calc(var(--px) * -1);
   padding: 8px 14px 9px;
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: var(--fs-caps);
   text-transform: uppercase;
   background: var(--parchment-3);
   border: 0;
@@ -121,7 +121,7 @@
 .quest__company {
   font-size: var(--fs-md);
   font-weight: 600;
-  color: var(--dotnet);
+  color: var(--dotnet-ink);
 }
 
 .quest__meta {
@@ -177,7 +177,7 @@
   margin-top: 12px;
   padding: 6px 10px;
   font-family: var(--font-display);
-  font-size: 9px;
+  font-size: var(--fs-caps);
   text-transform: uppercase;
   background: var(--parchment-3);
   border: 0;
@@ -259,7 +259,7 @@
   padding: 8px;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: var(--fs-caps);
   line-height: 1.4;
   text-align: center;
   color: var(--gold-light);

@@ -72,7 +72,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
       transform: translate(-50%, -100%) translateY(6px);
       padding: 4px 8px 5px;
       font-family: var(--font-display);
-      font-size: 10px;
+      font-size: var(--fs-caps);
       line-height: 1;
       color: var(--slate-text);
       background: rgba(20, 14, 28, 0.82);
@@ -109,7 +109,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
       gap: 6px;
       padding: 4px 8px;
       font-family: var(--font-display);
-      font-size: 9px;
+      font-size: var(--fs-caps);
       color: var(--slate-text);
       background: rgba(20, 14, 28, 0.85);
       border: 2px solid var(--slate-solid);

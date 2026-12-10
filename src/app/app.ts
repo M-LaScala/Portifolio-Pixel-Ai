@@ -17,13 +17,15 @@ import { Toasts } from './layout/toasts';
   imports: [RouterOutlet, TranslatePipe, WorldCanvas, Hud, Hotbar, Toasts, Almanac, AchievementsPanel, BootScreen],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a class="skip-link" href="#main-content">{{ 'nav.skip' | t }}</a>
-    <app-world-canvas />
-    <app-hud />
-    <main class="stage">
+    <!-- While the boot screen (a modal dialog) is up, the page behind it is inert: no focus, no screen reader. -->
+    @let behind = ui.booted() ? null : '';
+    <a class="skip-link" href="#main-content" [attr.inert]="behind">{{ 'nav.skip' | t }}</a>
+    <app-world-canvas [attr.inert]="behind" />
+    <app-hud [attr.inert]="behind" />
+    <main class="stage" [attr.inert]="behind">
       <router-outlet />
     </main>
-    <app-hotbar />
+    <app-hotbar [attr.inert]="behind" />
     <app-toasts />
     @switch (ui.overlay()) {
       @case ('almanac') {

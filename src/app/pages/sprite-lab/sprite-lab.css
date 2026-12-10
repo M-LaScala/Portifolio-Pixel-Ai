@@ -52,7 +52,7 @@
 .palette summary {
   cursor: pointer;
   font-family: var(--font-display);
-  font-size: 9px;
+  font-size: var(--fs-caps);
   text-transform: uppercase;
 }
 

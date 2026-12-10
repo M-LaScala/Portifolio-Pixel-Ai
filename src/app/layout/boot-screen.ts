@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { SEASON_ICON, TIME_ICON, WEATHER_ICON } from '../core/atmosphere/atmosphere-icons';
 import { AtmosphereService } from '../core/atmosphere/atmosphere.service';
 import { AudioService } from '../core/audio/audio.service';
@@ -27,11 +27,18 @@ import { PixelIcon } from '../shared/pixel-icon';
       </h1>
       <p class="boot__role">{{ 'meta.titleSuffix' | t }} · C# / .NET</p>
 
-      <div class="boot__gen" aria-live="polite">
-        <p class="boot__label">{{ 'boot.title' | t }}<span class="dots">...</span></p>
-        <div class="px-bar"><span [style.width.%]="progress()"></span></div>
+      <div class="boot__gen">
+        <p class="boot__label">{{ 'boot.title' | t }}<span class="dots" aria-hidden="true">...</span></p>
+        <div class="px-bar" aria-hidden="true"><span [style.width.%]="progress()"></span></div>
         <p class="boot__step">{{ stepText() }}</p>
       </div>
+
+      <!-- Announce only the finished world, not every loading step (they tick every 320 ms). -->
+      <p class="sr-only" aria-live="polite">
+        @if (ready()) {
+          {{ 'boot.forecast' | t }}: {{ atmosphere.forecast() }}
+        }
+      </p>
 
       @if (ready()) {
         <div class="boot__forecast">
@@ -43,12 +50,12 @@ import { PixelIcon } from '../shared/pixel-icon';
           </div>
           <p class="boot__forecast-text">{{ atmosphere.forecast() }}</p>
         </div>
-        <button type="button" class="boot__start" (click)="start(); $event.stopPropagation()">
+        <button #startBtn type="button" class="boot__start" (click)="start(); $event.stopPropagation()">
           <span class="touch">{{ 'boot.startTouch' | t }}</span>
           <span class="keys">{{ 'boot.start' | t }}</span>
         </button>
       } @else {
-        <button type="button" class="boot__skip px-btn px-btn--slate px-btn--sm" (click)="skip(); $event.stopPropagation()">
+        <button #skipBtn type="button" class="boot__skip px-btn px-btn--slate px-btn--sm" (click)="skip(); $event.stopPropagation()">
           {{ 'boot.skip' | t }}
         </button>
       }
@@ -72,8 +79,17 @@ export class BootScreen {
   protected readonly seasonIcon = computed(() => SEASON_ICON[this.atmosphere.season()]);
   protected readonly timeIcon = computed(() => TIME_ICON[this.atmosphere.time()]);
   protected readonly weatherIcon = computed(() => WEATHER_ICON[this.atmosphere.weather()]);
+  private readonly skipBtn = viewChild<ElementRef<HTMLButtonElement>>('skipBtn');
+  private readonly startBtn = viewChild<ElementRef<HTMLButtonElement>>('startBtn');
 
   constructor() {
+    // The page behind is inert while this dialog is up (see App), so focus must live in here:
+    // on "Skip" while the world generates, then on "Start" once it replaces Skip.
+    effect(() => {
+      const button = this.ready() ? this.startBtn() : this.skipBtn();
+      button?.nativeElement.focus({ preventScroll: true });
+    });
+
     const delay = this.world.reducedMotion() ? 120 : 320;
     const timer = setInterval(() => {
       this.step.update((s) => s + 1);

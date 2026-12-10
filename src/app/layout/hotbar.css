@@ -58,7 +58,7 @@ ul {
   top: 5px;
   left: 7px;
   font-family: var(--font-display);
-  font-size: 8px;
+  font-size: var(--fs-caps);
   color: var(--slate-muted);
 }
 
@@ -68,8 +68,9 @@ ul {
   right: 0;
   bottom: 6px;
   overflow: hidden;
-  font-family: var(--font-display);
-  font-size: 7px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
   line-height: 1;
   text-align: center;
   text-overflow: ellipsis;
