@@ -1,0 +1,122 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--slate-text);
+  text-align: center;
+  background-color: #0d0a14;
+  background-image:
+    radial-gradient(circle at 50% 38%, rgba(107, 79, 216, 0.28), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px);
+  cursor: pointer;
+}
+
+:host(.is-leaving) {
+  animation: boot-out 0.45s steps(6) forwards;
+}
+
+.boot {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(560px, 100%);
+}
+
+.boot__kicker {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: var(--slate-muted);
+  letter-spacing: 0.1em;
+  animation: px-blink 1.2s steps(2) infinite;
+}
+
+.boot__title {
+  display: grid;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6vw, 46px);
+  line-height: 1.1;
+  color: var(--gold);
+  text-shadow:
+    4px 4px 0 var(--berry-dark),
+    8px 8px 0 #0d0a14;
+}
+
+.boot__title span:last-child {
+  color: var(--slate-text);
+}
+
+.boot__role {
+  font-size: var(--fs-md);
+  color: var(--gold-light);
+}
+
+.boot__gen,
+.boot__forecast {
+  display: grid;
+  gap: 10px;
+  width: min(360px, 100%);
+}
+
+.boot__label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.boot__step {
+  min-height: 1.4em;
+  font-size: var(--fs-sm);
+  color: var(--slate-muted);
+}
+
+.dots {
+  animation: px-blink 0.8s steps(2) infinite;
+}
+
+.boot__icons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  animation: px-pop-in 0.3s steps(4);
+}
+
+.boot__forecast-text {
+  font-size: var(--fs-lg);
+  color: var(--gold-light);
+}
+
+.boot__start {
+  margin-top: 6px;
+  padding: 10px 16px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: var(--slate-text);
+  background: none;
+  border: 0;
+  animation: px-blink 1s steps(2) infinite;
+}
+
+.boot__start .touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .boot__start .touch {
+    display: inline;
+  }
+  .boot__start .keys {
+    display: none;
+  }
+}
+
+@keyframes boot-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

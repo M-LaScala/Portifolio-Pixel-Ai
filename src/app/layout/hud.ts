@@ -1,0 +1,86 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AchievementsService } from '../core/achievements/achievements.service';
+import { SEASON_ICON, TIME_ICON, WEATHER_ICON } from '../core/atmosphere/atmosphere-icons';
+import { AtmosphereService } from '../core/atmosphere/atmosphere.service';
+import { AudioService } from '../core/audio/audio.service';
+import { yearsOfExperience } from '../core/content/profile.content';
+import { I18nService } from '../core/i18n/i18n.service';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { UiService } from '../core/ui/ui.service';
+import { PixelIcon } from '../shared/pixel-icon';
+
+/** Top bar: brand, the in-game calendar/forecast, language, sound and achievements. */
+@Component({
+  selector: 'app-hud',
+  imports: [RouterLink, PixelIcon, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header class="hud">
+      <a class="brand" routerLink="/" [attr.aria-label]="'hud.home' | t">
+        <span class="brand__face"><app-icon name="hero" [scale]="2" /></span>
+        <span class="brand__text">
+          <strong>Matheus La Scala</strong>
+          <small>{{ 'meta.titleSuffix' | t }}</small>
+        </span>
+      </a>
+
+      <button type="button" class="calendar px-frame px-frame--slate" (click)="ui.open('almanac')" [attr.aria-label]="'hud.forecast' | t: { forecast: atmosphere.forecast() }">
+        <span class="calendar__icons" aria-hidden="true">
+          <app-icon [name]="seasonIcon()" [scale]="2" />
+          <app-icon [name]="timeIcon()" [scale]="2" />
+          <app-icon [name]="weatherIcon()" [scale]="2" />
+        </span>
+        <span class="calendar__text" aria-hidden="true">
+          <strong class="calendar__full">{{ 'hud.date' | t: { season: seasonName(), day: day } }}</strong>
+          <strong class="calendar__short">{{ seasonName() }}</strong>
+          <small>{{ 'hud.year' | t: { year: year } }} · {{ weatherName() }}</small>
+        </span>
+      </button>
+
+      <nav class="tools" aria-label="HUD">
+        <button type="button" class="tool" (click)="toggleLang()" [attr.aria-label]="'hud.language' | t">
+          <app-icon name="globe" [scale]="2" />
+          <span class="tool__lang">{{ i18n.lang() === 'pt' ? 'PT' : 'EN' }}</span>
+        </button>
+        <button type="button" class="tool" (click)="audio.toggle()" [attr.aria-label]="(audio.enabled() ? 'hud.soundOn' : 'hud.soundOff') | t" [attr.aria-pressed]="audio.enabled()">
+          <app-icon [name]="audio.enabled() ? 'sound-on' : 'sound-off'" [scale]="2" />
+        </button>
+        <button type="button" class="tool" (click)="ui.open('achievements')" [attr.aria-label]="'hud.achievements' | t: { n: achievements.count(), total: achievements.total }">
+          <app-icon name="trophy" [scale]="2" />
+          <span class="tool__count">{{ achievements.count() }}/{{ achievements.total }}</span>
+        </button>
+      </nav>
+    </header>
+  `,
+  styleUrl: './hud.css'
+})
+export class Hud {
+  protected readonly ui = inject(UiService);
+  protected readonly atmosphere = inject(AtmosphereService);
+  protected readonly audio = inject(AudioService);
+  protected readonly achievements = inject(AchievementsService);
+  protected readonly i18n = inject(I18nService);
+
+  /** Calendar day of the in-game season (1–28), derived from today's date. */
+  protected readonly day = (() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now.getTime() - start.getTime()) / 86_400_000);
+    return (dayOfYear % 28) + 1;
+  })();
+  /** The "year" is the current year of Matheus' career. */
+  protected readonly year = yearsOfExperience() + 1;
+
+  protected readonly seasonIcon = computed(() => SEASON_ICON[this.atmosphere.season()]);
+  protected readonly timeIcon = computed(() => TIME_ICON[this.atmosphere.time()]);
+  protected readonly weatherIcon = computed(() => WEATHER_ICON[this.atmosphere.weather()]);
+  protected readonly seasonName = computed(() => this.i18n.dict().atmosphere.season[this.atmosphere.season()]);
+  protected readonly weatherName = computed(() => this.i18n.dict().atmosphere.weather[this.atmosphere.weather()]);
+
+  protected toggleLang(): void {
+    this.i18n.toggle();
+    this.audio.play('click');
+    this.achievements.unlock('polyglot');
+  }
+}

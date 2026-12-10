@@ -1,0 +1,1420 @@
+import type { AchievementId } from '../../core/achievements/achievements.service';
+import type { Atmosphere, Season } from '../../core/atmosphere/atmosphere.model';
+import type { Ambience, Sfx } from '../../core/audio/audio.service';
+import { RGB, css, hex, mix, multiply } from '../engine/color';
+import type { PixelImage } from '../engine/pixel-image';
+import { bayer, clamp, hash2, mulberry32 } from '../engine/random';
+import { SEASON_TOKENS } from '../sprites/palettes';
+import { outline } from '../sprites/sprite-baker';
+import type { SpriteRegistry } from '../sprites/sprite-registry.service';
+import type { BakedSprite } from '../sprites/sprite.model';
+import { Hero, RUN_SPEED } from './hero';
+import {
+  HIDDEN_GEM,
+  LOCATIONS,
+  LOCATION_ORDER,
+  LocationId,
+  SCENERY,
+  SceneryItem,
+  WORLD_PAD,
+  WORLD_WIDTH,
+  backForest
+} from './layout';
+import { Mood, lerpMood, moodFor } from './mood';
+import { ParticleSystem, WeatherSystem } from './particles';
+import { SkyRenderer } from './sky';
+import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, buildBackdrop, buildClouds, buildGround } from './terrain';
+
+export interface EngineCallbacks {
+  navigate(id: LocationId): void;
+  hover(id: LocationId | null): void;
+  nearby(id: LocationId | null): void;
+  achievement(id: AchievementId): void;
+  sfx(sfx: Sfx): void;
+  ambience(ambience: Ambience): void;
+}
+
+export interface ViewInsets {
+  /** CSS pixels covered by UI on the right (desktop side panel). */
+  right: number;
+  /** CSS pixels covered by UI at the bottom (mobile sheet). */
+  bottom: number;
+}
+
+type HitKind = 'location' | 'cat' | 'tree' | 'pigeon' | 'sparrow';
+
+interface Hit {
+  kind: HitKind;
+  id?: LocationId;
+  index?: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  img: PixelImage;
+  flip: boolean;
+}
+
+interface Light {
+  x: number;
+  y: number;
+  r: number;
+  color: RGB;
+  power: number;
+}
+
+interface GlowDraw {
+  canvas: HTMLCanvasElement;
+  x: number;
+  y: number;
+  w: number;
+  flip: boolean;
+  power: number;
+}
+
+interface Ripple {
+  x: number;
+  depth: number;
+  r: number;
+  max: number;
+  life: number;
+}
+
+interface Sparrow {
+  homeX: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  flying: boolean;
+  facing: 1 | -1;
+  hop: number;
+  away: number;
+}
+
+const FLAME = ['#fff6c8', '#ffd36b', '#ff9a3a', '#e0503a', '#8a3a3a'] as const;
+const SMOKE = ['#8a8494', '#77727f', '#625e6a', '#4f4b56'] as const;
+const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+const OUTLINE_COLOR = '#ffd84a';
+const CAT_X = 430;
+const CAMPFIRE_LIGHT: RGB = [255, 170, 90];
+const LAMP_LIGHT: RGB = [255, 214, 140];
+const WINDOW_LIGHT: RGB = [255, 196, 110];
+
+function canvas2d(w = 1, h = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  return [c, ctx];
+}
+
+/**
+ * The living diorama behind the portfolio. Runs its own requestAnimationFrame loop (outside of
+ * Angular's change detection) on a tiny low-resolution canvas that CSS scales up with crisp pixels.
+ *
+ * Frame pipeline: sky → clouds → (backdrop + scenery + actors, colour-graded by the time of day)
+ * → emissive glows → lake reflection → weather → fog → flashes → season dissolve.
+ */
+export class WorldEngine {
+  // Canvases
+  private readonly ctx: CanvasRenderingContext2D;
+  private readonly world: CanvasRenderingContext2D;
+  private readonly mask: CanvasRenderingContext2D;
+  private readonly light: CanvasRenderingContext2D;
+  private readonly clouds: CanvasRenderingContext2D;
+  private readonly dissolve: CanvasRenderingContext2D;
+  private readonly dissolveFrom: CanvasRenderingContext2D;
+  private readonly bayerMasks: HTMLCanvasElement[] = [];
+
+  // Viewport (internal pixels)
+  private scale = 3;
+  private W = 320;
+  private H = 180;
+  private groundY = 120;
+  private camX = 0;
+  private look = 0;
+  private insets: ViewInsets = { right: 0, bottom: 0 };
+  private insetsNow: ViewInsets = { right: 0, bottom: 0 };
+
+  // World state
+  private atmosphere: Atmosphere;
+  private season: Season;
+  private mood: Mood;
+  private moodFrom: Mood;
+  private moodTo: Mood;
+  private moodT = 1;
+  private backdrop: BackdropLayer[] = [];
+  private ground!: GroundStrip;
+  private readonly cloudShapes = buildClouds();
+  private readonly cloudTinted: HTMLCanvasElement[] = [];
+  private cloudKey = '';
+  private readonly cloudSlots: { x: number; y: number; shape: number; speed: number }[] = [];
+  private readonly scenery: SceneryItem[] = [...backForest(), ...SCENERY];
+  private readonly shakes = new Map<number, number>();
+  private readonly outlines = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+  private readonly hero = new Hero(LOCATIONS.home.standX);
+  private readonly particles = new ParticleSystem(700);
+  private readonly weather = new WeatherSystem();
+  private readonly sky = new SkyRenderer();
+  private ripples: Ripple[] = [];
+  private readonly sparrows: Sparrow[] = [612, 628, 646].map((x, i) => ({
+    homeX: x, x, y: 0, vx: 0, vy: 0, flying: false, facing: i % 2 ? 1 : -1, hop: Math.random() * 3, away: 0
+  }));
+  private pigeon = { state: 'perch' as 'perch' | 'fly' | 'away' | 'land', x: 0, y: 0, t: 0 };
+  private fish = { active: false, x: 0, t: 0, dir: 1 as 1 | -1, next: 5 };
+  private cat = { flick: 0, blink: 0, purr: 0, next: 2 };
+  private gem = { found: false, pop: 0 };
+  private chestOpen = false;
+  private mailFlag = 0;
+  private visited = new Set<LocationId>();
+  private active: LocationId | null = 'home';
+  private hoverId: LocationId | null = null;
+  private hoverHit: Hit | null = null;
+  private nearbyId: LocationId | null = null;
+  private auroraTimer = 0;
+  private nextBolt = 3;
+  private dissolveT = 1;
+  private time = 0;
+  private ambienceTimer = 0;
+  private stepsAwarded = false;
+  private cssVars = '';
+
+  // Per-frame scratch
+  private hits: Hit[] = [];
+  private lights: Light[] = [];
+  private glows: GlowDraw[] = [];
+
+  // Loop / input
+  private raf = 0;
+  private last = 0;
+  private running = false;
+  private reduced = false;
+  private keysOn = true;
+  private konami: string[] = [];
+  private pointerStart: { x: number; y: number; id: number } | null = null;
+  private readonly cleanup: (() => void)[] = [];
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly host: HTMLElement,
+    private readonly sprites: SpriteRegistry,
+    private readonly callbacks: EngineCallbacks,
+    atmosphere: Atmosphere
+  ) {
+    this.ctx = canvas.getContext('2d', { alpha: false })!;
+    this.world = canvas2d()[1];
+    this.mask = canvas2d()[1];
+    this.light = canvas2d()[1];
+    this.clouds = canvas2d()[1];
+    this.dissolve = canvas2d()[1];
+    this.dissolveFrom = canvas2d()[1];
+    for (let level = 0; level < 16; level++) {
+      const [c, g] = canvas2d(4, 4);
+      g.fillStyle = '#000';
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (bayer(x, y) * 16 > level) g.fillRect(x, y, 1, 1);
+      this.bayerMasks.push(c);
+    }
+    const random = mulberry32(3);
+    for (let i = 0; i < 9; i++) {
+      this.cloudSlots.push({ x: random() * 900, y: random(), shape: i % this.cloudShapes.length, speed: 0.6 + random() * 0.8 });
+    }
+
+    this.atmosphere = atmosphere;
+    this.season = atmosphere.season;
+    this.mood = this.moodFrom = this.moodTo = moodFor(atmosphere);
+    this.buildSeason();
+    this.resize();
+    this.camX = this.cameraTarget();
+    this.bindInput();
+  }
+
+  // ───────────────────────────── Public API ─────────────────────────────
+
+  start(): void {
+    if (this.running) return;
+    this.running = true;
+    this.last = performance.now();
+    const loop = (now: number) => {
+      if (!this.running) return;
+      // rAF timestamps can be slightly older than performance.now(): never step backwards.
+      const dt = clamp((now - this.last) / 1000, 0, 0.05);
+      this.last = now;
+      this.raf = requestAnimationFrame(loop);
+      this.update(dt);
+      this.render();
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  stop(): void {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+  }
+
+  destroy(): void {
+    this.stop();
+    this.cleanup.forEach((fn) => fn());
+  }
+
+  setReducedMotion(reduced: boolean): void {
+    this.reduced = reduced;
+  }
+
+  setKeyboardEnabled(enabled: boolean): void {
+    this.keysOn = enabled;
+    if (!enabled) Object.assign(this.hero.input, { left: false, right: false, run: false });
+  }
+
+  setInsets(insets: ViewInsets): void {
+    this.insets = insets;
+  }
+
+  setVisited(visited: ReadonlySet<LocationId>): void {
+    this.visited = new Set(visited);
+  }
+
+  setChestOpen(open: boolean): void {
+    if (open && !this.chestOpen) this.burst(LOCATIONS.cv.x, -14, 18, ['#fff6c8', '#ffd36b', '#8affff'], true);
+    this.chestOpen = open;
+  }
+
+  /** The pigeon takes off with a letter and the mailbox flag goes up. */
+  sendLetter(): void {
+    this.mailFlag = 8;
+    if (this.pigeon.state === 'perch' || this.pigeon.state === 'land') {
+      this.pigeon = { state: 'fly', x: LOCATIONS.contact.x, y: -27, t: 0 };
+    }
+  }
+
+  celebrate(): void {
+    this.auroraTimer = 30;
+  }
+
+  setAtmosphere(next: Atmosphere): void {
+    if (
+      next.season === this.atmosphere.season &&
+      next.time === this.atmosphere.time &&
+      next.weather === this.atmosphere.weather
+    ) {
+      return;
+    }
+    const seasonChanged = next.season !== this.season;
+    this.atmosphere = next;
+    this.moodFrom = this.mood;
+    this.moodTo = moodFor(next);
+    this.moodT = this.reduced ? 1 : 0;
+    if (this.reduced) this.mood = this.moodTo;
+    if (seasonChanged) {
+      if (!this.reduced) {
+        const from = this.dissolveFrom.canvas;
+        from.width = this.W;
+        from.height = this.H;
+        this.dissolveFrom.drawImage(this.canvas, 0, 0);
+        this.dissolveT = 0;
+      }
+      this.season = next.season;
+      this.sprites.trim(next.season);
+      this.buildSeason();
+    }
+  }
+
+  /** Walks (or runs, if far) to a landmark. `instant` places the hero there directly. */
+  travelTo(id: LocationId | null, instant = false): void {
+    this.active = id;
+    if (!id) return;
+    const loc = LOCATIONS[id];
+    const facing = loc.x >= loc.standX ? 1 : -1;
+    if (instant || this.reduced) {
+      this.hero.teleport(loc.standX, facing);
+      if (instant) {
+        this.look = 0;
+        this.insetsNow = { ...this.insets };
+        this.groundY = this.groundTarget();
+        this.camX = this.cameraTarget();
+      }
+      return;
+    }
+    const distance = Math.abs(loc.standX - this.hero.x);
+    if (distance < 1) return;
+    const speed = clamp(distance / 1.1, 70, 600);
+    this.hero.travelTo(loc.standX, speed, facing);
+  }
+
+  resize(): void {
+    const rect = this.host.getBoundingClientRect();
+    const vw = Math.max(1, rect.width || window.innerWidth);
+    const vh = Math.max(1, rect.height || window.innerHeight);
+    let scale = clamp(Math.round(vh / 270), 2, 6);
+    while (scale > 2 && vw / scale < 200) scale--;
+    this.scale = scale;
+    this.W = Math.ceil(vw / scale);
+    this.H = Math.ceil(vh / scale);
+    this.canvas.width = this.W;
+    this.canvas.height = this.H;
+    this.canvas.style.width = `${this.W * scale}px`;
+    this.canvas.style.height = `${this.H * scale}px`;
+    for (const ctx of [this.world, this.mask, this.light, this.clouds, this.dissolve]) {
+      ctx.canvas.width = this.W;
+      ctx.canvas.height = this.H;
+      ctx.imageSmoothingEnabled = false;
+    }
+    this.ctx.imageSmoothingEnabled = false;
+    this.groundY = this.groundTarget();
+  }
+
+  // ───────────────────────────── Setup ─────────────────────────────
+
+  private buildSeason(): void {
+    const tokens = SEASON_TOKENS[this.season];
+    this.backdrop = buildBackdrop(tokens, this.season);
+    this.ground = buildGround(tokens, this.season);
+  }
+
+  /**
+   * Height of the ground line. With nothing covering the bottom of the screen the lake gets ~30%;
+   * when UI covers the bottom (dialogue, mobile sheet) the horizon rises to sit just above it.
+   */
+  private groundTarget(): number {
+    const covered = this.insetsNow.bottom / this.scale;
+    const visibleH = this.H - covered;
+    const free = this.H > this.W * 1.15 ? 0.62 : 0.7;
+    const ratio = covered > 1 ? Math.max(free, 0.86) : free;
+    return Math.round(Math.max(70, Math.min(this.H * free, visibleH * ratio)));
+  }
+
+  private cameraTarget(): number {
+    const visibleW = this.W - this.insetsNow.right / this.scale;
+    const focus = this.hero.x + this.look + 10;
+    const min = -WORLD_PAD + 10;
+    const max = WORLD_WIDTH + WORLD_PAD - 10 - visibleW;
+    return clamp(focus - visibleW / 2, min, Math.max(min, max));
+  }
+
+  // ───────────────────────────── Update ─────────────────────────────
+
+  private update(dt: number): void {
+    this.time += dt;
+
+    // Mood transition
+    if (this.moodT < 1) {
+      this.moodT = Math.min(1, this.moodT + dt / 1.6);
+      const t = this.moodT * this.moodT * (3 - 2 * this.moodT);
+      this.mood = lerpMood(this.moodFrom, this.moodTo, t);
+    }
+    if (this.dissolveT < 1) this.dissolveT = Math.min(1, this.dissolveT + dt / 0.9);
+
+    // Insets / horizon animate toward their targets
+    const k = this.reduced ? 1 : Math.min(1, dt * 6);
+    this.insetsNow = {
+      right: this.insetsNow.right + (this.insets.right - this.insetsNow.right) * k,
+      bottom: this.insetsNow.bottom + (this.insets.bottom - this.insetsNow.bottom) * k
+    };
+    const gy = this.groundTarget();
+    this.groundY = Math.abs(gy - this.groundY) < 0.5 ? gy : this.groundY + (gy - this.groundY) * k;
+    this.groundY = Math.round(this.groundY * 2) / 2;
+
+    // Hero
+    this.hero.update(dt, -WORLD_PAD + 16, WORLD_WIDTH + WORLD_PAD - 16, {
+      step: () => {
+        if (this.hero.speed > RUN_SPEED * 0.9) this.dust(this.hero.x - this.hero.facing * 3, 2);
+        this.callbacks.sfx('step');
+      },
+      land: () => {
+        this.dust(this.hero.x, 5);
+        this.callbacks.sfx('step');
+      },
+      arrived: () => undefined
+    });
+    if (!this.stepsAwarded && this.hero.playerDistance > 24) {
+      this.stepsAwarded = true;
+      this.callbacks.achievement('first-steps');
+    }
+    this.look += ((this.hero.moving ? this.hero.facing * 22 : 0) - this.look) * Math.min(1, dt * 1.6);
+
+    // Camera
+    const target = this.cameraTarget();
+    this.camX = this.reduced ? target : this.camX + (target - this.camX) * Math.min(1, dt * 5);
+
+    // Nearby landmark
+    const near = LOCATION_ORDER.find((id) => Math.abs(this.hero.x - LOCATIONS[id].standX) < LOCATIONS[id].reach) ?? null;
+    if (near !== this.nearbyId) {
+      this.nearbyId = near;
+      this.callbacks.nearby(near);
+    }
+
+    this.updateCritters(dt);
+    this.updateAmbientParticles(dt);
+    this.particles.update(dt, this.mood.wind);
+    this.weather.update(dt, this.mood, this.W, this.H, this.groundY, Math.round(this.camX), this.reduced, (x, water) =>
+      this.rainSplash(x, water)
+    );
+    this.sky.update(dt);
+    for (const r of this.ripples) {
+      r.r += dt * 14;
+      r.life -= dt * 0.9;
+    }
+    this.ripples = this.ripples.filter((r) => r.life > 0 && r.r < r.max);
+    for (const [i, t] of this.shakes) {
+      if (t - dt <= 0) this.shakes.delete(i);
+      else this.shakes.set(i, t - dt);
+    }
+    if (this.mailFlag > 0) this.mailFlag -= dt;
+
+    // Weather events
+    this.auroraTimer = Math.max(0, this.auroraTimer - dt);
+    this.sky.aurora += ((this.auroraTimer > 0 ? Math.max(0.35, this.mood.darkness) : 0) - this.sky.aurora) * Math.min(1, dt);
+    if (this.mood.storm > 0.5) {
+      this.nextBolt -= dt;
+      if (this.nextBolt <= 0) {
+        this.nextBolt = 4 + Math.random() * 9;
+        this.sky.lightning(this.W, this.groundY, this.reduced ? 0.25 : 1);
+        setTimeout(() => this.callbacks.sfx('thunder'), 250 + Math.random() * 900);
+      }
+    }
+
+    this.ambienceTimer -= dt;
+    if (this.ambienceTimer <= 0) {
+      this.ambienceTimer = 0.5;
+      const m = this.mood;
+      const fireDistance = Math.abs(this.camX + this.W / 2 - LOCATIONS.home.x);
+      this.callbacks.ambience({
+        rain: m.rain,
+        wind: Math.abs(m.wind),
+        storm: m.storm > 0.5,
+        birds: m.darkness < 0.4 && m.rain === 0 && this.season !== 'winter',
+        crickets: m.darkness > 0.5 && m.rain === 0 && this.season !== 'winter',
+        fire: clamp(1 - fireDistance / 260),
+        season: this.season,
+        night: m.darkness > 0.6
+      });
+    }
+  }
+
+  private updateCritters(dt: number): void {
+    // Cat
+    const cat = this.cat;
+    cat.next -= dt;
+    cat.flick = Math.max(0, cat.flick - dt);
+    cat.blink = Math.max(0, cat.blink - dt);
+    cat.purr = Math.max(0, cat.purr - dt);
+    if (cat.next <= 0) {
+      if (Math.random() < 0.5) cat.flick = 0.35;
+      else cat.blink = 0.18;
+      cat.next = 1.5 + Math.random() * 4;
+    }
+
+    // Sparrows: peck around, flee when the hero comes close, come back later.
+    const hidden = this.mood.darkness > 0.6 || this.mood.rain > 0.2;
+    for (const s of this.sparrows) {
+      if (s.flying) {
+        s.vy -= 30 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        if (s.y < -260) {
+          s.flying = false;
+          s.away = 8 + Math.random() * 8;
+        }
+        continue;
+      }
+      if (s.away > 0) {
+        s.away -= dt;
+        if (s.away <= 0 && Math.abs(this.hero.x - s.homeX) < 60) s.away = 2;
+        if (s.away <= 0) {
+          s.x = s.homeX;
+          s.y = 0;
+        }
+        continue;
+      }
+      if (hidden) continue;
+      if (Math.abs(this.hero.x - s.x) < 22 && this.hero.moving) this.scare(s);
+      s.hop -= dt;
+      if (s.hop <= 0) {
+        s.hop = 0.6 + Math.random() * 2.2;
+        if (Math.random() < 0.4) s.facing = s.facing === 1 ? -1 : 1;
+        s.x = clamp(s.x + s.facing * (2 + Math.random() * 4), s.homeX - 16, s.homeX + 16);
+      }
+    }
+
+    // Pigeon
+    const p = this.pigeon;
+    p.t += dt;
+    if (p.state === 'fly') {
+      p.x += 70 * dt;
+      p.y -= (34 + p.t * 20) * dt;
+      if (p.y < -this.groundY - 20) this.pigeon = { state: 'away', x: 0, y: 0, t: 0 };
+    } else if (p.state === 'away' && p.t > 9) {
+      this.pigeon = { state: 'land', x: LOCATIONS.contact.x - 90, y: -120, t: 0 };
+    } else if (p.state === 'land') {
+      const tx = LOCATIONS.contact.x;
+      const ty = -27;
+      p.x += (tx - p.x) * Math.min(1, dt * 2.2);
+      p.y += (ty - p.y) * Math.min(1, dt * 2.2);
+      if (Math.abs(p.x - tx) < 0.6 && Math.abs(p.y - ty) < 0.6) this.pigeon = { state: 'perch', x: tx, y: ty, t: 0 };
+    }
+
+    // Fish jumping out of the lake (not in winter: it is frozen)
+    const f = this.fish;
+    if (f.active) {
+      f.t += dt;
+      if (f.t >= 0.9) {
+        f.active = false;
+        this.ripple(f.x + f.dir * 12, 3, 12);
+        this.callbacks.sfx('splash');
+      }
+    } else if (this.mood.frozen < 0.5) {
+      f.next -= dt;
+      if (f.next <= 0) {
+        f.next = 7 + Math.random() * 12;
+        f.active = true;
+        f.t = 0;
+        f.dir = Math.random() < 0.5 ? 1 : -1;
+        f.x = this.camX + this.W * (0.2 + Math.random() * 0.5);
+        this.ripple(f.x, 3, 10);
+      }
+    }
+
+    // Campfire flames, embers and smoke
+    const fireX = LOCATIONS.home.x;
+    const flameRate = (this.mood.rain > 0.5 ? 26 : 40) * (this.reduced ? 0.5 : 1);
+    if (Math.random() < flameRate * dt * 2) {
+      for (let i = 0; i < 2; i++) {
+        this.particles.emit({
+          x: fireX + (Math.random() - 0.5) * 9,
+          y: -4,
+          vx: (Math.random() - 0.5) * 4,
+          vy: -16 - Math.random() * 16,
+          life: 0.35 + Math.random() * 0.45,
+          color: FLAME[0],
+          ramp: FLAME,
+          size: Math.random() < 0.5 ? 2 : 1,
+          glow: true,
+          sway: 5
+        });
+      }
+    }
+    if (Math.random() < dt * 3) {
+      this.particles.emit({ x: fireX + (Math.random() - 0.5) * 6, y: -8, vx: (Math.random() - 0.5) * 8, vy: -30, life: 1.4, color: '#ffd36b', glow: true, sway: 10, shape: 'spark' });
+    }
+    if (Math.random() < dt * 5) {
+      this.particles.emit({ x: fireX, y: -14, vx: this.mood.wind * 6, vy: -10, life: 2.4, color: SMOKE[0], ramp: SMOKE, size: 2, sway: 4 });
+    }
+    // Chimney smoke
+    if (Math.random() < dt * 4) {
+      this.particles.emit({
+        x: LOCATIONS.about.x + 13 + (Math.random() - 0.5) * 2,
+        y: -48,
+        vx: 3 + this.mood.wind * 10,
+        vy: -9,
+        life: 3,
+        color: SMOKE[0],
+        ramp: SMOKE,
+        size: 2,
+        sway: 3
+      });
+    }
+    // Treasure sparkles
+    if (this.chestOpen && Math.random() < dt * 8) {
+      this.particles.emit({ x: LOCATIONS.cv.x + (Math.random() - 0.5) * 14, y: -10 - Math.random() * 6, vy: -8, life: 0.9, color: Math.random() < 0.5 ? '#fff6c8' : '#8affff', glow: true, shape: 'spark' });
+    }
+    // Hidden gem twinkle hint
+    if (!this.gem.found && Math.random() < dt * 0.6) {
+      this.particles.emit({ x: HIDDEN_GEM.x + (Math.random() - 0.5) * 3, y: HIDDEN_GEM.y - 1, life: 0.5, color: '#bffcff', glow: true, shape: 'spark' });
+    }
+    if (this.gem.found) this.gem.pop += dt;
+  }
+
+  private updateAmbientParticles(dt: number): void {
+    const m = this.mood;
+    const tokens = SEASON_TOKENS[this.season];
+    const amount = (m.leaves + m.petals) * (this.reduced ? 0.4 : 1);
+    if (amount > 0 && Math.random() < amount * dt * 4) {
+      const petal = m.petals > m.leaves;
+      const palette = petal
+        ? [tokens.leafB2, tokens.leafB3, tokens.flowerC]
+        : [tokens.leaf1, tokens.leaf2, tokens.leafB2, tokens.leafC2];
+      this.particles.emit({
+        x: this.camX + Math.random() * (this.W + 60) - 30 - m.wind * 40,
+        y: -this.groundY + Math.random() * 30,
+        vy: 9 + Math.random() * 8,
+        life: 12,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        sway: 10,
+        shape: 'leaf'
+      });
+    }
+  }
+
+  // ───────────────────────────── Render ─────────────────────────────
+
+  private render(): void {
+    const { W, H } = this;
+    const ctx = this.ctx;
+    const m = this.mood;
+    const camX = Math.round(this.camX);
+    const groundY = Math.round(this.groundY);
+    const waterTop = groundY + GROUND_DEPTH;
+    this.hits = [];
+    this.lights = [];
+    this.glows = [];
+
+    // 1. Sky + clouds
+    ctx.globalCompositeOperation = 'source-over';
+    this.sky.draw(ctx, m, W, waterTop, this.time, camX);
+    this.drawClouds(ctx, m, camX, groundY);
+    this.sky.drawBolts(ctx);
+
+    // 2. World layer (graded as a whole)
+    const w = this.world;
+    w.clearRect(0, 0, W, H);
+    // Each distant layer is hazed on its own buffer (aerial perspective), then stacked.
+    const hazeAmount = 0.5 + m.hazeStrength;
+    const layerCtx = this.dissolve;
+    for (const layer of this.backdrop) {
+      const tile = layer.canvas;
+      const offset = ((Math.round(camX * layer.parallax) % tile.width) + tile.width) % tile.width;
+      const y = groundY + layer.sink - tile.height;
+      layerCtx.clearRect(0, 0, W, H);
+      for (let x = -offset; x < W; x += tile.width) layerCtx.drawImage(tile, x, y);
+      this.haze(layerCtx, m.haze, layer.haze * hazeAmount);
+      w.drawImage(layerCtx.canvas, 0, 0);
+    }
+    layerCtx.clearRect(0, 0, W, H);
+    this.drawScenery(layerCtx, 'back', camX, groundY);
+    this.haze(layerCtx, m.haze, 0.07 * hazeAmount);
+    w.drawImage(layerCtx.canvas, 0, 0);
+    w.drawImage(this.ground.canvas, this.ground.x0 - camX, groundY - GROUND_LIP);
+    this.drawGem(w, camX, groundY);
+    this.drawLandmarks(w, camX, groundY);
+    this.drawScenery(w, 'main', camX, groundY);
+    this.drawCritters(w, camX, groundY);
+    this.drawHero(w, camX, groundY);
+    this.particles.draw(w, camX, groundY, false);
+    this.drawScenery(w, 'front', camX, groundY);
+    this.grade(m);
+    ctx.drawImage(w.canvas, 0, 0);
+
+    // 3. Emissive pass (lights stay bright in the dark)
+    this.drawGlows(ctx, m);
+    this.particles.draw(ctx, camX, groundY, true);
+    this.weather.drawFireflies(ctx, m.fireflies, camX, W, groundY);
+
+    // 4. Lake
+    this.drawWater(ctx, m, camX, waterTop);
+
+    // 5. Weather, fog, flashes
+    this.weather.drawRain(ctx, m);
+    this.weather.drawSnow(ctx);
+    this.weather.drawFog(ctx, m, W, groundY, this.time, camX);
+    if (this.sky.flashLevel > 0) {
+      ctx.globalAlpha = this.sky.flashLevel * 0.45;
+      ctx.fillStyle = '#e8f0ff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+
+    // 6. Season change: the old frame dissolves away with an ordered-dither pattern
+    if (this.dissolveT < 1) {
+      const level = Math.floor(this.dissolveT * 16);
+      const d = this.dissolve;
+      d.globalCompositeOperation = 'copy';
+      d.drawImage(this.dissolveFrom.canvas, 0, 0);
+      d.globalCompositeOperation = 'destination-in';
+      const pattern = d.createPattern(this.bayerMasks[Math.min(15, level)], 'repeat');
+      if (pattern) {
+        d.fillStyle = pattern;
+        d.fillRect(0, 0, W, H);
+      }
+      d.globalCompositeOperation = 'source-over';
+      ctx.drawImage(d.canvas, 0, 0);
+    }
+
+    // DOM overlay sync (labels positioned with CSS variables)
+    const vars = `${this.scale}|${camX}|${groundY}|${Math.round(this.hero.x)}`;
+    if (vars !== this.cssVars) {
+      this.cssVars = vars;
+      const style = this.host.style;
+      style.setProperty('--s', String(this.scale));
+      style.setProperty('--cam', `${camX * this.scale}px`);
+      style.setProperty('--gy', `${groundY * this.scale}px`);
+      style.setProperty('--hero', `${(Math.round(this.hero.x) - camX) * this.scale}px`);
+    }
+  }
+
+  private haze(ctx: CanvasRenderingContext2D, color: RGB, alpha: number): void {
+    if (alpha <= 0.001) return;
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.globalAlpha = Math.min(0.9, alpha);
+    ctx.fillStyle = css(color);
+    ctx.fillRect(0, 0, this.W, this.H);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  private drawClouds(ctx: CanvasRenderingContext2D, m: Mood, camX: number, groundY: number): void {
+    const key = css(m.cloudTint);
+    if (key !== this.cloudKey) {
+      this.cloudKey = key;
+      this.cloudShapes.forEach((shape, i) => {
+        const c = this.cloudTinted[i] ?? canvas2d(shape.width, shape.height)[0];
+        const g = c.getContext('2d')!;
+        g.globalCompositeOperation = 'copy';
+        g.drawImage(shape, 0, 0);
+        g.globalCompositeOperation = 'multiply';
+        g.fillStyle = key;
+        g.fillRect(0, 0, c.width, c.height);
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(shape, 0, 0);
+        g.globalCompositeOperation = 'source-over';
+        this.cloudTinted[i] = c;
+      });
+    }
+    const count = Math.round(2 + m.cloudCover * 7);
+    const span = this.W + 200;
+    const drift = this.time * (3 + Math.abs(m.wind) * 14);
+    for (let i = 0; i < count; i++) {
+      const slot = this.cloudSlots[i];
+      const cloud = this.cloudTinted[slot.shape];
+      const x = ((((slot.x + drift * slot.speed - camX * 0.04) % span) + span) % span) - 100;
+      const y = Math.round(4 + slot.y * groundY * 0.42);
+      ctx.globalAlpha = Math.min(1, 0.55 + m.cloudCover * 0.5);
+      ctx.drawImage(cloud, Math.round(x), y);
+    }
+    // Overcast: a heavy ceiling of cloud at the top of the sky
+    if (m.cloudCover > 0.75) {
+      ctx.globalAlpha = (m.cloudCover - 0.75) * 3;
+      const ceiling = this.cloudTinted[0];
+      for (let x = -((Math.round(drift * 0.5) % 60) + 60); x < this.W; x += 40) {
+        ctx.drawImage(ceiling, x, -8 + (x % 3));
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** Multiplies the world layer by the ambient colour plus every light source. */
+  private grade(m: Mood): void {
+    const flash = this.sky.flashLevel;
+    const ambient = flash > 0 ? mix(m.ambient, [255, 255, 255], flash * 0.6) : m.ambient;
+    if (ambient[0] > 252 && ambient[1] > 252 && ambient[2] > 252 && this.lights.length === 0) return;
+    const { W, H } = this;
+    const mask = this.mask;
+    mask.globalCompositeOperation = 'copy';
+    mask.drawImage(this.world.canvas, 0, 0);
+    const l = this.light;
+    l.globalCompositeOperation = 'copy';
+    l.fillStyle = css(ambient);
+    l.fillRect(0, 0, W, H);
+    if (m.darkness > 0.05) {
+      l.globalCompositeOperation = 'lighter';
+      for (const light of this.lights) {
+        const power = light.power * m.darkness;
+        if (power < 0.02) continue;
+        const g = l.createRadialGradient(light.x, light.y, 0, light.x, light.y, light.r);
+        g.addColorStop(0, css(light.color, Math.min(1, power)));
+        g.addColorStop(0.55, css(light.color, Math.min(1, power) * 0.35));
+        g.addColorStop(1, css(light.color, 0));
+        l.fillStyle = g;
+        l.fillRect(light.x - light.r, light.y - light.r, light.r * 2, light.r * 2);
+      }
+    }
+    const w = this.world;
+    w.globalCompositeOperation = 'multiply';
+    w.drawImage(l.canvas, 0, 0);
+    w.globalCompositeOperation = 'destination-in';
+    w.drawImage(mask.canvas, 0, 0);
+    w.globalCompositeOperation = 'source-over';
+  }
+
+  private drawGlows(ctx: CanvasRenderingContext2D, m: Mood): void {
+    if (m.darkness < 0.05) return;
+    for (const g of this.glows) {
+      ctx.globalAlpha = Math.min(1, m.darkness * 1.3 * g.power);
+      this.blit(ctx, g.canvas, g.x, g.y, g.w, g.flip);
+    }
+    // Soft bloom around each light
+    ctx.globalCompositeOperation = 'lighter';
+    for (const light of this.lights) {
+      const power = light.power * m.darkness * 0.22;
+      if (power < 0.02) continue;
+      const r = light.r * 0.45;
+      const grad = ctx.createRadialGradient(light.x, light.y, 0, light.x, light.y, r);
+      grad.addColorStop(0, css(light.color, power));
+      grad.addColorStop(1, css(light.color, 0));
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = grad;
+      ctx.fillRect(light.x - r, light.y - r, r * 2, r * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+
+  private drawWater(ctx: CanvasRenderingContext2D, m: Mood, camX: number, waterTop: number): void {
+    const { W, H } = this;
+    const depth = H - waterTop;
+    if (depth <= 0) return;
+    const frozen = m.frozen > 0.5;
+    const rough = 0.6 + Math.abs(m.wind) * 1.2 + m.rain * 0.8;
+    ctx.fillStyle = css(multiply(m.water, m.ambient));
+    ctx.fillRect(0, waterTop, W, depth);
+    // Mirror the scene row by row, with a sine wobble that grows with depth.
+    const squash = Math.min(0.9, (waterTop - 1) / depth);
+    for (let i = 0; i < depth; i++) {
+      const sy = waterTop - 1 - Math.floor(i * squash);
+      if (sy < 0) break;
+      const wave = frozen
+        ? 0
+        : Math.round(Math.sin(i * 0.55 + this.time * 2.4 + Math.sin(i * 0.13 + this.time) * 1.5) * Math.min(3, rough * (0.3 + i / 40)));
+      ctx.drawImage(this.canvas, 0, sy, W, 1, wave, waterTop + i, W, 1);
+    }
+    // Tint and depth fade
+    const tint = multiply(frozen ? hex('#d6e8f4') : m.water, m.ambient);
+    ctx.globalAlpha = frozen ? 0.5 : 0.34;
+    ctx.fillStyle = css(tint);
+    ctx.fillRect(0, waterTop, W, depth);
+    for (let i = 0; i < 4; i++) {
+      ctx.globalAlpha = 0.07 * (i + 1);
+      ctx.fillStyle = '#0a0e1c';
+      ctx.fillRect(0, waterTop + Math.round(depth * (0.45 + i * 0.14)), W, depth);
+    }
+    ctx.globalAlpha = 1;
+
+    // Shoreline highlight
+    ctx.fillStyle = css(mix(m.skyLow, [255, 255, 255], 0.4));
+    ctx.globalAlpha = 0.35;
+    ctx.fillRect(0, waterTop, W, 1);
+
+    if (frozen) {
+      // Cracks and frost on the ice
+      ctx.fillStyle = '#ffffff';
+      for (let x = 0; x < W; x++) {
+        const wx = x + camX;
+        const h = hash2(Math.floor(wx / 3), 0, 81);
+        if (h < 0.05) {
+          const row = waterTop + 2 + Math.floor(hash2(wx, 1, 81) * (depth - 4));
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(x, row, 2 + Math.floor(h * 60), 1);
+        } else if (h > 0.97) {
+          ctx.globalAlpha = 0.6;
+          ctx.fillRect(x, waterTop + 1 + Math.floor(hash2(wx, 2, 81) * depth), 1, 1);
+        }
+      }
+    } else {
+      // Shimmering highlights
+      ctx.fillStyle = css(mix(m.skyLow, [255, 255, 255], 0.55));
+      for (let i = 0; i < 46; i++) {
+        const span = W + 40;
+        const baseX = hash2(i, 0, 91) * span * 3;
+        const x = Math.round((((baseX - camX) % span) + span) % span) - 20;
+        const row = waterTop + 2 + Math.floor(hash2(i, 1, 91) * (depth - 3));
+        const pulse = Math.sin(this.time * (1 + hash2(i, 2, 91) * 2) + i);
+        if (pulse < 0.35) continue;
+        ctx.globalAlpha = (pulse - 0.35) * 0.55;
+        ctx.fillRect(x, row, 2 + Math.floor(hash2(i, 3, 91) * 5), 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Ripples
+    ctx.fillStyle = '#e8f4ff';
+    for (const r of this.ripples) {
+      const cx = r.x - camX;
+      const cy = waterTop + r.depth;
+      ctx.globalAlpha = Math.max(0, r.life) * 0.7;
+      const steps = Math.max(8, Math.round(r.r * 3));
+      for (let s = 0; s < steps; s++) {
+        const a = (s / steps) * Math.PI * 2;
+        ctx.fillRect(Math.round(cx + Math.cos(a) * r.r), Math.round(cy + Math.sin(a) * r.r * 0.3), 1, 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // A jumping fish
+    if (this.fish.active) {
+      const f = this.fish;
+      const t = f.t / 0.9;
+      const sprite = this.sprites.get('critter.fish', this.season);
+      const x = Math.round(f.x + f.dir * t * 12 - camX);
+      const y = Math.round(waterTop - Math.sin(t * Math.PI) * 14 - 2);
+      this.blit(ctx, sprite.frames[0], x - (sprite.w >> 1), y - (sprite.h >> 1), sprite.w, f.dir < 0);
+    }
+  }
+
+  // ─────────────────────────── Drawing helpers ───────────────────────────
+
+  private blit(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: number, w: number, flip: boolean): void {
+    if (!flip) {
+      ctx.drawImage(c, x, y);
+      return;
+    }
+    ctx.save();
+    ctx.translate(x + w, y);
+    ctx.scale(-1, 1);
+    ctx.drawImage(c, 0, 0);
+    ctx.restore();
+  }
+
+  /**
+   * Draws a sprite with its anchor at world (x, y) — y relative to the ground line. Registers
+   * glows and hit boxes. Returns the screen-space box.
+   */
+  private sprite(
+    ctx: CanvasRenderingContext2D,
+    id: string,
+    frame: number,
+    x: number,
+    y: number,
+    camX: number,
+    groundY: number,
+    opts: { flip?: boolean; parallax?: number; hit?: Omit<Hit, 'x' | 'y' | 'w' | 'h' | 'img' | 'flip'>; glow?: number; outline?: boolean } = {}
+  ): { x: number; y: number; w: number; h: number; s: BakedSprite } {
+    const s = this.sprites.get(id, this.season);
+    const f = ((frame % s.frames.length) + s.frames.length) % s.frames.length;
+    const flip = !!opts.flip;
+    const sx = Math.round(x - camX * (opts.parallax ?? 1)) - (flip ? s.w - s.ax : s.ax);
+    const sy = Math.round(groundY + y) - s.ay;
+    if (sx > this.W || sx + s.w < 0) return { x: sx, y: sy, w: s.w, h: s.h, s };
+    if (opts.outline) {
+      let o = this.outlines.get(s.frames[f]);
+      if (!o) {
+        o = outline(s.images[f], OUTLINE_COLOR).toCanvas();
+        this.outlines.set(s.frames[f], o);
+      }
+      this.blit(ctx, o, sx - 1, sy - 1, s.w + 2, flip);
+    }
+    this.blit(ctx, s.frames[f], sx, sy, s.w, flip);
+    const glow = s.glow[f];
+    if (glow) this.glows.push({ canvas: glow, x: sx, y: sy, w: s.w, flip, power: opts.glow ?? 1 });
+    if (opts.hit) this.hits.push({ ...opts.hit, x: sx, y: sy, w: s.w, h: s.h, img: s.images[f], flip });
+    return { x: sx, y: sy, w: s.w, h: s.h, s };
+  }
+
+  private drawScenery(ctx: CanvasRenderingContext2D, plane: SceneryItem['plane'], camX: number, groundY: number): void {
+    const parallax = plane === 'back' ? 0.9 : plane === 'front' ? 1.12 : 1;
+    this.scenery.forEach((item, index) => {
+      if (item.plane !== plane) return;
+      if (item.seasons && !item.seasons.includes(this.season)) return;
+      if (item.sprite === 'prop.flowers' && this.season === 'winter') return;
+      const shake = this.shakes.get(index) ?? 0;
+      const wobble = shake > 0 ? Math.round(Math.sin(shake * 40) * Math.min(1, shake * 3)) : 0;
+      const box = this.sprite(ctx, item.sprite, 0, item.x + wobble, item.dy ?? 0, camX, groundY, {
+        flip: item.flip,
+        parallax,
+        hit: item.shake && plane === 'main' ? { kind: 'tree', index } : undefined,
+        outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
+      });
+      if (item.sprite === 'prop.lamp' && box.x < this.W && box.x + box.w > 0) {
+        this.lights.push({ x: box.x + 5, y: box.y + 6, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
+      }
+    });
+  }
+
+  private drawLandmarks(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    for (const id of LOCATION_ORDER) {
+      const loc = LOCATIONS[id];
+      let frame = 0;
+      if (id === 'cv') frame = this.chestOpen ? 1 : 0;
+      if (id === 'contact') frame = this.mailFlag > 0 ? 1 : 0;
+      const box = this.sprite(ctx, loc.sprite, frame, loc.x, 0, camX, groundY, {
+        hit: { kind: 'location', id },
+        outline: this.hoverId === id
+      });
+      const cx = box.x + box.w / 2;
+      if (id === 'home') {
+        const flicker = 0.85 + Math.sin(this.time * 13) * 0.08 + Math.sin(this.time * 7.3) * 0.07;
+        this.lights.push({ x: cx, y: box.y + 2, r: 78, color: CAMPFIRE_LIGHT, power: flicker });
+      }
+      if (id === 'about') {
+        this.lights.push({ x: box.x + 16, y: box.y + 32, r: 26, color: WINDOW_LIGHT, power: 0.6 });
+        this.lights.push({ x: box.x + 44, y: box.y + 32, r: 26, color: WINDOW_LIGHT, power: 0.6 });
+      }
+      // Quest marker over places not visited yet this session
+      if (!this.visited.has(id) && id !== 'home') {
+        const bob = Math.round(Math.sin(this.time * 3 + loc.x) * 1.5);
+        this.sprite(ctx, 'prop.marker', 0, loc.x, -box.h - 6 + bob, camX, groundY, { glow: 1.2 });
+      }
+    }
+  }
+
+  private drawGem(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    if (this.gem.found && this.gem.pop > 1.2) return;
+    const lift = this.gem.found ? -Math.sin(Math.min(1, this.gem.pop) * Math.PI * 0.5) * 16 : 0;
+    ctx.globalAlpha = this.gem.found ? Math.max(0, 1 - (this.gem.pop - 0.8) * 2.5) : 0.85;
+    this.sprite(ctx, 'prop.gem', Math.floor(this.time * 3), HIDDEN_GEM.x, HIDDEN_GEM.y + 3 + lift, camX, groundY, { glow: 0.8 });
+    ctx.globalAlpha = 1;
+  }
+
+  private drawCritters(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    const m = this.mood;
+    // Cat on the cabin porch
+    const catFrame = this.cat.blink > 0 ? 2 : this.cat.flick > 0 ? 1 : 0;
+    const catHop = this.cat.purr > 0.6 ? -Math.round(Math.sin((this.cat.purr - 0.6) * 8) * 2) : 0;
+    this.sprite(ctx, 'critter.cat', catFrame, CAT_X, catHop, camX, groundY, {
+      flip: true,
+      hit: { kind: 'cat' },
+      outline: this.hoverHit?.kind === 'cat'
+    });
+
+    // Sparrows
+    for (const s of this.sparrows) {
+      if (s.flying) {
+        const flap = Math.floor(this.time * 14 + s.homeX) % 2;
+        const x = Math.round(s.x - camX);
+        const y = Math.round(groundY + s.y);
+        ctx.fillStyle = '#2a1d1a';
+        ctx.fillRect(x - 1, y, 3, 1);
+        if (flap) {
+          ctx.fillRect(x - 2, y - 1, 1, 1);
+          ctx.fillRect(x + 2, y - 1, 1, 1);
+        } else {
+          ctx.fillRect(x - 2, y + 1, 1, 1);
+          ctx.fillRect(x + 2, y + 1, 1, 1);
+        }
+        continue;
+      }
+      if (s.away > 0 || m.darkness > 0.6 || m.rain > 0.2) continue;
+      const peck = Math.sin(this.time * 5 + s.homeX) > 0.6 ? 1 : 0;
+      this.sprite(ctx, 'critter.sparrow', peck, s.x, 0, camX, groundY, { flip: s.facing < 0, hit: { kind: 'sparrow' } });
+    }
+
+    // Pigeon on the mailbox
+    const p = this.pigeon;
+    if (p.state !== 'away') {
+      const perched = p.state === 'perch';
+      const x = perched ? LOCATIONS.contact.x : p.x;
+      const y = perched ? -27 : p.y;
+      const frame = perched ? 0 : 1 + (Math.floor(this.time * 12) % 2);
+      this.sprite(ctx, 'critter.pigeon', frame, x, y, camX, groundY, { hit: perched ? { kind: 'pigeon' } : undefined });
+      if (p.state === 'fly') {
+        // The letter it carries
+        const lx = Math.round(x - camX + 1);
+        const ly = Math.round(groundY + y + 1);
+        ctx.fillStyle = '#f4ecd6';
+        ctx.fillRect(lx, ly, 4, 3);
+        ctx.fillStyle = '#c43a3a';
+        ctx.fillRect(lx + 1, ly + 1, 2, 1);
+      }
+    }
+
+    // Butterflies near the flowers
+    if (m.butterflies > 0.5) {
+      [140, 540, 812].forEach((bx, i) => {
+        const t = this.time * (0.7 + i * 0.13) + i * 2;
+        const x = bx + Math.sin(t) * 16 + Math.sin(t * 2.3) * 5;
+        const y = -12 - Math.sin(t * 1.7) * 7 - Math.abs(Math.sin(t * 6)) * 2;
+        this.sprite(ctx, i % 2 ? 'critter.butterfly-blue' : 'critter.butterfly', Math.floor(this.time * 9 + i), x, y, camX, groundY, {
+          flip: Math.cos(t) < 0
+        });
+      });
+    }
+  }
+
+  private drawHero(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    const hero = this.hero;
+    const flip = hero.facing < 0;
+    const { sprite, frame, head } = hero.frame();
+    const box = this.sprite(ctx, sprite, frame, hero.x, Math.round(hero.y), camX, groundY, { flip });
+    const top = box.y;
+    const left = box.x;
+    const handFront = flip ? left + box.w - 12 : left + 11;
+    const handBack = flip ? left + box.w - 4 : left + 3;
+    if (this.season === 'winter') {
+      const winter = this.sprites.get('hero.winter', this.season);
+      this.blit(ctx, winter.frames[0], left, top + head, winter.w, flip);
+    }
+    const night = this.mood.darkness > 0.5;
+    if (night) {
+      const lantern = this.sprites.get('hero.lantern', this.season);
+      const f = Math.floor(Math.abs(this.time) * 4) % lantern.frames.length;
+      const lx = handBack - lantern.ax;
+      const ly = top + 15 + head - lantern.ay;
+      this.blit(ctx, lantern.frames[f], lx, ly, lantern.w, false);
+      const glow = lantern.glow[f];
+      if (glow) this.glows.push({ canvas: glow, x: lx, y: ly, w: lantern.w, flip: false, power: 1 });
+      this.lights.push({ x: lx + 2, y: ly + 3, r: 38, color: [255, 210, 130], power: 0.75 });
+    }
+    if (this.mood.rain > 0.3) {
+      const umbrella = this.sprites.get('hero.umbrella', this.season);
+      const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
+      const uy = top + 15 + head - umbrella.ay;
+      this.blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
+    }
+  }
+
+  // ───────────────────────────── Effects ─────────────────────────────
+
+  private dust(x: number, count: number): void {
+    const tokens = SEASON_TOKENS[this.season];
+    for (let i = 0; i < count; i++) {
+      this.particles.emit({
+        x: x + (Math.random() - 0.5) * 6,
+        y: -1,
+        vx: (Math.random() - 0.5) * 22,
+        vy: -6 - Math.random() * 10,
+        gravity: 40,
+        life: 0.4,
+        color: this.season === 'winter' ? tokens.snow1 : tokens.dirt3
+      });
+    }
+  }
+
+  private burst(x: number, y: number, count: number, colors: readonly string[], glow = false): void {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 14 + Math.random() * 26;
+      this.particles.emit({
+        x,
+        y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v - 14,
+        gravity: 40,
+        drag: 1.5,
+        life: 0.8 + Math.random() * 0.6,
+        color: colors[i % colors.length],
+        glow,
+        shape: glow ? 'spark' : 'dot'
+      });
+    }
+  }
+
+  private ripple(x: number, depth: number, max = 10): void {
+    this.ripples.push({ x, depth, r: 1, max, life: 1 });
+  }
+
+  private rainSplash(x: number, water: boolean): void {
+    if (water) {
+      if (this.mood.frozen < 0.5 && this.ripples.length < 40) this.ripple(x, 2 + Math.random() * 30, 4);
+      return;
+    }
+    this.particles.emit({ x, y: -1, vx: (Math.random() - 0.5) * 16, vy: -14, gravity: 120, life: 0.22, color: '#c8d8f0' });
+  }
+
+  private scare(s: Sparrow): void {
+    if (s.flying) return;
+    s.flying = true;
+    s.vx = (s.x < this.hero.x ? -1 : 1) * (30 + Math.random() * 20);
+    s.vy = -40 - Math.random() * 20;
+  }
+
+  private shakeTree(index: number): void {
+    const item = this.scenery[index];
+    this.shakes.set(index, 0.6);
+    const tokens = SEASON_TOKENS[this.season];
+    const s = this.sprites.get(item.sprite, this.season);
+    const pine = item.sprite.includes('pine');
+    const palette =
+      this.season === 'winter'
+        ? [tokens.snow1, tokens.snow0]
+        : this.season === 'spring'
+          ? pine ? [tokens.pine2, tokens.pine3] : [tokens.leafB2, tokens.leafB3, tokens.leaf2]
+          : this.season === 'autumn'
+            ? [tokens.leaf1, tokens.leaf2, tokens.leafB2, tokens.leafC2]
+            : pine ? [tokens.pine2, tokens.pine3] : [tokens.leaf2, tokens.leaf3];
+    for (let i = 0; i < 12; i++) {
+      this.particles.emit({
+        x: item.x + (Math.random() - 0.5) * s.w * 0.8,
+        y: -s.h * (0.45 + Math.random() * 0.45),
+        vx: (Math.random() - 0.5) * 10,
+        vy: 6 + Math.random() * 10,
+        life: 3 + Math.random() * 2,
+        color: palette[i % palette.length],
+        sway: 8,
+        shape: this.season === 'winter' ? 'dot' : 'leaf'
+      });
+    }
+    this.callbacks.sfx('step');
+  }
+
+  // ───────────────────────────── Input ─────────────────────────────
+
+  private bindInput(): void {
+    const on = <K extends keyof WindowEventMap>(target: Window | HTMLElement, type: K, fn: (e: WindowEventMap[K]) => void, opts?: AddEventListenerOptions) => {
+      target.addEventListener(type, fn as EventListener, opts);
+      this.cleanup.push(() => target.removeEventListener(type, fn as EventListener, opts));
+    };
+    on(window, 'keydown', (e) => this.onKey(e, true));
+    on(window, 'keyup', (e) => this.onKey(e, false));
+    on(window, 'blur', () => Object.assign(this.hero.input, { left: false, right: false, run: false }));
+    on(this.canvas, 'pointermove', (e) => this.onPointerMove(e));
+    on(this.canvas, 'pointerleave', () => this.setHover(null));
+    on(this.canvas, 'pointerdown', (e) => {
+      this.pointerStart = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    });
+    on(this.canvas, 'pointerup', (e) => {
+      const start = this.pointerStart;
+      this.pointerStart = null;
+      if (!start || start.id !== e.pointerId || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
+      this.onTap(e);
+    });
+  }
+
+  private ignoreKeys(e: KeyboardEvent): boolean {
+    if (!this.keysOn || e.ctrlKey || e.metaKey || e.altKey) return true;
+    const target = e.target as HTMLElement | null;
+    if (!target || target === document.body || target === this.canvas) return false;
+    if (target.closest('input, textarea, select, [contenteditable], [data-world-keys="off"]')) return true;
+    return false;
+  }
+
+  private onKey(e: KeyboardEvent, down: boolean): void {
+    const key = e.key.toLowerCase();
+    if (down) {
+      this.konami.push(key);
+      if (this.konami.length > KONAMI.length) this.konami.shift();
+      if (this.konami.join() === KONAMI.join()) {
+        this.konami = [];
+        this.celebrate();
+        this.callbacks.achievement('konami');
+        this.callbacks.sfx('star');
+      }
+    }
+    if (this.ignoreKeys(e)) return;
+    const input = this.hero.input;
+    const target = e.target as HTMLElement | null;
+    const onPage = !!target && target !== document.body && target !== this.canvas;
+    switch (key) {
+      case 'arrowleft':
+      case 'a':
+        if (onPage && key === 'arrowleft') return;
+        input.left = down;
+        break;
+      case 'arrowright':
+      case 'd':
+        if (onPage && key === 'arrowright') return;
+        input.right = down;
+        break;
+      case 'shift':
+        input.run = down;
+        return;
+      case 'arrowup':
+      case 'w':
+      case ' ':
+        if (onPage && key !== 'w') return;
+        if (down && !e.repeat && this.hero.jump()) this.callbacks.sfx('jump');
+        break;
+      case 'e':
+        if (down && !e.repeat) this.interact();
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+  }
+
+  private interact(): void {
+    const id = this.nearbyId;
+    if (id) this.callbacks.navigate(id);
+  }
+
+  private toWorld(e: PointerEvent): { x: number; y: number } {
+    const rect = this.canvas.getBoundingClientRect();
+    return { x: (e.clientX - rect.left) / this.scale, y: (e.clientY - rect.top) / this.scale };
+  }
+
+  private hitTest(x: number, y: number): Hit | null {
+    for (let i = this.hits.length - 1; i >= 0; i--) {
+      const h = this.hits[i];
+      if (x < h.x || y < h.y || x >= h.x + h.w || y >= h.y + h.h) continue;
+      const lx = Math.floor(x - h.x);
+      const ly = Math.floor(y - h.y);
+      const px = h.flip ? h.w - 1 - lx : lx;
+      // Be generous: accept a pixel or any of its neighbours.
+      if (h.img.opaque(px, ly) || h.img.opaque(px + 1, ly) || h.img.opaque(px - 1, ly) || h.img.opaque(px, ly + 1)) return h;
+    }
+    return null;
+  }
+
+  private setHover(hit: Hit | null): void {
+    this.hoverHit = hit;
+    const id = hit?.kind === 'location' ? (hit.id ?? null) : null;
+    if (id !== this.hoverId) {
+      this.hoverId = id;
+      this.callbacks.hover(id);
+      if (id) this.callbacks.sfx('hover');
+    }
+    this.canvas.style.cursor = hit ? 'pointer' : 'default';
+  }
+
+  private onPointerMove(e: PointerEvent): void {
+    if (e.pointerType !== 'mouse') return;
+    const { x, y } = this.toWorld(e);
+    this.setHover(this.hitTest(x, y));
+  }
+
+  private onTap(e: PointerEvent): void {
+    const { x, y } = this.toWorld(e);
+    const camX = Math.round(this.camX);
+    const groundY = Math.round(this.groundY);
+    const waterTop = groundY + GROUND_DEPTH;
+    const wx = x + camX;
+    const hit = this.hitTest(x, y);
+
+    if (hit) {
+      switch (hit.kind) {
+        case 'location':
+          if (hit.id) this.callbacks.navigate(hit.id);
+          return;
+        case 'cat':
+          this.cat.purr = 1.2;
+          for (let i = 0; i < 3; i++) {
+            this.particles.emit({ x: CAT_X - 4 + i * 4, y: -14 - i * 3, vy: -12, life: 1.1 + i * 0.2, color: '#ff5a7a', shape: 'heart', sway: 4 });
+          }
+          this.callbacks.sfx('meow');
+          this.callbacks.achievement('cat-friend');
+          return;
+        case 'tree':
+          if (hit.index !== undefined) this.shakeTree(hit.index);
+          return;
+        case 'sparrow':
+          this.sparrows.forEach((s) => this.scare(s));
+          return;
+        case 'pigeon':
+          this.callbacks.navigate('contact');
+          return;
+      }
+    }
+
+    // The hidden crystal
+    const gx = HIDDEN_GEM.x - camX;
+    const gy = groundY + HIDDEN_GEM.y;
+    if (!this.gem.found && Math.abs(x - gx) < 6 && Math.abs(y - gy) < 6) {
+      this.gem.found = true;
+      this.gem.pop = 0;
+      this.burst(HIDDEN_GEM.x, HIDDEN_GEM.y - 4, 20, ['#8affff', '#ffffff', '#4ad6ff'], true);
+      this.callbacks.sfx('chest');
+      this.callbacks.achievement('miner');
+      return;
+    }
+
+    if (y > waterTop) {
+      if (this.mood.frozen > 0.5) {
+        this.burst(wx, y - groundY, 6, ['#ffffff', '#d6e8f4']);
+        this.callbacks.sfx('step');
+      } else {
+        this.ripple(wx, y - waterTop, 16);
+        for (let i = 0; i < 6; i++) {
+          this.particles.emit({ x: wx, y: y - groundY, vx: (Math.random() - 0.5) * 30, vy: -30 - Math.random() * 20, gravity: 160, life: 0.6, color: '#cfe8f8' });
+        }
+        this.callbacks.sfx('splash');
+      }
+      this.callbacks.achievement('splash');
+      return;
+    }
+
+    if (y < groundY - 46 && this.mood.darkness > 0.55) {
+      this.sky.shootingStar(x, y, this.W);
+      this.callbacks.sfx('star');
+      this.callbacks.achievement('stargazer');
+      return;
+    }
+
+    // Anywhere else: walk there.
+    const distance = Math.abs(wx - this.hero.x);
+    this.hero.travelTo(wx, distance > 90 ? RUN_SPEED : 56);
+    this.hero.playerDistance += distance;
+  }
+
+  get hoveredKind(): HitKind | null {
+    return this.hoverHit?.kind ?? null;
+  }
+}

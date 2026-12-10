@@ -1,59 +1,87 @@
-# PortifolioPixel
+# Portfólio Pixel · Matheus La Scala
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.0.2.
+Portfólio em pixel art que funciona como um pequeno jogo: um vilarejo à beira de um lago com
+**estação, hora do dia e clima sorteados a cada visita**. As páginas (Início, Sobre, Carreira,
+Contato e Currículo) são lugares do mundo; navegar faz o herói caminhar até eles.
 
-## Development server
+- Angular 21 (standalone, signals, zoneless), sem bibliotecas de UI
+- Mundo em `<canvas>` com resolução baixa ampliada sem suavização (pixel perfeito)
+- Português e inglês (troca em tempo real, sem recarregar)
+- Responsivo: painel lateral no desktop e painel inferior expansível em celular e tablet
+- Publicação no GitHub Pages (workflow incluso)
 
-To start a local development server, run:
+## Rodando
 
-```bash
-ng serve
+```powershell
+npm install
+npm start          # http://localhost:4200
+npm test           # testes unitários (Vitest)
+npm run build      # build de produção em dist/portifolio-pixel/browser
+npm run build:gh   # build com base-href do GitHub Pages + 404.html + .nojekyll
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+> Usa Angular 21 porque o Angular 22 exige Node ≥ 24.15. Ao atualizar o Node, dá para migrar com
+> `npx ng update @angular/core @angular/cli`.
 
-## Code scaffolding
+## Publicando no GitHub Pages
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+O workflow `.github/workflows/deploy.yml` roda testes e build e publica a cada push na `main`.
+No repositório: **Settings → Pages → Source: GitHub Actions**. O `base-href` usa o nome do repositório
+automaticamente (`/Portifolio-Pixel-Ai/`). O `404.html` é uma cópia do `index.html`, para que links
+diretos como `/career` funcionem no Pages.
 
-```bash
-ng generate component component-name
-```
+## Como o mundo funciona
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+| Pasta | O que tem |
+| --- | --- |
+| `src/app/core/atmosphere` | Sorteio de estação/hora/clima (nunca repete a visita anterior), combinações válidas |
+| `src/app/core/content/profile.content.ts` | **Todo o conteúdo do currículo** (experiências, skills, certificações, números) |
+| `src/app/core/i18n/dictionaries` | Textos `pt.ts` e `en.ts` (o `en.ts` é tipado a partir do `pt.ts`; chave faltando = erro de compilação) |
+| `src/app/game/engine` | Utilidades: cores, ruído, `PixelImage` |
+| `src/app/game/sprites` | Sprites, paletas por estação, registro e overrides em PNG |
+| `src/app/game/world` | Motor do mundo: céu, terreno, partículas, herói, criaturas, iluminação, reflexo no lago |
+| `src/app/layout` | HUD, hotbar, janela das páginas, almanaque, conquistas, tela de boot |
+| `src/app/pages` | Uma pasta por página |
 
-```bash
-ng generate --help
-```
+Posições dos lugares e do cenário ficam em `src/app/game/world/layout.ts`; cores de céu, névoa e luz
+por hora e clima ficam em `src/app/game/world/mood.ts`.
 
-## Building
+## Editando ou redesenhando sprites
 
-To build the project run:
+Há três caminhos, do mais rápido ao mais livre:
 
-```bash
-ng build
-```
+1. **Editar o mapa de pixels no código.** Os sprites desenhados à mão (herói, cabana, quadro de
+   missões, correio, baú, gato, pássaros, ícones...) ficam em `src/app/game/sprites/library/*.sprites.ts`
+   como texto: cada caractere é um pixel e a `palette` diz a cor de cada caractere.
+   - `'#rrggbb'` cor fixa · `'@token'` cor da paleta da estação (`palettes.ts`) · `{ color, glow: true }`
+     pixel que brilha à noite · `.` transparente.
+   - Mudar uma cor `@token` em `palettes.ts` recolore tudo que a usa nas quatro estações.
+2. **Trocar por um PNG desenhado no seu editor (Aseprite, Piskel, LibreSprite...).**
+   - Abra `/sprite-lab` no site, escolha a estação e clique no botão **PNG** do sprite.
+   - Redesenhe, salve em `public/assets/sprites/` e registre em `public/assets/sprites/overrides.json`:
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+     ```json
+     {
+       "landmark.cabin": { "file": "cabin.png", "frames": 1, "glowFile": "cabin-glow.png" },
+       "tree.oak.0@autumn": { "file": "oak-autumn.png" }
+     }
+     ```
 
-## Running unit tests
+     A chave é o id do sprite (todas as estações) ou `id@estação` (só uma). Quadros de animação ficam
+     lado a lado na horizontal. `glowFile` (opcional) tem o mesmo layout e só os pixels que acendem à noite.
+3. **Árvores, arbustos e pedras** são procedurais (`sprites/procedural`) e mudam sozinhos com a
+   estação. Dá para trocar qualquer um deles por PNG do mesmo jeito do item 2.
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+O herói é um avatar genérico; redesenhe `hero.*` para ficar com a sua cara.
 
-```bash
-ng test
-```
+## Conteúdo
 
-## Running end-to-end tests
+- Currículos em PDF: `public/cv/matheus-la-scala-cv-pt.pdf` e `-en.pdf`
+- E-mail, LinkedIn, GitHub e localização: `PROFILE` em `profile.content.ts`
+- O formulário de contato abre o cliente de e-mail do visitante (`mailto:`); não precisa de servidor.
 
-For end-to-end (e2e) testing, run:
+## Atalhos dentro do site
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`A`/`D` ou setas andam · `Shift` corre · `W`/`Espaço` pula · `E` entra no lugar · `1`–`5` viajam pela
+hotbar · clique ou toque em árvores, no lago, no gato e no céu à noite. Há 12 conquistas e um código
+secreto clássico para descobrir.

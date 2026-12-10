@@ -1,0 +1,84 @@
+<section class="plate" id="main-content" tabindex="-1" aria-labelledby="home-title">
+  <p class="plate__kicker">{{ 'home.kicker' | t }}</p>
+  <h1 class="plate__name" id="home-title">
+    <span>{{ profile.firstName }}</span>
+    <span>La Scala</span>
+  </h1>
+  <p class="plate__role">{{ i18n.pick(profile.role) }}</p>
+  <p class="plate__headline">{{ i18n.pick(profile.headline) }}</p>
+  <ul class="plate__stats">
+    <li>
+      <strong>{{ years }}+</strong>
+      <span>{{ 'home.stats.years' | t }}</span>
+    </li>
+    <li>
+      <strong>{{ stats.goLives }}</strong>
+      <span>{{ 'home.stats.goLives' | t }}</span>
+    </li>
+    <li>
+      <strong>{{ stats.deliveries }}</strong>
+      <span>{{ 'home.stats.deliveries' | t }}</span>
+    </li>
+    <li>
+      <strong>{{ stats.tef }}</strong>
+      <span>{{ 'home.stats.tef' | t }}</span>
+    </li>
+  </ul>
+</section>
+
+<section #dialogue class="dialogue px-frame px-frame--wood" aria-labelledby="speaker">
+  <div class="dialogue__portrait" aria-hidden="true">
+    <app-icon name="hero.idle" [scale]="3" />
+  </div>
+  <div class="dialogue__speech">
+    <p class="dialogue__speaker" id="speaker">{{ 'home.speaker' | t }}</p>
+    <button type="button" class="dialogue__line" (click)="advance()" [attr.aria-label]="'home.dialogueNext' | t">
+      <span aria-hidden="true">{{ speech.visible() }}</span>
+      <span class="sr-only">{{ speech.done() ? speech.visible() : '' }}</span>
+      @if (speech.done()) {
+        <span class="dialogue__next" aria-hidden="true">{{ isLast() ? '↺' : '▼' }}</span>
+      }
+    </button>
+    <div class="dialogue__actions">
+      <a class="px-btn px-btn--leaf" routerLink="/about">
+        <app-icon name="map" [scale]="2" />
+        {{ 'home.ctaJourney' | t }}
+      </a>
+      <a class="px-btn" routerLink="/cv">
+        <app-icon name="download" [scale]="2" />
+        {{ 'home.ctaCv' | t }}
+      </a>
+      <a class="px-btn px-btn--dotnet" routerLink="/contact">
+        <app-icon name="scroll" [scale]="2" />
+        {{ 'home.ctaContact' | t }}
+      </a>
+    </div>
+  </div>
+</section>
+
+<aside class="controls px-frame px-frame--slate" [attr.aria-label]="'home.controls.title' | t">
+  <p class="controls__title">{{ 'home.controls.title' | t }}</p>
+  <dl>
+    <div>
+      <dt><kbd class="px-kbd">A</kbd><kbd class="px-kbd">D</kbd></dt>
+      <dd>{{ 'home.controls.walk' | t }}</dd>
+    </div>
+    <div>
+      <dt><kbd class="px-kbd">Shift</kbd></dt>
+      <dd>{{ 'home.controls.run' | t }}</dd>
+    </div>
+    <div>
+      <dt><kbd class="px-kbd">W</kbd><kbd class="px-kbd">␣</kbd></dt>
+      <dd>{{ 'home.controls.jump' | t }}</dd>
+    </div>
+    <div>
+      <dt><kbd class="px-kbd">E</kbd></dt>
+      <dd>{{ 'home.controls.interact' | t }}</dd>
+    </div>
+    <div>
+      <dt><kbd class="px-kbd">1</kbd>–<kbd class="px-kbd">5</kbd></dt>
+      <dd>{{ 'home.controls.travel' | t }}</dd>
+    </div>
+  </dl>
+  <p class="controls__touch">{{ 'home.controls.touch' | t }}</p>
+</aside>

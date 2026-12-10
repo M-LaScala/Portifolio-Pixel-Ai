@@ -1,0 +1,80 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AchievementsService } from '../core/achievements/achievements.service';
+import { I18nService } from '../core/i18n/i18n.service';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { PixelIcon } from '../shared/pixel-icon';
+
+/** "Achievement unlocked!" pop-ups. */
+@Component({
+  selector: 'app-toasts',
+  imports: [PixelIcon, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="stack" role="status" aria-live="polite">
+      @for (toast of achievements.toasts(); track toast.key) {
+        <button type="button" class="toast px-frame px-frame--gold" (click)="achievements.dismiss(toast.key)">
+          <span class="badge"><app-icon [name]="toast.def.icon" [scale]="3" /></span>
+          <span class="text">
+            <small>{{ 'achievements.unlocked' | t }}</small>
+            <strong>{{ d().achievements.items[toast.def.id].title }}</strong>
+          </span>
+        </button>
+      }
+    </div>
+  `,
+  styles: `
+    .stack {
+      position: fixed;
+      top: calc(var(--hud-h) + 10px);
+      left: 50%;
+      z-index: 70;
+      display: grid;
+      gap: 8px;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 260px;
+      padding: 6px 14px 6px 8px;
+      color: var(--slate-text);
+      text-align: left;
+      pointer-events: auto;
+      animation:
+        px-pop-in 0.3s steps(4),
+        glint 1.2s steps(6) 0.3s;
+    }
+    .badge {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      background: #2a2340;
+      box-shadow: inset 0 0 0 2px var(--gold-dark);
+    }
+    .text {
+      display: grid;
+      line-height: 1.25;
+    }
+    small {
+      font-family: var(--font-display);
+      font-size: 9px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    strong {
+      font-size: var(--fs-md);
+    }
+    @keyframes glint {
+      50% {
+        filter: brightness(1.35);
+      }
+    }
+  `
+})
+export class Toasts {
+  protected readonly achievements = inject(AchievementsService);
+  protected readonly d = inject(I18nService).dict;
+}

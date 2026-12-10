@@ -1,0 +1,334 @@
+import { Injectable, signal } from '@angular/core';
+import { Season } from '../atmosphere/atmosphere.model';
+import { localStore } from '../platform/storage';
+
+export type Sfx =
+  | 'hover'
+  | 'click'
+  | 'achievement'
+  | 'jump'
+  | 'step'
+  | 'splash'
+  | 'chest'
+  | 'meow'
+  | 'thunder'
+  | 'send'
+  | 'star'
+  | 'type'
+  | 'boot';
+
+export interface Ambience {
+  rain: number;
+  wind: number;
+  storm: boolean;
+  birds: boolean;
+  crickets: boolean;
+  fire: number;
+  season: Season;
+  night: boolean;
+}
+
+const STORAGE_KEY = 'sound';
+const SCALES: Record<Season, number[]> = {
+  spring: [0, 2, 4, 7, 9, 12, 14, 16],
+  summer: [0, 2, 4, 7, 9, 12, 14, 19],
+  autumn: [0, 3, 5, 7, 10, 12, 15, 17],
+  winter: [0, 3, 5, 7, 10, 12, 14, 15]
+};
+const ROOT_BY_SEASON: Record<Season, number> = { spring: 60, summer: 62, autumn: 57, winter: 52 };
+
+const midiToHz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
+
+/**
+ * 100% procedural sound: every effect, the ambience (rain, wind, birds, crickets, campfire) and the
+ * soft music box are synthesized with the Web Audio API — no audio files to download.
+ * Sound is opt-in (off by default) and the choice is remembered.
+ */
+@Injectable({ providedIn: 'root' })
+export class AudioService {
+  readonly enabled = signal(localStore.get(STORAGE_KEY) === 'on');
+
+  private ctx?: AudioContext;
+  private master?: GainNode;
+  private sfxBus?: GainNode;
+  private musicBus?: GainNode;
+  private rainGain?: GainNode;
+  private windGain?: GainNode;
+  private windFilter?: BiquadFilterNode;
+  private rumbleGain?: GainNode;
+  private noise?: AudioBuffer;
+  private ambience: Ambience = {
+    rain: 0,
+    wind: 0,
+    storm: false,
+    birds: false,
+    crickets: false,
+    fire: 0,
+    season: 'spring',
+    night: false
+  };
+  private timers: number[] = [];
+  private lastNote = 0;
+  private lastHover = 0;
+
+  constructor() {
+    if (this.enabled()) {
+      // Browsers only allow audio after a user gesture: start on the first interaction.
+      const start = () => {
+        window.removeEventListener('pointerdown', start);
+        window.removeEventListener('keydown', start);
+        if (this.enabled()) this.start();
+      };
+      window.addEventListener('pointerdown', start, { once: true });
+      window.addEventListener('keydown', start, { once: true });
+    }
+  }
+
+  toggle(): void {
+    const next = !this.enabled();
+    this.enabled.set(next);
+    localStore.set(STORAGE_KEY, next ? 'on' : 'off');
+    if (next) {
+      this.start();
+      this.play('click');
+    } else {
+      this.stop();
+    }
+  }
+
+  setAmbience(next: Ambience): void {
+    this.ambience = next;
+    if (!this.ctx || !this.rainGain || !this.windGain || !this.rumbleGain || !this.windFilter) return;
+    const t = this.ctx.currentTime;
+    this.rainGain.gain.setTargetAtTime(next.rain * 0.22, t, 0.6);
+    this.rumbleGain.gain.setTargetAtTime(next.storm ? 0.12 : 0, t, 1);
+    this.windGain.gain.setTargetAtTime(0.02 + next.wind * 0.12, t, 0.8);
+  }
+
+  play(sfx: Sfx): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.enabled() || ctx.state !== 'running' || !this.sfxBus) return;
+    const t = ctx.currentTime;
+    switch (sfx) {
+      case 'hover': {
+        if (t - this.lastHover < 0.05) return;
+        this.lastHover = t;
+        this.tone(1320, t, 0.035, 'square', 0.025);
+        break;
+      }
+      case 'click':
+        this.tone(660, t, 0.05, 'square', 0.05);
+        this.tone(990, t + 0.045, 0.06, 'square', 0.04);
+        break;
+      case 'type':
+        this.tone(520 + Math.random() * 160, t, 0.025, 'square', 0.018);
+        break;
+      case 'achievement':
+        [0, 4, 7, 12, 16].forEach((step, i) => this.tone(midiToHz(72 + step), t + i * 0.075, 0.16, 'square', 0.05));
+        this.tone(midiToHz(84), t + 0.4, 0.5, 'triangle', 0.06);
+        break;
+      case 'chest':
+        [0, 7, 12, 16, 19, 24].forEach((step, i) => this.tone(midiToHz(67 + step), t + i * 0.06, 0.22, 'triangle', 0.07));
+        break;
+      case 'jump':
+        this.sweep(300, 720, t, 0.14, 'square', 0.04);
+        break;
+      case 'step':
+        this.noiseBurst(t, 0.04, 900, 0.03);
+        break;
+      case 'splash':
+        this.noiseBurst(t, 0.35, 1800, 0.12);
+        this.sweep(900, 200, t, 0.25, 'sine', 0.05);
+        break;
+      case 'meow':
+        this.sweep(720, 1050, t, 0.12, 'sawtooth', 0.025);
+        this.sweep(1050, 560, t + 0.12, 0.28, 'sawtooth', 0.025);
+        break;
+      case 'thunder':
+        this.noiseBurst(t, 2.6, 160, 0.45, 0.02);
+        break;
+      case 'send':
+        [0, 5, 9, 12].forEach((step, i) => this.tone(midiToHz(64 + step), t + i * 0.07, 0.14, 'triangle', 0.06));
+        this.noiseBurst(t + 0.05, 0.4, 2600, 0.04);
+        break;
+      case 'star':
+        [24, 19, 16, 12].forEach((step, i) => this.tone(midiToHz(72 + step), t + i * 0.05, 0.3, 'sine', 0.05));
+        break;
+      case 'boot':
+        [0, 7, 12].forEach((step, i) => this.tone(midiToHz(60 + step), t + i * 0.1, 0.25, 'square', 0.04));
+        break;
+    }
+  }
+
+  private start(): void {
+    if (!this.ctx) {
+      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) return;
+      this.ctx = new Ctor();
+      this.build(this.ctx);
+    }
+    void this.ctx.resume();
+    this.master?.gain.setTargetAtTime(0.9, this.ctx.currentTime, 0.3);
+    this.setAmbience(this.ambience);
+    this.schedule();
+  }
+
+  private stop(): void {
+    this.timers.forEach((id) => clearTimeout(id));
+    this.timers = [];
+    if (this.ctx && this.master) {
+      this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.15);
+      const ctx = this.ctx;
+      setTimeout(() => !this.enabled() && ctx.suspend(), 600);
+    }
+  }
+
+  private build(ctx: AudioContext): void {
+    this.master = ctx.createGain();
+    this.master.gain.value = 0;
+    this.master.connect(ctx.destination);
+
+    this.sfxBus = this.gain(ctx, 0.8, this.master);
+    this.musicBus = this.gain(ctx, 0.5, this.master);
+
+    // One shared buffer of white noise feeds rain, wind and every noise-based effect.
+    const length = ctx.sampleRate * 2;
+    this.noise = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = this.noise.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+
+    const rainFilter = ctx.createBiquadFilter();
+    rainFilter.type = 'bandpass';
+    rainFilter.frequency.value = 1400;
+    rainFilter.Q.value = 0.6;
+    this.rainGain = this.gain(ctx, 0, this.master);
+    this.loopNoise(ctx).connect(rainFilter).connect(this.rainGain);
+
+    this.windFilter = ctx.createBiquadFilter();
+    this.windFilter.type = 'lowpass';
+    this.windFilter.frequency.value = 420;
+    this.windGain = this.gain(ctx, 0, this.master);
+    this.loopNoise(ctx).connect(this.windFilter).connect(this.windGain);
+    const lfo = ctx.createOscillator();
+    const lfoDepth = this.gain(ctx, 260, this.windFilter.frequency);
+    lfo.frequency.value = 0.13;
+    lfo.connect(lfoDepth);
+    lfo.start();
+
+    const rumbleFilter = ctx.createBiquadFilter();
+    rumbleFilter.type = 'lowpass';
+    rumbleFilter.frequency.value = 110;
+    this.rumbleGain = this.gain(ctx, 0, this.master);
+    this.loopNoise(ctx).connect(rumbleFilter).connect(this.rumbleGain);
+  }
+
+  /** Recurring timers for music notes and ambient critters. */
+  private schedule(): void {
+    this.timers.forEach((id) => clearTimeout(id));
+    this.timers = [];
+
+    const music = () => {
+      this.musicStep();
+      const beat = this.ambience.night || this.ambience.season === 'winter' ? 520 : 400;
+      this.timers[0] = window.setTimeout(music, beat);
+    };
+    const critters = () => {
+      this.critterStep();
+      this.timers[1] = window.setTimeout(critters, 260 + Math.random() * 520);
+    };
+    music();
+    critters();
+  }
+
+  private musicStep(): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.musicBus || ctx.state !== 'running') return;
+    if (Math.random() < 0.35) return; // rests keep the melody airy
+    const scale = SCALES[this.ambience.season];
+    this.lastNote = Math.max(0, Math.min(scale.length - 1, this.lastNote + Math.round((Math.random() - 0.5) * 4)));
+    const root = ROOT_BY_SEASON[this.ambience.season] - (this.ambience.night ? 12 : 0);
+    const t = ctx.currentTime;
+    this.tone(midiToHz(root + scale[this.lastNote]), t, 0.9, 'triangle', 0.035, this.musicBus);
+    if (Math.random() < 0.18) this.tone(midiToHz(root - 12 + scale[0]), t, 1.6, 'sine', 0.04, this.musicBus);
+  }
+
+  private critterStep(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const a = this.ambience;
+    if (a.birds && a.rain < 0.2 && Math.random() < 0.18) {
+      const base = 2200 + Math.random() * 1400;
+      for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) {
+        this.sweep(base, base * 1.35, t + i * 0.09, 0.06, 'sine', 0.018);
+      }
+    }
+    if (a.crickets && Math.random() < 0.5) {
+      for (let i = 0; i < 3; i++) this.tone(4600, t + i * 0.05, 0.025, 'sine', 0.008);
+    }
+    if (a.fire > 0.05 && Math.random() < 0.6) {
+      this.noiseBurst(t, 0.02 + Math.random() * 0.03, 2500 + Math.random() * 2500, 0.05 * a.fire);
+    }
+  }
+
+  private gain(ctx: AudioContext, value: number, destination: AudioNode | AudioParam): GainNode {
+    const node = ctx.createGain();
+    node.gain.value = value;
+    node.connect(destination as AudioNode);
+    return node;
+  }
+
+  private loopNoise(ctx: AudioContext): AudioBufferSourceNode {
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise!;
+    src.loop = true;
+    src.loopStart = Math.random();
+    src.start(0, Math.random() * 1.5);
+    return src;
+  }
+
+  private tone(freq: number, at: number, duration: number, type: OscillatorType, volume: number, bus = this.sfxBus): void {
+    const ctx = this.ctx!;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, at);
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(volume, at + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    osc.connect(env).connect(bus!);
+    osc.start(at);
+    osc.stop(at + duration + 0.05);
+  }
+
+  private sweep(from: number, to: number, at: number, duration: number, type: OscillatorType, volume: number): void {
+    const ctx = this.ctx!;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, at);
+    osc.frequency.exponentialRampToValueAtTime(to, at + duration);
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(volume, at + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    osc.connect(env).connect(this.sfxBus!);
+    osc.start(at);
+    osc.stop(at + duration + 0.05);
+  }
+
+  private noiseBurst(at: number, duration: number, cutoff: number, volume: number, attack = 0.005): void {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise!;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = cutoff;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(volume, at + attack);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    src.connect(filter).connect(env).connect(this.sfxBus!);
+    src.start(at, Math.random() * 1.5);
+    src.stop(at + duration + 0.05);
+  }
+}

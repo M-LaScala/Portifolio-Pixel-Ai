@@ -1,0 +1,182 @@
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
+import { AchievementsService } from '../../core/achievements/achievements.service';
+import { AtmosphereService } from '../../core/atmosphere/atmosphere.service';
+import { AudioService } from '../../core/audio/audio.service';
+import { localStore } from '../../core/platform/storage';
+import { SpriteRegistry } from '../sprites/sprite-registry.service';
+import { LOCATIONS, LOCATION_ORDER, LocationId } from './layout';
+import { ViewInsets, WorldEngine } from './world-engine';
+
+const MOTION_KEY = 'reduced-motion';
+
+/**
+ * Angular-facing façade of the world engine: wires the router, the atmosphere, sound and
+ * achievements to the canvas, and exposes a few signals the UI reacts to.
+ */
+@Injectable({ providedIn: 'root' })
+export class WorldService {
+  private readonly router = inject(Router);
+  private readonly atmosphere = inject(AtmosphereService);
+  private readonly audio = inject(AudioService);
+  private readonly achievements = inject(AchievementsService);
+  private readonly sprites = inject(SpriteRegistry);
+  private engine: WorldEngine | null = null;
+  private pendingTravel: { id: LocationId | null; instant: boolean } | null = null;
+  private insets: ViewInsets = { right: 0, bottom: 0 };
+
+  /** Location of the current route (null for pages outside the map, like the Sprite Lab). */
+  readonly location = signal<LocationId | null>(null);
+  readonly hovered = signal<LocationId | null>(null);
+  readonly nearby = signal<LocationId | null>(null);
+  readonly visited = signal<ReadonlySet<LocationId>>(new Set());
+  readonly chestOpen = signal(false);
+  readonly keyboard = signal(true);
+  readonly reducedMotion = signal(this.initialMotion());
+  /** "Press E" prompt: you are next to a place you are not already visiting. */
+  readonly prompt = computed(() => {
+    const near = this.nearby();
+    return near && near !== this.location() ? near : null;
+  });
+
+  constructor() {
+    let first = true;
+    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => {
+      const id = this.routeLocation(this.router.routerState.snapshot.root);
+      this.location.set(id);
+      if (id) this.visit(id);
+      this.travel(id, first);
+      first = false;
+    });
+
+    effect(() => {
+      const atmosphere = this.atmosphere.current();
+      untracked(() => this.engine?.setAtmosphere(atmosphere));
+    });
+    // Read the signal first: `engine?.x(signal())` would skip the read (and the dependency) while
+    // the engine does not exist yet.
+    effect(() => {
+      const visited = this.visited();
+      this.engine?.setVisited(visited);
+    });
+    effect(() => {
+      const open = this.chestOpen();
+      this.engine?.setChestOpen(open);
+    });
+    effect(() => {
+      const enabled = this.keyboard();
+      this.engine?.setKeyboardEnabled(enabled);
+    });
+    effect(() => {
+      const reduced = this.reducedMotion();
+      this.engine?.setReducedMotion(reduced);
+      document.documentElement.toggleAttribute('data-reduced-motion', reduced);
+    });
+    effect(() => {
+      if (this.atmosphere.manualChanges() > 0) untracked(() => this.achievements.unlock('weather-wizard'));
+    });
+    effect(() => {
+      if (this.atmosphere.seenSeasons().length >= 4) untracked(() => this.achievements.unlock('four-seasons'));
+    });
+  }
+
+  /** Creates the engine on a canvas. Returns a function that tears it down. */
+  attach(canvas: HTMLCanvasElement, host: HTMLElement, destroyRef: DestroyRef): void {
+    this.engine?.destroy();
+    const engine = new WorldEngine(
+      canvas,
+      host,
+      this.sprites,
+      {
+        navigate: (id) => {
+          this.audio.play('click');
+          void this.router.navigateByUrl('/' + LOCATIONS[id].route);
+        },
+        hover: (id) => this.hovered.set(id),
+        nearby: (id) => this.nearby.set(id),
+        achievement: (id) => this.achievements.unlock(id),
+        sfx: (sfx) => this.audio.play(sfx),
+        ambience: (ambience) => this.audio.setAmbience(ambience)
+      },
+      this.atmosphere.current()
+    );
+    this.engine = engine;
+    engine.setReducedMotion(this.reducedMotion());
+    engine.setVisited(this.visited());
+    engine.setChestOpen(this.chestOpen());
+    engine.setKeyboardEnabled(this.keyboard());
+    engine.setInsets(this.insets);
+    const travel = this.pendingTravel ?? { id: this.location() ?? 'home', instant: true };
+    engine.travelTo(travel.id ?? 'home', true);
+    this.pendingTravel = null;
+    engine.start();
+
+    const onResize = () => engine.resize();
+    const observer = new ResizeObserver(onResize);
+    observer.observe(host);
+    const onVisibility = () => (document.hidden ? engine.stop() : engine.start());
+    document.addEventListener('visibilitychange', onVisibility);
+
+    void this.sprites.loadOverrides();
+
+    destroyRef.onDestroy(() => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      engine.destroy();
+      if (this.engine === engine) this.engine = null;
+    });
+  }
+
+  setInsets(insets: ViewInsets): void {
+    this.insets = insets;
+    this.engine?.setInsets(insets);
+  }
+
+  sendLetter(): void {
+    this.engine?.sendLetter();
+    this.audio.play('send');
+  }
+
+  setReducedMotion(reduced: boolean): void {
+    this.reducedMotion.set(reduced);
+    localStore.set(MOTION_KEY, reduced ? 'on' : 'off');
+  }
+
+  goTo(id: LocationId): void {
+    void this.router.navigateByUrl('/' + LOCATIONS[id].route);
+  }
+
+  private travel(id: LocationId | null, instant: boolean): void {
+    if (!this.engine) {
+      this.pendingTravel = { id, instant };
+      return;
+    }
+    this.engine.travelTo(id, instant);
+  }
+
+  private visit(id: LocationId): void {
+    const visited = this.visited();
+    if (visited.has(id)) return;
+    const next = new Set(visited).add(id);
+    this.visited.set(next);
+    if (LOCATION_ORDER.every((l) => next.has(l))) this.achievements.unlock('explorer');
+  }
+
+  private routeLocation(snapshot: ActivatedRouteSnapshot): LocationId | null {
+    let node: ActivatedRouteSnapshot | null = snapshot;
+    let found: LocationId | null = null;
+    while (node) {
+      const id = node.data['location'] as LocationId | undefined;
+      if (id) found = id;
+      node = node.firstChild;
+    }
+    return found;
+  }
+
+  private initialMotion(): boolean {
+    const stored = localStore.get(MOTION_KEY);
+    if (stored === 'on' || stored === 'off') return stored === 'on';
+    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+}

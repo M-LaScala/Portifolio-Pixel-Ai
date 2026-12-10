@@ -1,0 +1,102 @@
+<app-game-window [title]="'about.title' | t" icon="hero">
+  <article class="sheet px-stagger">
+    <header class="card">
+      <div class="card__portrait" aria-hidden="true">
+        <app-icon name="hero.idle" [scale]="4" />
+      </div>
+      <div class="card__info">
+        <h2 class="card__name">{{ profile.name }}</h2>
+        <dl class="card__attrs">
+          <div>
+            <dt>{{ 'about.class' | t }}</dt>
+            <dd>{{ i18n.pick(profile.role) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'about.base' | t }}</dt>
+            <dd>{{ i18n.pick(profile.location) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'about.mode' | t }}</dt>
+            <dd>{{ 'about.modeValue' | t }}</dd>
+          </div>
+        </dl>
+        <div class="card__level">
+          <span class="lvl">{{ 'about.level' | t }} {{ level }}</span>
+          <div class="px-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="xp" [attr.aria-label]="'about.xp' | t: { n: level + 1 }">
+            <span [style.width.%]="xp"></span>
+          </div>
+          <small>{{ 'about.xp' | t: { n: level + 1 } }} · {{ xp }}%</small>
+        </div>
+        <p class="card__since">{{ 'about.since' | t: { date: i18n.monthYear(profile.careerStart) } }}</p>
+      </div>
+    </header>
+
+    <section>
+      <h3 class="px-heading">{{ 'about.bio' | t }}</h3>
+      <p class="bio">{{ i18n.pick(profile.summary) }}</p>
+    </section>
+
+    <section>
+      <h3 class="px-heading">{{ 'about.specialties' | t }}</h3>
+      <ul class="perks">
+        @for (item of profile.specialties; track $index) {
+          <li>
+            <span class="slot"><app-icon [name]="specialtyIcons[$index]" [scale]="2" /></span>
+            <span>{{ i18n.pick(item) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h3 class="px-heading">{{ 'about.education' | t }}</h3>
+      <ul class="entries">
+        @for (item of training; track item.id) {
+          <li>
+            <span class="slot"><app-icon [name]="item.icon" [scale]="2" /></span>
+            <span class="entry">
+              <strong>{{ i18n.pick(item.title) }}</strong>
+              <small>{{ item.school }} · {{ period(item.start, item.end) }}</small>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h3 class="px-heading">{{ 'about.certifications' | t }}</h3>
+      <ul class="entries">
+        @for (item of certifications; track item.title) {
+          <li>
+            <span class="slot slot--gold"><app-icon name="star" [scale]="2" /></span>
+            <span class="entry">
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.issuer }} · {{ i18n.monthYear(item.date) }}</small>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h3 class="px-heading">{{ 'about.languages' | t }}</h3>
+      <ul class="langs">
+        @for (lang of profile.languages; track lang.value) {
+          <li>
+            <span class="langs__name">{{ i18n.pick(lang.name) }}</span>
+            <div class="px-bar px-bar--blue"><span [style.width.%]="lang.value"></span></div>
+            <small>{{ i18n.pick(lang.level) }}</small>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <footer class="credits">
+      <p>{{ 'about.credits' | t }}</p>
+      <a class="px-btn px-btn--paper px-btn--sm" routerLink="/sprite-lab">
+        <app-icon name="gamepad" [scale]="2" />
+        {{ 'about.lab' | t }}
+      </a>
+    </footer>
+  </article>
+</app-game-window>

@@ -1,0 +1,119 @@
+<app-game-window [title]="'contact.title' | t" icon="letter">
+  <div class="contact px-stagger">
+    <p class="lead">{{ 'contact.lead' | t }}</p>
+
+    <form class="letter" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="letter__stamp" aria-hidden="true">
+        <app-icon name="critter.pigeon" [scale]="3" />
+      </div>
+
+      <div class="row">
+        <div class="px-field">
+          <label class="px-label" for="c-name">{{ 'contact.name' | t }}</label>
+          <input
+            id="c-name"
+            class="px-input"
+            formControlName="name"
+            autocomplete="name"
+            [attr.aria-invalid]="invalid('name')"
+            [attr.aria-describedby]="invalid('name') ? 'c-name-err' : null"
+          />
+          @if (invalid('name')) {
+            <p class="px-error" id="c-name-err">{{ error('name') }}</p>
+          }
+        </div>
+        <div class="px-field">
+          <label class="px-label" for="c-email">{{ 'contact.email' | t }}</label>
+          <input
+            id="c-email"
+            class="px-input"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            inputmode="email"
+            [attr.aria-invalid]="invalid('email')"
+            [attr.aria-describedby]="invalid('email') ? 'c-email-err' : null"
+          />
+          @if (invalid('email')) {
+            <p class="px-error" id="c-email-err">{{ error('email') }}</p>
+          }
+        </div>
+      </div>
+
+      <fieldset class="subjects">
+        <legend class="px-label">{{ 'contact.subject' | t }}</legend>
+        @for (s of subjects; track s) {
+          <label class="subject" [class.is-on]="form.controls.subject.value === s">
+            <input type="radio" formControlName="subject" [value]="s" />
+            <span>{{ i18n.dict().contact.subjects[s] }}</span>
+          </label>
+        }
+      </fieldset>
+
+      <div class="px-field">
+        <label class="px-label" for="c-message">{{ 'contact.message' | t }}</label>
+        <textarea
+          id="c-message"
+          class="px-input"
+          rows="5"
+          formControlName="message"
+          [placeholder]="'contact.messagePlaceholder' | t"
+          [attr.aria-invalid]="invalid('message')"
+          [attr.aria-describedby]="invalid('message') ? 'c-message-err' : 'c-message-count'"
+        ></textarea>
+        <div class="message-foot">
+          @if (invalid('message')) {
+            <p class="px-error" id="c-message-err">{{ error('message') }}</p>
+          }
+          <span class="count" id="c-message-count">{{ form.controls.message.value.length }} / {{ messageMin }}+</span>
+        </div>
+      </div>
+
+      <button type="submit" class="px-btn px-btn--dotnet send">
+        <app-icon name="letter" [scale]="2" />
+        {{ 'contact.send' | t }}
+      </button>
+
+      @if (sent()) {
+        <p class="sent" role="status">
+          <app-icon name="check" [scale]="2" />
+          {{ 'contact.sent' | t }}
+        </p>
+      }
+    </form>
+
+    <section>
+      <h2 class="px-heading">{{ 'contact.channels' | t }}</h2>
+      <ul class="channels">
+        <li>
+          <span class="slot"><app-icon name="letter" [scale]="2" /></span>
+          <a [href]="'mailto:' + profile.email">{{ profile.email }}</a>
+          <button type="button" class="px-btn px-btn--paper px-btn--sm" (click)="copyEmail()">
+            <app-icon [name]="copied() ? 'check' : 'copy'" [scale]="2" />
+            <span aria-live="polite">{{ (copied() ? 'contact.copied' : 'contact.copy') | t }}</span>
+          </button>
+        </li>
+        <li>
+          <span class="slot"><app-icon name="linkedin" [scale]="2" /></span>
+          <a [href]="profile.links.linkedin" target="_blank" rel="noopener noreferrer">
+            LinkedIn · /in/matheuslascala
+            <span class="sr-only">{{ 'common.newTab' | t }}</span>
+          </a>
+          <app-icon name="external" [scale]="2" />
+        </li>
+        <li>
+          <span class="slot"><app-icon name="github" [scale]="2" /></span>
+          <a [href]="profile.links.github" target="_blank" rel="noopener noreferrer">
+            GitHub · M-LaScala
+            <span class="sr-only">{{ 'common.newTab' | t }}</span>
+          </a>
+          <app-icon name="external" [scale]="2" />
+        </li>
+        <li>
+          <span class="slot"><app-icon name="pin" [scale]="2" /></span>
+          <span>{{ 'contact.location' | t }}: {{ i18n.pick(profile.location) }}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</app-game-window>
