@@ -46,7 +46,3 @@ export function desaturate(rgb: RGB, amount: number): RGB {
 export function pack(rgb: RGB, alpha = 255): number {
   return ((alpha & 255) << 24) | ((rgb[2] & 255) << 16) | ((rgb[1] & 255) << 8) | (rgb[0] & 255);
 }
-
-export function unpack(value: number): [number, number, number, number] {
-  return [value & 255, (value >>> 8) & 255, (value >>> 16) & 255, (value >>> 24) & 255];
-}

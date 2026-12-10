@@ -233,10 +233,3 @@ export function bush(seed: number, season: Season, tokens: SeasonTokens, o: { w:
   paintClumps(img, clumps, ramp(tokens, o.leaf), seed, { centerY: o.h * 0.4, spanY: o.h * 0.5, speckle });
   return img;
 }
-
-/** Tiny tree used for the far forest silhouette layer. */
-export function sapling(seed: number, season: Season, tokens: SeasonTokens, kind: 'oak' | 'pine', w: number, h: number): PixelImage {
-  if (kind === 'pine') return pine(seed, season, tokens, { w, h });
-  const leaf: LeafSet = seed % 3 === 0 ? 'leafC' : seed % 3 === 1 ? 'leafB' : 'leaf';
-  return oak(seed, season, tokens, { w, h, leaf: season === 'spring' && leaf === 'leafB' ? 'leaf' : leaf });
-}

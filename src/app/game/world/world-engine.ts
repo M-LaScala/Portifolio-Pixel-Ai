@@ -169,7 +169,6 @@ export class WorldEngine {
   private chestOpen = false;
   private mailFlag = 0;
   private visited = new Set<LocationId>();
-  private active: LocationId | null = 'home';
   private hoverId: LocationId | null = null;
   private hoverHit: Hit | null = null;
   private nearbyId: LocationId | null = null;
@@ -322,7 +321,6 @@ export class WorldEngine {
 
   /** Walks (or runs, if far) to a landmark. `instant` places the hero there directly. */
   travelTo(id: LocationId | null, instant = false): void {
-    this.active = id;
     if (!id) return;
     const loc = LOCATIONS[id];
     const facing = loc.x >= loc.standX ? 1 : -1;
