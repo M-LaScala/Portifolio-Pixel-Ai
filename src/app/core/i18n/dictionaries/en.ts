@@ -87,7 +87,7 @@ export const en: Dictionary = {
   },
   world: {
     enter: 'Enter',
-    label: 'Pixel-art world. Use A/D or the arrow keys to walk and E to enter buildings.'
+    label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to enter buildings.'
   },
   home: {
     kicker: 'Player 1 · Ready',
@@ -113,6 +113,7 @@ export const en: Dictionary = {
       walk: 'Walk',
       run: 'Run',
       jump: 'Jump',
+      look: 'Look',
       interact: 'Enter',
       travel: 'Travel',
       touch: 'Tap the ground to walk and the buildings to enter.'

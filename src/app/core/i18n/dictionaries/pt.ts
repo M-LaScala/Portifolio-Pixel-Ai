@@ -90,7 +90,7 @@ export const pt = {
   },
   world: {
     enter: 'Entrar',
-    label: 'Mundo em pixel art. Use A/D ou as setas para andar e E para entrar nas construções.'
+    label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para entrar nas construções.'
   },
   home: {
     kicker: 'Jogador 1 · Pronto',
@@ -116,6 +116,7 @@ export const pt = {
       walk: 'Andar',
       run: 'Correr',
       jump: 'Pular',
+      look: 'Olhar',
       interact: 'Entrar',
       travel: 'Viajar',
       touch: 'Toque no chão para andar e nas construções para entrar.'

@@ -101,6 +101,10 @@ const CAT_X = 430;
 const CAMPFIRE_LIGHT: RGB = [255, 170, 90];
 const LAMP_LIGHT: RGB = [255, 214, 140];
 const WINDOW_LIGHT: RGB = [255, 196, 110];
+/** Seconds up / down must be held before the view pans, so a quick tap only changes the pose. */
+const LOOK_DELAY = 0.25;
+/** How far the view pans when looking up / down, as a share of the screen height. */
+const LOOK_PAN = 0.12;
 
 function canvas2d(w = 1, h = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
@@ -139,6 +143,10 @@ export class WorldEngine {
   private groundY = 120;
   private camX = 0;
   private look = 0;
+  /** Vertical pan from looking up (+, more sky) or down (-, more river), in buffer pixels. */
+  private lookY = 0;
+  private gazeTime = 0;
+  private lastGaze = 0;
   private insets: ViewInsets = { right: 0, bottom: 0 };
   private insetsNow: ViewInsets = { right: 0, bottom: 0 };
 
@@ -393,7 +401,9 @@ export class WorldEngine {
     const visibleH = this.H - covered;
     const free = this.H > this.W * 1.15 ? 0.62 : 0.7;
     const ratio = covered > 1 ? Math.max(free, 0.86) : free;
-    return Math.round(Math.max(70, Math.min(this.H * free, visibleH * ratio)));
+    const base = Math.round(Math.max(70, Math.min(this.H * free, visibleH * ratio)));
+    // Looking up / down moves the horizon; keep a strip of river and of land in view either way.
+    return Math.round(clamp(base + this.lookY, 48, this.H - GROUND_DEPTH - 6));
   }
 
   private cameraTarget(): number {
@@ -416,6 +426,13 @@ export class WorldEngine {
       this.mood = lerpMood(this.moodFrom, this.moodTo, t);
     }
     if (this.dissolveT < 1) this.dissolveT = Math.min(1, this.dissolveT + dt / 0.9);
+
+    // Looking up / down pans the view after a short hold: more sky, or more river.
+    const gaze = this.hero.gaze;
+    this.gazeTime = gaze !== 0 && gaze === this.lastGaze ? this.gazeTime + dt : 0;
+    this.lastGaze = gaze;
+    const pan = gaze !== 0 && this.gazeTime >= LOOK_DELAY ? -gaze * Math.round(this.H * LOOK_PAN) : 0;
+    this.lookY = this.reduced || Math.abs(pan - this.lookY) < 0.25 ? pan : this.lookY + (pan - this.lookY) * Math.min(1, dt * 4);
 
     // Insets / horizon animate toward their targets
     const k = this.reduced ? 1 : Math.min(1, dt * 6);
@@ -1283,7 +1300,7 @@ export class WorldEngine {
     };
     on(window, 'keydown', (e) => this.onKey(e, true));
     on(window, 'keyup', (e) => this.onKey(e, false));
-    on(window, 'blur', () => Object.assign(this.hero.input, { left: false, right: false, run: false }));
+    on(window, 'blur', () => Object.assign(this.hero.input, { left: false, right: false, run: false, up: false, down: false }));
     on(this.canvas, 'pointermove', (e) => this.onPointerMove(e));
     on(this.canvas, 'pointerleave', () => this.setHover(null));
     on(this.canvas, 'pointerdown', (e) => {
@@ -1337,8 +1354,23 @@ export class WorldEngine {
         return;
       case 'arrowup':
       case 'w':
+        // On a page the arrows scroll it; still let go of a look that started in the world.
+        if (onPage && key === 'arrowup') {
+          if (!down) input.up = false;
+          return;
+        }
+        input.up = down;
+        break;
+      case 'arrowdown':
+      case 's':
+        if (onPage && key === 'arrowdown') {
+          if (!down) input.down = false;
+          return;
+        }
+        input.down = down;
+        break;
       case ' ':
-        if (onPage && key !== 'w') return;
+        if (onPage) return;
         if (down && !e.repeat && this.hero.jump()) this.callbacks.sfx('jump');
         break;
       case 'e':
