@@ -17,8 +17,9 @@ import {
   LocationId,
   SCENERY,
   SceneryItem,
-  WORLD_PAD,
-  WORLD_WIDTH,
+  LOOP_WIDTH,
+  LOOP_X0,
+  loopScreenX,
   backForest
 } from './layout';
 import { Mood, lerpMood, moodFor } from './mood';
@@ -101,6 +102,10 @@ const CAT_X = 430;
 const CAMPFIRE_LIGHT: RGB = [255, 170, 90];
 const LAMP_LIGHT: RGB = [255, 214, 140];
 const WINDOW_LIGHT: RGB = [255, 196, 110];
+/** Seconds up / down must be held before the view pans, so a quick tap only changes the pose. */
+const LOOK_DELAY = 0.25;
+/** How far the view pans when looking up / down, as a share of the screen height. */
+const LOOK_PAN = 0.12;
 
 function canvas2d(w = 1, h = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
@@ -137,8 +142,15 @@ export class WorldEngine {
   private W = 320;
   private H = 180;
   private groundY = 120;
+  /** Camera x. It never wraps: it keeps counting laps so the parallax layers scroll on smoothly. */
   private camX = 0;
+  /** World px of the laps walked (hero.x stays inside the loop; hero.x + loopShift is continuous). */
+  private loopShift = 0;
   private look = 0;
+  /** Vertical pan from looking up (+, more sky) or down (-, more river), in buffer pixels. */
+  private lookY = 0;
+  private gazeTime = 0;
+  private lastGaze = 0;
   private insets: ViewInsets = { right: 0, bottom: 0 };
   private insetsNow: ViewInsets = { right: 0, bottom: 0 };
 
@@ -393,15 +405,15 @@ export class WorldEngine {
     const visibleH = this.H - covered;
     const free = this.H > this.W * 1.15 ? 0.62 : 0.7;
     const ratio = covered > 1 ? Math.max(free, 0.86) : free;
-    return Math.round(Math.max(70, Math.min(this.H * free, visibleH * ratio)));
+    const base = Math.round(Math.max(70, Math.min(this.H * free, visibleH * ratio)));
+    // Looking up / down moves the horizon; keep a strip of river and of land in view either way.
+    return Math.round(clamp(base + this.lookY, 48, this.H - GROUND_DEPTH - 6));
   }
 
   private cameraTarget(): number {
     const visibleW = this.W - this.insetsNow.right / this.scale;
-    const focus = this.hero.x + this.look + 10;
-    const min = -WORLD_PAD + 10;
-    const max = WORLD_WIDTH + WORLD_PAD - 10 - visibleW;
-    return clamp(focus - visibleW / 2, min, Math.max(min, max));
+    // The world loops, so there is no end to clamp the camera against.
+    return this.hero.x + this.loopShift + this.look + 10 - visibleW / 2;
   }
 
   // ───────────────────────────── Update ─────────────────────────────
@@ -417,6 +429,13 @@ export class WorldEngine {
     }
     if (this.dissolveT < 1) this.dissolveT = Math.min(1, this.dissolveT + dt / 0.9);
 
+    // Looking up / down pans the view after a short hold: more sky, or more river.
+    const gaze = this.hero.gaze;
+    this.gazeTime = gaze !== 0 && gaze === this.lastGaze ? this.gazeTime + dt : 0;
+    this.lastGaze = gaze;
+    const pan = gaze !== 0 && this.gazeTime >= LOOK_DELAY ? -gaze * Math.round(this.H * LOOK_PAN) : 0;
+    this.lookY = this.reduced || Math.abs(pan - this.lookY) < 0.25 ? pan : this.lookY + (pan - this.lookY) * Math.min(1, dt * 4);
+
     // Insets / horizon animate toward their targets
     const k = this.reduced ? 1 : Math.min(1, dt * 6);
     this.insetsNow = {
@@ -428,7 +447,7 @@ export class WorldEngine {
     this.groundY = Math.round(this.groundY * 2) / 2;
 
     // Hero
-    this.hero.update(dt, -WORLD_PAD + 16, WORLD_WIDTH + WORLD_PAD - 16, {
+    this.hero.update(dt, -Infinity, Infinity, {
       step: () => {
         if (this.hero.speed > RUN_SPEED * 0.9) this.dust(this.hero.x - this.hero.facing * 3, 2);
         this.callbacks.sfx('step');
@@ -442,6 +461,15 @@ export class WorldEngine {
     if (!this.stepsAwarded && this.hero.playerDistance > 24) {
       this.stepsAwarded = true;
       this.callbacks.achievement('first-steps');
+    }
+    // Past either end of the map the world goes on: the hero re-enters the loop from the other end
+    // while the camera keeps going, so nothing on screen jumps.
+    if (this.hero.x < LOOP_X0 || this.hero.x >= LOOP_X0 + LOOP_WIDTH) {
+      const shift = this.hero.x < LOOP_X0 ? LOOP_WIDTH : -LOOP_WIDTH;
+      this.hero.x += shift;
+      if (this.hero.target !== null) this.hero.target += shift;
+      this.loopShift -= shift;
+      this.callbacks.achievement('flat-earth');
     }
     this.look += ((this.hero.moving ? this.hero.facing * 22 : 0) - this.look) * Math.min(1, dt * 1.6);
     this.npc.update(dt, this.hero.x, this.reduced);
@@ -491,7 +519,7 @@ export class WorldEngine {
     if (this.ambienceTimer <= 0) {
       this.ambienceTimer = 0.5;
       const m = this.mood;
-      const fireDistance = Math.abs(this.camX + this.W / 2 - LOCATIONS.home.x);
+      const fireDistance = Math.abs(loopScreenX(LOCATIONS.home.x, this.camX + this.W / 2, 0));
       this.callbacks.ambience({
         rain: m.rain,
         wind: Math.abs(m.wind),
@@ -699,7 +727,9 @@ export class WorldEngine {
     this.drawScenery(layerCtx, 'back', camX, groundY);
     this.haze(layerCtx, m.haze, 0.07 * hazeAmount);
     w.drawImage(layerCtx.canvas, 0, 0);
-    w.drawImage(this.ground.canvas, this.ground.x0 - camX, groundY - GROUND_LIP);
+    const groundW = this.ground.canvas.width;
+    const groundX = ((((this.ground.x0 - camX) % groundW) + groundW) % groundW) - groundW;
+    for (let x = groundX; x < W; x += groundW) w.drawImage(this.ground.canvas, x, groundY - GROUND_LIP);
     this.drawGem(w, camX, groundY);
     this.drawLandmarks(w, camX, groundY);
     this.drawScenery(w, 'main', camX, groundY);
@@ -759,15 +789,16 @@ export class WorldEngine {
 
     // DOM overlay sync (labels positioned with CSS variables)
     const npcX = Math.round(this.npc.body.x);
-    const vars = `${this.scale}|${camX}|${groundY}|${Math.round(this.hero.x)}|${npcX}|${this.npcTop}`;
+    const vars = `${this.scale}|${camX}|${this.loopShift}|${groundY}|${Math.round(this.hero.x)}|${npcX}|${this.npcTop}`;
     if (vars !== this.cssVars) {
       this.cssVars = vars;
       const style = this.host.style;
       style.setProperty('--s', String(this.scale));
-      style.setProperty('--cam', `${camX * this.scale}px`);
+      // Name tags sit at fixed map x: measure them against the camera of the hero's current lap.
+      style.setProperty('--cam', `${(camX - this.loopShift) * this.scale}px`);
       style.setProperty('--gy', `${groundY * this.scale}px`);
-      style.setProperty('--hero', `${(Math.round(this.hero.x) - camX) * this.scale}px`);
-      style.setProperty('--npc', `${(npcX - camX) * this.scale}px`);
+      style.setProperty('--hero', `${loopScreenX(Math.round(this.hero.x), camX, W) * this.scale}px`);
+      style.setProperty('--npc', `${loopScreenX(npcX, camX, W) * this.scale}px`);
       style.setProperty('--npc-top', `${this.npcTop * this.scale}px`);
     }
   }
@@ -959,7 +990,7 @@ export class WorldEngine {
     // Ripples
     ctx.fillStyle = '#e8f4ff';
     for (const r of this.ripples) {
-      const cx = r.x - camX;
+      const cx = loopScreenX(r.x, camX, W);
       const cy = waterTop + r.depth;
       ctx.globalAlpha = Math.max(0, r.life) * 0.7;
       const steps = Math.max(8, Math.round(r.r * 3));
@@ -975,7 +1006,7 @@ export class WorldEngine {
       const f = this.fish;
       const t = f.t / 0.9;
       const sprite = this.sprites.get('critter.fish', this.season);
-      const x = Math.round(f.x + f.dir * t * 12 - camX);
+      const x = Math.round(loopScreenX(f.x + f.dir * t * 12, camX, W));
       const y = Math.round(waterTop - Math.sin(t * Math.PI) * 14 - 2);
       this.blit(ctx, sprite.frames[0], x - (sprite.w >> 1), y - (sprite.h >> 1), sprite.w, f.dir < 0);
     }
@@ -1012,7 +1043,7 @@ export class WorldEngine {
     const s = this.sprites.get(id, this.season);
     const f = ((frame % s.frames.length) + s.frames.length) % s.frames.length;
     const flip = !!opts.flip;
-    const sx = Math.round(x - camX * (opts.parallax ?? 1)) - (flip ? s.w - s.ax : s.ax);
+    const sx = Math.round(loopScreenX(x, camX, this.W, opts.parallax)) - (flip ? s.w - s.ax : s.ax);
     const sy = Math.round(groundY + y) - s.ay;
     if (sx > this.W || sx + s.w < 0) return { x: sx, y: sy, w: s.w, h: s.h, s };
     if (opts.outline) {
@@ -1101,7 +1132,7 @@ export class WorldEngine {
     for (const s of this.sparrows) {
       if (s.flying) {
         const flap = Math.floor(this.time * 14 + s.homeX) % 2;
-        const x = Math.round(s.x - camX);
+        const x = Math.round(loopScreenX(s.x, camX, this.W));
         const y = Math.round(groundY + s.y);
         ctx.fillStyle = '#2a1d1a';
         ctx.fillRect(x - 1, y, 3, 1);
@@ -1129,7 +1160,7 @@ export class WorldEngine {
       this.sprite(ctx, 'critter.pigeon', frame, x, y, camX, groundY, { hit: perched ? { kind: 'pigeon' } : undefined });
       if (p.state === 'fly') {
         // The letter it carries
-        const lx = Math.round(x - camX + 1);
+        const lx = Math.round(loopScreenX(x, camX, this.W) + 1);
         const ly = Math.round(groundY + y + 1);
         ctx.fillStyle = '#f4ecd6';
         ctx.fillRect(lx, ly, 4, 3);
@@ -1283,7 +1314,7 @@ export class WorldEngine {
     };
     on(window, 'keydown', (e) => this.onKey(e, true));
     on(window, 'keyup', (e) => this.onKey(e, false));
-    on(window, 'blur', () => Object.assign(this.hero.input, { left: false, right: false, run: false }));
+    on(window, 'blur', () => Object.assign(this.hero.input, { left: false, right: false, run: false, up: false, down: false }));
     on(this.canvas, 'pointermove', (e) => this.onPointerMove(e));
     on(this.canvas, 'pointerleave', () => this.setHover(null));
     on(this.canvas, 'pointerdown', (e) => {
@@ -1337,8 +1368,23 @@ export class WorldEngine {
         return;
       case 'arrowup':
       case 'w':
+        // On a page the arrows scroll it; still let go of a look that started in the world.
+        if (onPage && key === 'arrowup') {
+          if (!down) input.up = false;
+          return;
+        }
+        input.up = down;
+        break;
+      case 'arrowdown':
+      case 's':
+        if (onPage && key === 'arrowdown') {
+          if (!down) input.down = false;
+          return;
+        }
+        input.down = down;
+        break;
       case ' ':
-        if (onPage && key !== 'w') return;
+        if (onPage) return;
         if (down && !e.repeat && this.hero.jump()) this.callbacks.sfx('jump');
         break;
       case 'e':
@@ -1424,7 +1470,7 @@ export class WorldEngine {
     }
 
     // The hidden crystal
-    const gx = HIDDEN_GEM.x - camX;
+    const gx = loopScreenX(HIDDEN_GEM.x, camX, this.W);
     const gy = groundY + HIDDEN_GEM.y;
     if (!this.gem.found && Math.abs(x - gx) < 6 && Math.abs(y - gy) < 6) {
       this.gem.found = true;
@@ -1457,9 +1503,10 @@ export class WorldEngine {
       return;
     }
 
-    // Anywhere else: walk there.
-    const distance = Math.abs(wx - this.hero.x);
-    this.hero.travelTo(wx, distance > 90 ? RUN_SPEED : 56);
+    // Anywhere else: walk there (in the hero's lap, so a tap past the seam walks across it).
+    const target = wx - this.loopShift;
+    const distance = Math.abs(target - this.hero.x);
+    this.hero.travelTo(target, distance > 90 ? RUN_SPEED : 56);
     this.hero.playerDistance += distance;
   }
 

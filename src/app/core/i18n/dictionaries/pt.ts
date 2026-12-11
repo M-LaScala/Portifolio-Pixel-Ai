@@ -85,21 +85,12 @@ export const pt = {
   },
   boot: {
     title: 'Gerando mundo',
-    steps: [
-      'Erguendo montanhas...',
-      'Plantando árvores...',
-      'Enchendo o lago...',
-      'Acendendo a fogueira...',
-      'Consultando o almanaque...'
-    ],
-    forecast: 'Previsão de hoje',
     start: 'Pressione qualquer tecla',
-    startTouch: 'Toque para começar',
-    skip: 'Pular'
+    startTouch: 'Toque para começar'
   },
   world: {
     enter: 'Entrar',
-    label: 'Mundo em pixel art. Use A/D ou as setas para andar e E para entrar nas construções.'
+    label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para entrar nas construções.'
   },
   home: {
     kicker: 'Jogador 1 · Pronto',
@@ -125,6 +116,7 @@ export const pt = {
       walk: 'Andar',
       run: 'Correr',
       jump: 'Pular',
+      look: 'Olhar',
       interact: 'Entrar',
       travel: 'Viajar',
       touch: 'Toque no chão para andar e nas construções para entrar.'
@@ -250,6 +242,7 @@ export const pt = {
       stargazer: { title: 'Desejo concedido', desc: 'Faça surgir uma estrela cadente no céu noturno.' },
       messenger: { title: 'Pombo-correio', desc: 'Envie uma carta.' },
       'campfire-chat': { title: 'Conversa ao pé da fogueira', desc: 'Converse com o Matheus.' },
+      'flat-earth': { title: 'Terra plana', desc: 'Passe da borda do mundo e volte pelo outro lado.' },
       konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
     }
   },

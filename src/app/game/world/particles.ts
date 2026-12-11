@@ -1,5 +1,6 @@
 import { css, mix, multiply } from '../engine/color';
 import { mulberry32, periodicFbm } from '../engine/random';
+import { loopScreenX } from './layout';
 import type { Mood } from './mood';
 
 /** Small world-space particles: dust, sparks, smoke, hearts, splashes, falling leaves... */
@@ -83,7 +84,7 @@ export class ParticleSystem {
       if (p.glow !== glowPass) continue;
       const t = 1 - p.life / p.max;
       const color = p.ramp ? p.ramp[Math.min(p.ramp.length - 1, Math.floor(t * p.ramp.length))] : p.color;
-      const x = Math.round(p.x - camX);
+      const x = Math.round(loopScreenX(p.x, camX, ctx.canvas.width));
       const y = Math.round(groundY + p.y);
       ctx.globalAlpha = Math.min(1, (p.life / p.max) * 3);
       ctx.fillStyle = color;

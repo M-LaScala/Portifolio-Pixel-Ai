@@ -82,21 +82,12 @@ export const en: Dictionary = {
   },
   boot: {
     title: 'Generating world',
-    steps: [
-      'Raising mountains...',
-      'Planting trees...',
-      'Filling the lake...',
-      'Lighting the campfire...',
-      'Checking the almanac...'
-    ],
-    forecast: "Today's forecast",
     start: 'Press any key',
-    startTouch: 'Tap to start',
-    skip: 'Skip'
+    startTouch: 'Tap to start'
   },
   world: {
     enter: 'Enter',
-    label: 'Pixel-art world. Use A/D or the arrow keys to walk and E to enter buildings.'
+    label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to enter buildings.'
   },
   home: {
     kicker: 'Player 1 · Ready',
@@ -122,6 +113,7 @@ export const en: Dictionary = {
       walk: 'Walk',
       run: 'Run',
       jump: 'Jump',
+      look: 'Look',
       interact: 'Enter',
       travel: 'Travel',
       touch: 'Tap the ground to walk and the buildings to enter.'
@@ -247,6 +239,7 @@ export const en: Dictionary = {
       stargazer: { title: 'Wish granted', desc: 'Summon a shooting star in the night sky.' },
       messenger: { title: 'Carrier pigeon', desc: 'Send a letter.' },
       'campfire-chat': { title: 'Fireside chat', desc: 'Talk to Matheus.' },
+      'flat-earth': { title: 'Flat Earth', desc: 'Walk off the edge of the world and come back around.' },
       konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
     }
   },

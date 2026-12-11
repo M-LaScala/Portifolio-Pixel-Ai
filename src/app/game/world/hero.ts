@@ -9,12 +9,15 @@ const GRAVITY = 420;
 const JUMP_VELOCITY = -128;
 
 /** Rows the head moves down in each frame (keeps the winter hat glued to the head). */
-const HEAD_OFFSET = { idle: [0, 1], walk: [1, 0, 1, 0], jump: [0] } as const;
+const HEAD_OFFSET = { idle: [0, 1], walk: [1, 0, 1, 0], jump: [0], look: [0] } as const;
 
 export interface HeroInput {
   left: boolean;
   right: boolean;
   run: boolean;
+  /** Held up / down: look at the sky / the river (only while standing still). */
+  up: boolean;
+  down: boolean;
 }
 
 export interface HeroEvents {
@@ -34,7 +37,7 @@ export class Hero {
   travelSpeed = WALK_SPEED;
   /** Facing to adopt when the travel target is reached. */
   arrivalFacing: 1 | -1 | null = null;
-  readonly input: HeroInput = { left: false, right: false, run: false };
+  readonly input: HeroInput = { left: false, right: false, run: false, up: false, down: false };
   /** Distance moved because of the player (feeds the "first steps" achievement). */
   playerDistance = 0;
 
@@ -54,9 +57,19 @@ export class Hero {
     return this.y >= 0 && this.vy >= 0;
   }
 
-  get anim(): 'idle' | 'walk' | 'jump' {
+  get anim(): 'idle' | 'walk' | 'jump' | 'look-up' | 'look-down' {
     if (!this.onGround) return 'jump';
-    return this.speed > 1 ? 'walk' : 'idle';
+    if (this.speed > 1) return 'walk';
+    if (this.gaze < 0) return 'look-up';
+    if (this.gaze > 0) return 'look-down';
+    return 'idle';
+  }
+
+  /** -1 looking up, 1 looking down, 0 straight ahead. Only standing still: walking or jumping cancels it. */
+  get gaze(): -1 | 0 | 1 {
+    const { up, down, left, right } = this.input;
+    if (!this.onGround || this.speed > 1 || this.target !== null || left || right) return 0;
+    return up ? -1 : down ? 1 : 0;
   }
 
   get moving(): boolean {
@@ -140,6 +153,9 @@ export class Hero {
     switch (this.anim) {
       case 'jump':
         return { sprite: `${this.skin}.jump`, frame: 0, head: HEAD_OFFSET.jump[0] };
+      case 'look-up':
+      case 'look-down':
+        return { sprite: `${this.skin}.${this.anim}`, frame: 0, head: HEAD_OFFSET.look[0] };
       case 'walk': {
         const frame = Math.floor(this.animTime * 9) % 4;
         return { sprite: `${this.skin}.walk`, frame, head: HEAD_OFFSET.walk[frame] };
