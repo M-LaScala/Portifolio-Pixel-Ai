@@ -4,7 +4,7 @@ import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { UiService } from '../core/ui/ui.service';
 import { WorldService } from '../game/world/world.service';
 
-/** Ticks of the short "generating" beat before the start prompt shows up. */
+/** Ticks it takes the "generating" bar to fill; one more tick shows it full before the start prompt. */
 const GEN_TICKS = 5;
 
 /** "Generating world..." title screen, shown once per browser session. */
@@ -25,7 +25,7 @@ const GEN_TICKS = 5;
       </h1>
       <p class="boot__role">{{ 'meta.titleSuffix' | t }} · C# / .NET</p>
 
-      <!-- One slot: "Generating world..." while it builds, then the start prompt in its place. -->
+      <!-- One slot: "Generating world..." and its bar while it builds, then only the start prompt. -->
       <div class="boot__status">
         @if (ready()) {
           <button #startBtn type="button" class="boot__start" (click)="start(); $event.stopPropagation()">
@@ -33,7 +33,10 @@ const GEN_TICKS = 5;
             <span class="keys">{{ 'boot.start' | t }}</span>
           </button>
         } @else {
-          <p class="boot__label">{{ 'boot.title' | t }}<span class="dots" aria-hidden="true">...</span></p>
+          <div class="boot__gen">
+            <p class="boot__label">{{ 'boot.title' | t }}<span class="dots" aria-hidden="true">...</span></p>
+            <div class="px-bar" aria-hidden="true"><span [style.width.%]="progress()"></span></div>
+          </div>
         }
       </div>
     </div>
@@ -47,7 +50,8 @@ export class BootScreen {
 
   private readonly tick = signal(0);
   protected readonly leaving = signal(false);
-  protected readonly ready = computed(() => this.tick() >= GEN_TICKS);
+  protected readonly ready = computed(() => this.tick() > GEN_TICKS);
+  protected readonly progress = computed(() => Math.min(100, (this.tick() / GEN_TICKS) * 100));
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
   private readonly startBtn = viewChild<ElementRef<HTMLButtonElement>>('startBtn');
 
@@ -66,7 +70,7 @@ export class BootScreen {
         return;
       }
       this.tick.update((t) => t + 1);
-      this.audio.play('type');
+      if (!this.ready()) this.audio.play('type');
     }, delay);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
@@ -86,7 +90,7 @@ export class BootScreen {
   }
 
   private skip(): void {
-    this.tick.set(GEN_TICKS);
+    this.tick.set(GEN_TICKS + 1);
   }
 
   protected start(): void {

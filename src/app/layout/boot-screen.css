@@ -51,12 +51,19 @@
   color: var(--gold-light);
 }
 
-/* Holds "Generating world..." and then the start prompt, so swapping them never shifts the title. */
+/* Holds "Generating world..." with its bar, then the start prompt alone, so the swap never shifts the title. */
 .boot__status {
   display: grid;
   place-items: center;
+  width: min(360px, 100%);
   min-height: 48px;
   margin-top: 14px;
+}
+
+.boot__gen {
+  display: grid;
+  gap: 10px;
+  width: 100%;
 }
 
 /* "Generating world..." and the start prompt share one look, since one replaces the other. */
