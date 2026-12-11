@@ -18,7 +18,7 @@ interface Slot {
 
 const SLOTS: Slot[] = [
   { id: 'home', key: '1', icon: 'campfire', label: 'nav.home', link: '/' },
-  { id: 'about', key: '2', icon: 'hero', label: 'nav.about', link: '/' + LOCATIONS.about.route },
+  { id: 'about', key: '2', icon: 'matheus', label: 'nav.about', link: '/' + LOCATIONS.about.route },
   { id: 'career', key: '3', icon: 'sword', label: 'nav.career', link: '/' + LOCATIONS.career.route },
   { id: 'contact', key: '4', icon: 'letter', label: 'nav.contact', link: '/' + LOCATIONS.contact.route },
   { id: 'cv', key: '5', icon: 'chest', label: 'nav.cv', link: '/' + LOCATIONS.cv.route }
@@ -44,7 +44,7 @@ const SLOTS: Slot[] = [
               [attr.aria-label]="slot.label | t"
               [attr.title]="('nav.shortcut' | t: { key: slot.key })"
               (mouseenter)="audio.play('hover')"
-              (click)="audio.play('click')"
+              (click)="select(slot, $event)"
             >
               <span class="slot__key" aria-hidden="true">{{ slot.key }}</span>
               <app-icon [name]="slot.icon" [scale]="3" />
@@ -62,6 +62,15 @@ export class Hotbar {
   protected readonly audio = inject(AudioService);
   private readonly ui = inject(UiService);
   protected readonly slots = SLOTS;
+
+  protected select(slot: Slot, event: MouseEvent): void {
+    this.audio.play('click');
+    // "Home" while already home: the router ignores the same URL, so walk to the fire and talk here.
+    if (slot.id === 'home' && this.world.location() === 'home') {
+      event.preventDefault();
+      this.world.goTo('home');
+    }
+  }
 
   protected onKey(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey || this.ui.overlay()) return;

@@ -16,6 +16,7 @@ import { Toasts } from './layout/toasts';
   selector: 'app-root',
   imports: [RouterOutlet, TranslatePipe, WorldCanvas, Hud, Hotbar, Toasts, Almanac, AchievementsPanel, BootScreen],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:keydown.escape)': 'onEscape($event)' },
   template: `
     <!-- While the boot screen (a modal dialog) is up, the page behind it is inert: no focus, no screen reader. -->
     @let behind = ui.booted() ? null : '';
@@ -58,5 +59,21 @@ export class App {
     if (isDevMode()) {
       (window as unknown as Record<string, unknown>)['__portfolio'] = { atmosphere: inject(AtmosphereService), world: this.world };
     }
+  }
+
+  /** Esc closes the conversation with Matheus, or else the open page window. The hero stays put. */
+  protected onEscape(event: Event): void {
+    // The boot screen and the modals (almanac, achievements) handle their own Esc.
+    if (!this.ui.booted() || this.ui.overlay()) return;
+    // Never throw away a half-written letter.
+    if ((event.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')) return;
+    if (this.world.talking()) {
+      this.world.endTalk();
+    } else {
+      const here = this.world.location();
+      if (!here || here === 'home') return;
+      this.world.closeWindow();
+    }
+    event.preventDefault();
   }
 }

@@ -4,12 +4,17 @@ import { filter } from 'rxjs';
 import { AchievementsService } from '../../core/achievements/achievements.service';
 import { AtmosphereService } from '../../core/atmosphere/atmosphere.service';
 import { AudioService } from '../../core/audio/audio.service';
-import { localStore } from '../../core/platform/storage';
+import { localStore, sessionStore } from '../../core/platform/storage';
 import { SpriteRegistry } from '../sprites/sprite-registry.service';
 import { LOCATIONS, LOCATION_ORDER, LocationId } from './layout';
 import { ViewInsets, WorldEngine } from './world-engine';
 
 const MOTION_KEY = 'reduced-motion';
+const TALKED_KEY = 'talked';
+const EXPLORED_KEY = 'explored';
+
+/** Navigation state for "go back to the world without walking anywhere" (closing a window, talking from afar). */
+const STAY = { stay: true } as const;
 
 /**
  * Angular-facing façade of the world engine: wires the router, the atmosphere, sound and
@@ -39,14 +44,26 @@ export class WorldService {
     const near = this.nearby();
     return near && near !== this.location() ? near : null;
   });
+  /** A conversation with Matheus is open (the dialogue box on the home screen). */
+  readonly talking = signal(false);
+  /** 'intro' = the full introduction (first chat of the session), 'again' = a short greeting. */
+  readonly talkMode = signal<'intro' | 'again'>('intro');
+  /** The visitor has walked around on their own this session: the controls hint can go. */
+  readonly explored = signal(sessionStore.get(EXPLORED_KEY) === '1');
+  private talked = sessionStore.get(TALKED_KEY) === '1';
 
   constructor() {
     let first = true;
     this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => {
       const id = this.routeLocation(this.router.routerState.snapshot.root);
+      // Closing a window (or talking from afar) returns to the world without walking the hero home.
+      const stay = (history.state as { stay?: boolean } | null)?.stay === true;
       this.location.set(id);
       if (id) this.visit(id);
-      this.travel(id, first);
+      if (!stay) this.travel(id, first);
+      if (id !== 'home') this.endTalk();
+      // Arriving at the fire starts a chat; on page load only the session's first visit does.
+      else if (!stay && (!first || !this.talked)) this.openTalk(!first);
       first = false;
     });
 
@@ -67,6 +84,10 @@ export class WorldService {
     effect(() => {
       const enabled = this.keyboard();
       this.engine?.setKeyboardEnabled(enabled);
+    });
+    effect(() => {
+      const talking = this.talking();
+      this.engine?.setTalking(talking);
     });
     effect(() => {
       const reduced = this.reducedMotion();
@@ -91,11 +112,14 @@ export class WorldService {
       {
         navigate: (id) => {
           this.audio.play('click');
-          void this.router.navigateByUrl('/' + LOCATIONS[id].route);
+          this.goTo(id);
         },
         hover: (id) => this.hovered.set(id),
         nearby: (id) => this.nearby.set(id),
-        achievement: (id) => this.achievements.unlock(id),
+        achievement: (id) => {
+          this.achievements.unlock(id);
+          if (id === 'first-steps') this.markExplored();
+        },
         sfx: (sfx) => this.audio.play(sfx),
         ambience: (ambience) => this.audio.setAmbience(ambience)
       },
@@ -106,6 +130,7 @@ export class WorldService {
     engine.setVisited(this.visited());
     engine.setChestOpen(this.chestOpen());
     engine.setKeyboardEnabled(this.keyboard());
+    engine.setTalking(this.talking());
     engine.setInsets(this.insets);
     const travel = this.pendingTravel ?? { id: this.location() ?? 'home', instant: true };
     engine.travelTo(travel.id ?? 'home', true);
@@ -144,7 +169,51 @@ export class WorldService {
   }
 
   goTo(id: LocationId): void {
+    if (id === 'home' && this.location() === 'home') {
+      // Already on the home screen (the router would ignore the same URL): walk to the fire and talk.
+      this.travel('home', false);
+      this.openTalk(true);
+      return;
+    }
     void this.router.navigateByUrl('/' + LOCATIONS[id].route);
+  }
+
+  /** Talk to Matheus wherever he is (his speech balloon). The hero stays where they are. */
+  talk(): void {
+    this.audio.play('click');
+    if (this.location() === 'home') {
+      this.openTalk(true);
+      return;
+    }
+    void this.router.navigateByUrl('/', { state: STAY }).then((ok) => {
+      if (ok) this.openTalk(true);
+    });
+  }
+
+  /** Closes the conversation; Matheus goes back to waiting with his balloon. */
+  endTalk(): void {
+    if (!this.talking()) return;
+    this.talking.set(false);
+    this.talked = true;
+    sessionStore.set(TALKED_KEY, '1');
+  }
+
+  /** Closes the open page window, leaving the hero where they stand. */
+  closeWindow(): void {
+    void this.router.navigateByUrl('/', { state: STAY });
+  }
+
+  private openTalk(byVisitor: boolean): void {
+    if (this.talking()) return;
+    this.talkMode.set(this.talked ? 'again' : 'intro');
+    this.talking.set(true);
+    if (byVisitor) this.achievements.unlock('campfire-chat');
+  }
+
+  private markExplored(): void {
+    if (this.explored()) return;
+    this.explored.set(true);
+    sessionStore.set(EXPLORED_KEY, '1');
   }
 
   private travel(id: LocationId | null, instant: boolean): void {

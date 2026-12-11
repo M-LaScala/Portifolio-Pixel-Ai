@@ -9,6 +9,7 @@ import { outline } from '../sprites/sprite-baker';
 import type { SpriteRegistry } from '../sprites/sprite-registry.service';
 import type { BakedSprite } from '../sprites/sprite.model';
 import { Hero, RUN_SPEED } from './hero';
+import { Npc } from './npc';
 import {
   HIDDEN_GEM,
   LOCATIONS,
@@ -155,6 +156,10 @@ export class WorldEngine {
   private readonly shakes = new Map<number, number>();
   private readonly outlines = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
   private readonly hero = new Hero(LOCATIONS.home.standX);
+  /** Matheus, wandering around the campfire. */
+  private readonly npc = new Npc();
+  /** Screen y (internal px) of the top of Matheus' drawing, hat or umbrella included: his speech balloon sits on it. */
+  private npcTop = 0;
   private readonly particles = new ParticleSystem(700);
   private readonly weather = new WeatherSystem();
   private readonly sky = new SkyRenderer();
@@ -289,6 +294,11 @@ export class WorldEngine {
 
   celebrate(): void {
     this.auroraTimer = 30;
+  }
+
+  /** While a conversation is open Matheus walks back to the fire and stays there. */
+  setTalking(talking: boolean): void {
+    this.npc.setTalking(talking);
   }
 
   setAtmosphere(next: Atmosphere): void {
@@ -430,6 +440,7 @@ export class WorldEngine {
       this.callbacks.achievement('first-steps');
     }
     this.look += ((this.hero.moving ? this.hero.facing * 22 : 0) - this.look) * Math.min(1, dt * 1.6);
+    this.npc.update(dt, this.hero.x, this.reduced);
 
     // Camera
     const target = this.cameraTarget();
@@ -687,7 +698,8 @@ export class WorldEngine {
     this.drawLandmarks(w, camX, groundY);
     this.drawScenery(w, 'main', camX, groundY);
     this.drawCritters(w, camX, groundY);
-    this.drawHero(w, camX, groundY);
+    this.npcTop = this.drawCharacter(w, this.npc.body, camX, groundY);
+    this.drawCharacter(w, this.hero, camX, groundY);
     this.particles.draw(w, camX, groundY, false);
     this.drawScenery(w, 'front', camX, groundY);
     this.grade(m);
@@ -729,7 +741,8 @@ export class WorldEngine {
     }
 
     // DOM overlay sync (labels positioned with CSS variables)
-    const vars = `${this.scale}|${camX}|${groundY}|${Math.round(this.hero.x)}`;
+    const npcX = Math.round(this.npc.body.x);
+    const vars = `${this.scale}|${camX}|${groundY}|${Math.round(this.hero.x)}|${npcX}|${this.npcTop}`;
     if (vars !== this.cssVars) {
       this.cssVars = vars;
       const style = this.host.style;
@@ -737,6 +750,8 @@ export class WorldEngine {
       style.setProperty('--cam', `${camX * this.scale}px`);
       style.setProperty('--gy', `${groundY * this.scale}px`);
       style.setProperty('--hero', `${(Math.round(this.hero.x) - camX) * this.scale}px`);
+      style.setProperty('--npc', `${(npcX - camX) * this.scale}px`);
+      style.setProperty('--npc-top', `${this.npcTop * this.scale}px`);
     }
   }
 
@@ -1107,18 +1122,23 @@ export class WorldEngine {
     }
   }
 
-  private drawHero(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
-    const hero = this.hero;
-    const flip = hero.facing < 0;
-    const { sprite, frame, head } = hero.frame();
-    const box = this.sprite(ctx, sprite, frame, hero.x, Math.round(hero.y), camX, groundY, { flip });
+  /**
+   * Draws the player or Matheus (same body) with the weather accessories: beanie and scarf in winter,
+   * a lantern at night, an umbrella in the rain. Returns the screen y of the topmost pixel drawn.
+   */
+  private drawCharacter(ctx: CanvasRenderingContext2D, who: Hero, camX: number, groundY: number): number {
+    const flip = who.facing < 0;
+    const { sprite, frame, head } = who.frame();
+    const box = this.sprite(ctx, sprite, frame, who.x, Math.round(who.y), camX, groundY, { flip });
     const top = box.y;
     const left = box.x;
+    let highest = top + head + 1;
     const handFront = flip ? left + box.w - 12 : left + 11;
     const handBack = flip ? left + box.w - 4 : left + 3;
     if (this.season === 'winter') {
       const winter = this.sprites.get('hero.winter', this.season);
       this.blit(ctx, winter.frames[0], left, top + head, winter.w, flip);
+      highest = Math.min(highest, top + head);
     }
     const night = this.mood.darkness > 0.5;
     if (night) {
@@ -1136,7 +1156,9 @@ export class WorldEngine {
       const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
       const uy = top + 15 + head - umbrella.ay;
       this.blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
+      highest = Math.min(highest, uy);
     }
+    return highest;
   }
 
   // ───────────────────────────── Effects ─────────────────────────────

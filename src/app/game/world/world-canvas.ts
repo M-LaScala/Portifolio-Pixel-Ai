@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, viewChild } from '@angular/core';
 import { TranslationKey } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { UiService } from '../../core/ui/ui.service';
 import { SpriteRegistry } from '../sprites/sprite-registry.service';
 import { LOCATIONS, LOCATION_ORDER, LocationId } from './layout';
 import { WorldService } from './world.service';
@@ -39,6 +40,19 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
       <button type="button" class="world__prompt" tabindex="-1" aria-hidden="true" (click)="world.goTo(near)">
         <kbd class="px-kbd">E</kbd>
         {{ 'world.enter' | t }} · {{ labelKey(near) | t }}
+      </button>
+    }
+    @if (ui.booted() && !world.talking()) {
+      <!-- Matheus waiting for a chat. Pointer/touch shortcut only: keyboard users press 1 (Home). -->
+      <button
+        type="button"
+        class="world__balloon"
+        tabindex="-1"
+        aria-hidden="true"
+        [attr.title]="'home.talk' | t"
+        (click)="world.talk()"
+      >
+        <i></i><i></i><i></i>
       </button>
     }
   `,
@@ -125,10 +139,68 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
         display: none;
       }
     }
+    /* Matheus' "…" speech balloon: sits on top of his head (or hat, or umbrella) and follows him. */
+    .world__balloon {
+      position: absolute;
+      left: var(--npc);
+      top: var(--npc-top);
+      translate: -50% calc(-100% - 10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 36px;
+      min-height: 26px;
+      padding: 0 8px;
+      background: var(--parchment);
+      border: 2px solid var(--ink);
+      box-shadow: inset 0 -3px 0 var(--parchment-3);
+      cursor: pointer;
+      animation: px-bob 1.2s steps(2) infinite;
+    }
+    .world__balloon::after {
+      /* Tail: two pixel steps pointing down at him. */
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 8px;
+      height: 4px;
+      translate: -50% 0;
+      background: var(--ink);
+      box-shadow: 0 4px 0 -2px var(--ink);
+    }
+    .world__balloon i {
+      width: 4px;
+      height: 4px;
+      background: var(--ink);
+      animation: balloon-dot 1.2s steps(1) infinite;
+    }
+    .world__balloon i:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .world__balloon i:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    .world__balloon:hover {
+      background: var(--gold-light);
+    }
+    @keyframes balloon-dot {
+      0% {
+        opacity: 0.3;
+      }
+      30% {
+        opacity: 1;
+      }
+      70% {
+        opacity: 0.3;
+      }
+    }
   `
 })
 export class WorldCanvas {
   protected readonly world = inject(WorldService);
+  protected readonly ui = inject(UiService);
   private readonly sprites = inject(SpriteRegistry);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');

@@ -110,6 +110,9 @@ export const en: Dictionary = {
       'The cabin holds my story, the quest board tells my career and the chest... well, the chest holds my resume.'
     ],
     dialogueNext: 'Next line',
+    dialogueAgain: 'Back again, traveler? Pick a path: my journey, my resume or a letter.',
+    talk: 'Talk to Matheus',
+    closeDialogue: 'End conversation',
     stats: {
       years: 'years of XP',
       goLives: 'WMS go-lives',
@@ -245,6 +248,7 @@ export const en: Dictionary = {
       loot: { title: 'Legendary loot', desc: 'Grab the resume from the chest.' },
       stargazer: { title: 'Wish granted', desc: 'Summon a shooting star in the night sky.' },
       messenger: { title: 'Carrier pigeon', desc: 'Send a letter.' },
+      'campfire-chat': { title: 'Fireside chat', desc: 'Talk to Matheus.' },
       konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
     }
   },
