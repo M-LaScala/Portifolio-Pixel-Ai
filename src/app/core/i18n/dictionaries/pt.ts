@@ -103,9 +103,6 @@ export const pt = {
   },
   home: {
     kicker: 'Jogador 1 · Pronto',
-    ctaJourney: 'Iniciar jornada',
-    ctaCv: 'Pegar currículo',
-    ctaContact: 'Enviar carta',
     speaker: 'Matheus',
     dialogue: [
       'Olá, viajante! Eu sou o Matheus, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
@@ -113,6 +110,7 @@ export const pt = {
       'A cabana guarda minha história, o quadro de missões conta minha carreira e o baú... bem, o baú guarda meu currículo.'
     ],
     dialogueNext: 'Próxima fala',
+    lostHint: 'Se estiver perdido, utilize a navegação abaixo para se guiar.',
     dialogueAgain: 'De volta, viajante? Escolha um caminho: minha jornada, meu currículo ou uma carta.',
     talk: 'Conversar com o Matheus',
     closeDialogue: 'Encerrar conversa',

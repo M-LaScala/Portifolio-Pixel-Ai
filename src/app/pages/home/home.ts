@@ -9,7 +9,6 @@ import {
   untracked,
   viewChild
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { AtmosphereService } from '../../core/atmosphere/atmosphere.service';
 import { AudioService } from '../../core/audio/audio.service';
 import { HEADLINE_STATS, PROFILE, yearsOfExperience } from '../../core/content/profile.content';
@@ -25,7 +24,7 @@ import { typewriter } from '../../shared/typewriter';
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PixelIcon, TranslatePipe],
+  imports: [PixelIcon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.css'
@@ -98,7 +97,7 @@ export class Home {
       this.speech.complete();
       return;
     }
-    // The last line stays on screen (with the buttons) until the visitor closes the dialogue.
+    // The last line stays on screen until the visitor closes the dialogue.
     if (this.isLast()) return;
     this.audio.play('click');
     this.lineIndex.update((i) => i + 1);
