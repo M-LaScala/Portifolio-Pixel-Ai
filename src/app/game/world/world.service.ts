@@ -7,7 +7,7 @@ import { AudioService } from '../../core/audio/audio.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { localStore, sessionStore } from '../../core/platform/storage';
 import { SpriteRegistry } from '../sprites/sprite-registry.service';
-import { LOCATIONS, LOCATION_ORDER, LocationId } from './layout';
+import { LOCATIONS, LocationId, MAIN_LOCATIONS } from './layout';
 import { ViewInsets, WorldEngine } from './world-engine';
 
 const MOTION_KEY = 'reduced-motion';
@@ -62,8 +62,8 @@ export class WorldService {
       const stay = (history.state as { stay?: boolean } | null)?.stay === true;
       this.location.set(id);
       if (id) this.visit(id);
-      // Leaving the About window (or the page) brings the hero out of the cabin.
-      if (id !== 'about') this.engine?.exitCabin();
+      // Leaving a place's window (or the page) brings the hero out of the cabin or the cave.
+      this.engine?.exitPlace(false, id);
       if (!stay) this.travel(id, first);
       if (id !== 'home') this.endTalk();
       // Arriving at the fire starts a chat; on page load only the session's first visit does.
@@ -130,9 +130,9 @@ export class WorldService {
         },
         sfx: (sfx) => this.audio.play(sfx),
         ambience: (ambience) => this.audio.setAmbience(ambience),
-        // Walking out of the cabin closes its window (the About page).
-        leftCabin: () => {
-          if (this.location() === 'about') this.closeWindow();
+        // Walking out of the cabin or the cave closes its window.
+        leftPlace: (id) => {
+          if (this.location() === id) this.closeWindow();
         }
       },
       this.atmosphere.current()
@@ -243,7 +243,7 @@ export class WorldService {
     if (visited.has(id)) return;
     const next = new Set(visited).add(id);
     this.visited.set(next);
-    if (LOCATION_ORDER.every((l) => next.has(l))) this.achievements.unlock('explorer');
+    if (MAIN_LOCATIONS.every((l) => next.has(l))) this.achievements.unlock('explorer');
   }
 
   private routeLocation(snapshot: ActivatedRouteSnapshot): LocationId | null {

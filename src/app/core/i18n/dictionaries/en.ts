@@ -24,7 +24,8 @@ export const en: Dictionary = {
     contact: 'Contact',
     cv: 'Resume',
     notFound: 'Page not found',
-    lab: 'Sprite Lab'
+    lab: 'Sprite Lab',
+    cave: 'Cave'
   },
   common: {
     close: 'Close',
@@ -107,6 +108,7 @@ export const en: Dictionary = {
   },
   world: {
     enter: 'Enter',
+    cave: 'Cave',
     label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to enter buildings.',
     billboard: {
       lines: ['Interactive pixel art', 'portfolio'],
@@ -233,6 +235,11 @@ export const en: Dictionary = {
     },
     quickLook: 'Quick look',
     size: '{{n}} KB · PDF'
+  },
+  cave: {
+    soon: 'Coming soon',
+    text: 'A mini game is moving into this cave. Come back in a while, traveler!',
+    leave: 'Leave the cave'
   },
   notFound: {
     title: 'You fell into a cave!',

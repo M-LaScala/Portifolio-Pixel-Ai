@@ -27,7 +27,8 @@ export const pt = {
     contact: 'Contato',
     cv: 'Currículo',
     notFound: 'Página não encontrada',
-    lab: 'Sprite Lab'
+    lab: 'Sprite Lab',
+    cave: 'Caverna'
   },
   common: {
     close: 'Fechar',
@@ -110,6 +111,7 @@ export const pt = {
   },
   world: {
     enter: 'Entrar',
+    cave: 'Caverna',
     label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para entrar nas construções.',
     /** Painted on the billboard at the west end of the map (pixel font: letters, accents and spaces only). */
     billboard: {
@@ -237,6 +239,11 @@ export const pt = {
     },
     quickLook: 'Resumo rápido',
     size: '{{n}} KB · PDF'
+  },
+  cave: {
+    soon: 'Em breve',
+    text: 'Um mini game vai morar nesta caverna. Volte daqui a pouco, viajante!',
+    leave: 'Sair da caverna'
   },
   notFound: {
     title: 'Você caiu numa caverna!',

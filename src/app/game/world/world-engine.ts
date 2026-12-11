@@ -35,8 +35,8 @@ export interface EngineCallbacks {
   achievement(id: AchievementId): void;
   sfx(sfx: Sfx): void;
   ambience(ambience: Ambience): void;
-  /** The player walked the hero out of the cabin (keys, Space or a tap): its window should close. */
-  leftCabin(): void;
+  /** The player walked the hero out of a place he was inside (keys, Space or a tap): its window should close. */
+  leftPlace(id: LocationId): void;
 }
 
 export interface ViewInsets {
@@ -102,8 +102,6 @@ const SMOKE = ['#8a8494', '#77727f', '#625e6a', '#4f4b56'] as const;
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
 const OUTLINE_COLOR = '#ffd84a';
 const CAT_X = 430;
-/** The cabin's door is in the middle of its front: the hero walks up to it to go in. */
-const CABIN_DOOR_X = LOCATIONS.about.x;
 const CAMPFIRE_LIGHT: RGB = [255, 170, 90];
 const LAMP_LIGHT: RGB = [255, 214, 140];
 const WINDOW_LIGHT: RGB = [255, 196, 110];
@@ -155,13 +153,15 @@ export class WorldEngine {
   /** Vertical pan from looking up (+, more sky) or down (-, more river), in buffer pixels. */
   private lookY = 0;
   private gazeTime = 0;
-  /** The hero is inside the cabin (hidden): he went in through its door and has not walked out yet. */
-  private inCabin = false;
-  /** Walking to the cabin door to go in. */
-  private goingIn = false;
-  /** Seconds the cabin door stays open, and before the hero disappears through it. */
-  private doorOpen = 0;
+  /** The place the hero is inside (hidden): he went in through its entrance and has not walked out yet. */
+  private inside: LocationId | null = null;
+  /** Walking up to a place's entrance to go in. */
+  private goingIn: LocationId | null = null;
+  /** The place he is stepping into, and the seconds before he disappears through its entrance. */
+  private stepInto: LocationId | null = null;
   private stepIn = 0;
+  /** Seconds the cabin door stays open. */
+  private doorOpen = 0;
   private lastGaze = 0;
   private insets: ViewInsets = { right: 0, bottom: 0 };
   private insetsNow: ViewInsets = { right: 0, bottom: 0 };
@@ -367,18 +367,16 @@ export class WorldEngine {
   travelTo(id: LocationId | null, instant = false): void {
     if (!id) return;
     const loc = LOCATIONS[id];
-    // The cabin is entered: walk up to its door and go in.
-    const enter = id === 'about';
-    if (!enter) this.exitCabin();
-    else if (this.inCabin || this.stepIn > 0) return;
-    const stand = enter ? CABIN_DOOR_X : loc.standX;
+    // Places like the cabin and the cave are entered: walk up to the entrance and go in.
+    const enter = loc.enter === true;
+    if (this.inside === id || this.stepInto === id) return;
+    this.exitPlace();
+    const stand = enter ? loc.x : loc.standX;
     const facing = loc.x >= loc.standX ? 1 : -1;
     if (instant || this.reduced) {
       this.hero.teleport(stand, facing);
-      if (enter) {
-        this.goingIn = false;
-        this.inCabin = true;
-      }
+      this.goingIn = null;
+      if (enter) this.inside = id;
       if (instant) {
         this.look = 0;
         this.insetsNow = { ...this.insets };
@@ -389,39 +387,49 @@ export class WorldEngine {
     }
     const distance = Math.abs(stand - this.hero.x);
     if (distance < 1) {
-      if (enter) this.goInCabin();
+      if (enter) this.goIn(id);
       return;
     }
     const speed = clamp(distance / 1.1, 70, 600);
-    this.goingIn = enter;
+    this.goingIn = enter ? id : null;
     this.hero.travelTo(stand, speed, facing);
   }
 
   /**
-   * Brings the hero out through the cabin door (closing its window, walking away, travelling elsewhere).
-   * `byPlayer`: he was walked out (keys, Space, a tap), so the About window closes with him.
+   * Brings the hero out through the entrance of the place he is in (closing its window, walking away,
+   * travelling elsewhere). `byPlayer`: he was walked out (keys, Space, a tap), so its window closes too.
+   * `unless`: stay put if that is the place he is in.
    */
-  exitCabin(byPlayer = false): void {
-    this.goingIn = false;
-    if (!this.inCabin && this.stepIn <= 0) return;
-    this.inCabin = false;
+  exitPlace(byPlayer = false, unless: LocationId | null = null): void {
+    const id = this.inside ?? this.stepInto;
+    if (id && id === unless) return;
+    this.goingIn = null;
+    if (!id) return;
+    this.inside = null;
+    this.stepInto = null;
     this.stepIn = 0;
-    this.hero.teleport(CABIN_DOOR_X, 1);
-    this.openDoor();
-    if (byPlayer) this.callbacks.leftCabin();
+    this.hero.teleport(LOCATIONS[id].x, 1);
+    this.entranceFx(id);
+    if (byPlayer) this.callbacks.leftPlace(id);
   }
 
-  private goInCabin(): void {
-    this.goingIn = false;
-    // Stand in the doorway (dropping any walk that was still under way) and step in.
-    this.hero.teleport(CABIN_DOOR_X, this.hero.facing);
+  private goIn(id: LocationId): void {
+    this.goingIn = null;
+    // Stand in the entrance (dropping any walk that was still under way) and step in.
+    this.hero.teleport(LOCATIONS[id].x, this.hero.facing);
+    this.stepInto = id;
     this.stepIn = this.reduced ? 0.01 : 0.2;
-    this.openDoor();
+    this.entranceFx(id);
   }
 
-  private openDoor(): void {
-    this.doorOpen = 0.5;
-    this.callbacks.sfx('door');
+  /** The cabin door swings open with a creak; the cave just echoes a footstep. */
+  private entranceFx(id: LocationId): void {
+    if (id === 'about') {
+      this.doorOpen = 0.5;
+      this.callbacks.sfx('door');
+    } else {
+      this.callbacks.sfx('step');
+    }
   }
 
   resize(): void {
@@ -488,7 +496,7 @@ export class WorldEngine {
     if (this.dissolveT < 1) this.dissolveT = Math.min(1, this.dissolveT + dt / 0.9);
 
     // Looking up / down pans the view after a short hold: more sky, or more river.
-    const gaze = this.inCabin ? 0 : this.hero.gaze;
+    const gaze = this.inside ? 0 : this.hero.gaze;
     this.gazeTime = gaze !== 0 && gaze === this.lastGaze ? this.gazeTime + dt : 0;
     this.lastGaze = gaze;
     const pan = gaze !== 0 && this.gazeTime >= LOOK_DELAY ? -gaze * Math.round(this.H * LOOK_PAN) : 0;
@@ -504,18 +512,19 @@ export class WorldEngine {
     this.groundY = Math.abs(gy - this.groundY) < 0.5 ? gy : this.groundY + (gy - this.groundY) * k;
     this.groundY = Math.round(this.groundY * 2) / 2;
 
-    // Cabin door: the hero steps in a moment after it opens; walking (A/D) brings him back out.
+    // Entrances: the hero steps in a moment after reaching one; walking (A/D) brings him back out.
     this.doorOpen = Math.max(0, this.doorOpen - dt);
     if (this.stepIn > 0) {
       this.stepIn -= dt;
       if (this.stepIn <= 0) {
         this.stepIn = 0;
-        this.inCabin = true;
+        this.inside = this.stepInto;
+        this.stepInto = null;
       }
     }
     if (this.hero.input.left || this.hero.input.right) {
-      this.goingIn = false;
-      this.exitCabin(true);
+      this.goingIn = null;
+      this.exitPlace(true);
     }
 
     // Hero
@@ -529,7 +538,7 @@ export class WorldEngine {
         this.callbacks.sfx('step');
       },
       arrived: () => {
-        if (this.goingIn && Math.abs(this.hero.x - CABIN_DOOR_X) < 1) this.goInCabin();
+        if (this.goingIn && Math.abs(this.hero.x - LOCATIONS[this.goingIn].x) < 1) this.goIn(this.goingIn);
       }
     });
     if (!this.stepsAwarded && this.hero.playerDistance > 24) {
@@ -717,7 +726,7 @@ export class WorldEngine {
       this.particles.emit({ x: fireX, y: -14, vx: this.mood.wind * 6, vy: -10, life: 2.4, color: SMOKE[0], ramp: SMOKE, size: 2, behind: true, sway: 4 });
     }
     // Chimney smoke while the hero is inside the cabin
-    if (this.inCabin && Math.random() < dt * (this.reduced ? 2 : 4)) {
+    if (this.inside === 'about' && Math.random() < dt * (this.reduced ? 2 : 4)) {
       this.particles.emit({
         x: LOCATIONS.about.x + 13 + (Math.random() - 0.5) * 2,
         y: -48,
@@ -815,7 +824,7 @@ export class WorldEngine {
     actors.clearRect(0, 0, W, H);
     this.drawCritters(actors, camX, groundY);
     this.npcTop = this.drawCharacter(actors, this.npc.body, camX, groundY);
-    if (!this.inCabin) this.drawCharacter(actors, this.hero, camX, groundY);
+    if (!this.inside) this.drawCharacter(actors, this.hero, camX, groundY);
     this.particles.draw(actors, camX, groundY, false);
     const actorGlows = this.glows.length;
     const front = this.dissolve;
@@ -1169,7 +1178,7 @@ export class WorldEngine {
       if (id === 'cv') frame = this.chestOpen ? 1 : 0;
       if (id === 'contact') frame = this.mailFlag > 0 ? 1 : 0;
       if (id === 'about') frame = this.doorOpen > 0 ? 1 : 0;
-      const box = this.sprite(ctx, loc.sprite, frame, loc.x, 0, camX, groundY, {
+      const box = this.sprite(ctx, loc.sprite, frame, loc.x, loc.dy ?? 0, camX, groundY, {
         hit: { kind: 'location', id },
         outline: this.hoverId === id
       });
@@ -1466,9 +1475,9 @@ export class WorldEngine {
         break;
       case ' ':
         if (onPage) return;
-        if (this.inCabin || this.stepIn > 0) {
-          // Inside the cabin, Space walks him back out instead of jumping.
-          if (down && !e.repeat) this.exitCabin(true);
+        if (this.inside || this.stepInto) {
+          // Inside a place, Space walks him back out instead of jumping.
+          if (down && !e.repeat) this.exitPlace(true);
           break;
         }
         if (down && !e.repeat && this.hero.jump()) this.callbacks.sfx('jump');
@@ -1590,7 +1599,7 @@ export class WorldEngine {
     }
 
     // Anywhere else: walk there (in the hero's lap, so a tap past the seam walks across it).
-    this.exitCabin(true);
+    this.exitPlace(true);
     const target = wx - this.loopShift;
     const distance = Math.abs(target - this.hero.x);
     this.hero.travelTo(target, distance > 90 ? RUN_SPEED : 56);
