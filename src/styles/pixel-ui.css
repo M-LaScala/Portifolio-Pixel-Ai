@@ -155,6 +155,14 @@
   --btn-text: var(--ink);
 }
 
+/* Every X that closes something in the game: red, so it is easy to spot. */
+.px-btn--close {
+  --btn-face: var(--close);
+  --btn-light: var(--close-light);
+  --btn-dark: var(--close-dark);
+  --btn-text: #fff6e0;
+}
+
 .px-btn--sm {
   min-height: 36px;
   padding: calc(var(--px) * 2) calc(var(--px) * 4) calc(var(--px) * 3);

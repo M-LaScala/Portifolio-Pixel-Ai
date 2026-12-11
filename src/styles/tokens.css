@@ -41,6 +41,9 @@
   --sky: #5fa8e0;
   --berry: #d0533f;
   --berry-dark: #8f2f24;
+  --close: #d63a3a; /* the X that closes dialogues, windows and modals */
+  --close-light: #f47a6a;
+  --close-dark: #8c2222;
 
   /* Typography */
   --font-display: 'Press Start 2P', 'Pixelify Sans', monospace;

@@ -32,7 +32,7 @@ let nextId = 0;
       <header class="modal__head">
         <app-icon [name]="icon()" [scale]="2" />
         <h2 class="modal__title" [id]="titleId">{{ title() }}</h2>
-        <button type="button" class="px-btn px-btn--icon px-btn--paper px-btn--sm" (click)="closed.emit()" [attr.aria-label]="'common.close' | t">
+        <button type="button" class="px-btn px-btn--icon px-btn--close px-btn--sm" (click)="closed.emit()" [attr.aria-label]="'common.close' | t">
           <app-icon name="close" [scale]="2" />
         </button>
       </header>
