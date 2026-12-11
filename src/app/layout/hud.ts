@@ -26,22 +26,20 @@ import { PixelIcon } from '../shared/pixel-icon';
         </span>
       </a>
 
-      <button type="button" class="calendar px-frame px-frame--slate" (click)="ui.open('almanac')" [attr.aria-label]="'hud.forecast' | t: { forecast: atmosphere.forecast() }">
-        <span class="calendar__icons" aria-hidden="true">
-          <app-icon [name]="seasonIcon()" [scale]="2" />
-          <app-icon [name]="timeIcon()" [scale]="2" />
-          <app-icon [name]="weatherIcon()" [scale]="2" />
-        </span>
-        <span class="calendar__text" aria-hidden="true">
-          <strong class="calendar__full">{{ 'hud.date' | t: { season: seasonName(), day: day } }}</strong>
-          <strong class="calendar__short">{{ seasonName() }}</strong>
-          <small>{{ 'hud.year' | t: { year: year } }} · {{ weatherName() }}</small>
-        </span>
-      </button>
-
       <nav class="tools" aria-label="HUD">
+        <button type="button" class="tool calendar" (click)="ui.open('almanac')" [attr.aria-label]="'hud.forecast' | t: { forecast: atmosphere.forecast() }">
+          <span class="calendar__icons" aria-hidden="true">
+            <app-icon [name]="seasonIcon()" [scale]="2" />
+            <app-icon [name]="timeIcon()" [scale]="2" />
+            <app-icon [name]="weatherIcon()" [scale]="2" />
+          </span>
+          <span class="calendar__text" aria-hidden="true">
+            <strong>{{ 'hud.date' | t: { season: seasonName(), day: day } }}</strong>
+            <small>{{ 'hud.year' | t: { year: year } }} · {{ weatherName() }}</small>
+          </span>
+        </button>
         <button type="button" class="tool" (click)="toggleLang()" [attr.aria-label]="'hud.language' | t">
-          <app-icon name="globe" [scale]="2" />
+          <app-icon class="tool__globe" name="globe" [scale]="2" />
           <span class="tool__lang">{{ i18n.lang() === 'pt' ? 'PT' : 'EN' }}</span>
         </button>
         <button type="button" class="tool" (click)="ui.openSettings()" [attr.aria-label]="(achievements.hasNew() ? 'hud.settingsNew' : 'hud.settings') | t">
