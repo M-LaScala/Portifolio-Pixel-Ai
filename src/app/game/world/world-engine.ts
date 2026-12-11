@@ -631,15 +631,16 @@ export class WorldEngine {
           ramp: FLAME,
           size: Math.random() < 0.5 ? 2 : 1,
           glow: true,
+          behind: true,
           sway: 5
         });
       }
     }
     if (Math.random() < dt * 3) {
-      this.particles.emit({ x: fireX + (Math.random() - 0.5) * 6, y: -8, vx: (Math.random() - 0.5) * 8, vy: -30, life: 1.4, color: '#ffd36b', glow: true, sway: 10, shape: 'spark' });
+      this.particles.emit({ x: fireX + (Math.random() - 0.5) * 6, y: -8, vx: (Math.random() - 0.5) * 8, vy: -30, life: 1.4, color: '#ffd36b', glow: true, behind: true, sway: 10, shape: 'spark' });
     }
     if (Math.random() < dt * 5) {
-      this.particles.emit({ x: fireX, y: -14, vx: this.mood.wind * 6, vy: -10, life: 2.4, color: SMOKE[0], ramp: SMOKE, size: 2, sway: 4 });
+      this.particles.emit({ x: fireX, y: -14, vx: this.mood.wind * 6, vy: -10, life: 2.4, color: SMOKE[0], ramp: SMOKE, size: 2, behind: true, sway: 4 });
     }
     // Chimney smoke
     if (Math.random() < dt * 4) {
@@ -733,6 +734,8 @@ export class WorldEngine {
     this.drawGem(w, camX, groundY);
     this.drawLandmarks(w, camX, groundY);
     this.drawScenery(w, 'main', camX, groundY);
+    // The campfire's smoke rises behind whoever stands by the fire.
+    this.particles.draw(w, camX, groundY, false, true);
     const worldGlows = this.glows.length;
     const actors = this.actors;
     actors.clearRect(0, 0, W, H);
@@ -749,6 +752,8 @@ export class WorldEngine {
     // 3. Layers and their emissive glows (lights stay bright in the dark)
     ctx.drawImage(w.canvas, 0, 0);
     this.drawGlows(ctx, m, 0, worldGlows);
+    // Flames and sparks are emissive but belong to the campfire: characters pass in front of them.
+    this.particles.draw(ctx, camX, groundY, true, true);
     ctx.drawImage(actors.canvas, 0, 0);
     this.drawGlows(ctx, m, worldGlows, actorGlows);
     ctx.drawImage(front.canvas, 0, 0);

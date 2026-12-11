@@ -19,6 +19,8 @@ export interface Particle {
   gravity: number;
   drag: number;
   glow: boolean;
+  /** Drawn behind the characters (the campfire's flames, sparks and smoke). */
+  behind: boolean;
   /** Sideways sway amplitude (leaves, smoke). */
   sway: number;
   phase: number;
@@ -45,6 +47,7 @@ export class ParticleSystem {
       gravity: 0,
       drag: 0,
       glow: false,
+      behind: false,
       sway: 0,
       phase: Math.random() * Math.PI * 2,
       shape: 'dot',
@@ -79,9 +82,9 @@ export class ParticleSystem {
     this.items.length = w;
   }
 
-  draw(ctx: CanvasRenderingContext2D, camX: number, groundY: number, glowPass: boolean): void {
+  draw(ctx: CanvasRenderingContext2D, camX: number, groundY: number, glowPass: boolean, behind = false): void {
     for (const p of this.items) {
-      if (p.glow !== glowPass) continue;
+      if (p.glow !== glowPass || p.behind !== behind) continue;
       const t = 1 - p.life / p.max;
       const color = p.ramp ? p.ramp[Math.min(p.ramp.length - 1, Math.floor(t * p.ramp.length))] : p.color;
       const x = Math.round(loopScreenX(p.x, camX, ctx.canvas.width));
