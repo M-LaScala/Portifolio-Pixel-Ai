@@ -209,9 +209,11 @@ export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
     const cy = T + 4 + Math.floor(random() * (GROUND_DEPTH - 6));
     const w = 3 + Math.floor(random() * 3);
     for (let dx = 0; dx < w; dx++) {
-      img.set(cx + dx, cy, dx === 0 ? tokens.stone1 : tokens.stone2);
-      img.set(cx + dx, cy + 1, dx === w - 1 ? tokens.stone0 : tokens.stone1);
-      if (dx > 0 && dx < w - 1) img.set(cx + dx, cy - 1, tokens.stone3);
+      // The strip is tiled around the world loop: a stone at the end continues at the start.
+      const x = (cx + dx) % W;
+      img.set(x, cy, dx === 0 ? tokens.stone1 : tokens.stone2);
+      img.set(x, cy + 1, dx === w - 1 ? tokens.stone0 : tokens.stone1);
+      if (dx > 0 && dx < w - 1) img.set(x, cy - 1, tokens.stone3);
     }
   }
   return { canvas: img.toCanvas(), x0 };

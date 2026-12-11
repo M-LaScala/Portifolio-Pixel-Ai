@@ -22,8 +22,26 @@ export interface LocationDef {
 }
 
 export const WORLD_WIDTH = 1180;
-/** Extra decorated ground beyond each edge so wide screens never see the void. */
+/** Decorated forest beyond the first and last landmark; the two ends meet where the world loops. */
 export const WORLD_PAD = 260;
+
+/** The world is a ring: walking past its east end brings you back at its west end, and vice versa. */
+export const LOOP_X0 = -WORLD_PAD;
+export const LOOP_WIDTH = WORLD_WIDTH + WORLD_PAD * 2;
+
+/** A far plane (depth < 1) is pinned to the ground here, so the cave always stands behind the chest. */
+const FAR_ANCHOR = 1060;
+
+/**
+ * Screen x of world x seen from a camera at `camX` (any lap), using the copy of the looping world
+ * closest to the middle of a view `w` wide. A far plane (`depth` < 1) scrolls slower and is laid out
+ * `depth` times narrower, so it also comes back around exactly once per lap.
+ */
+export function loopScreenX(x: number, camX: number, w: number, depth = 1): number {
+  const period = LOOP_WIDTH * depth;
+  const sx = depth * (x - camX) + (1 - depth) * FAR_ANCHOR;
+  return sx - Math.round((sx - w / 2) / period) * period;
+}
 
 export const LOCATIONS: Record<LocationId, LocationDef> = {
   home: { id: 'home', route: '', sprite: 'landmark.campfire', x: 190, standX: 166, reach: 34 },

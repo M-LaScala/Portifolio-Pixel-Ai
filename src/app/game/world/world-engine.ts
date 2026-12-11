@@ -17,8 +17,9 @@ import {
   LocationId,
   SCENERY,
   SceneryItem,
-  WORLD_PAD,
-  WORLD_WIDTH,
+  LOOP_WIDTH,
+  LOOP_X0,
+  loopScreenX,
   backForest
 } from './layout';
 import { Mood, lerpMood, moodFor } from './mood';
@@ -105,11 +106,6 @@ const WINDOW_LIGHT: RGB = [255, 196, 110];
 const LOOK_DELAY = 0.25;
 /** How far the view pans when looking up / down, as a share of the screen height. */
 const LOOK_PAN = 0.12;
-/** Where the hero can walk: the map plus most of its padding. */
-const HERO_MIN_X = -WORLD_PAD + 16;
-const HERO_MAX_X = WORLD_WIDTH + WORLD_PAD - 16;
-/** Seconds of pushing against either end of the map before the hero comes back around from the other. */
-const EDGE_HOLD = 0.35;
 
 function canvas2d(w = 1, h = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
@@ -146,7 +142,10 @@ export class WorldEngine {
   private W = 320;
   private H = 180;
   private groundY = 120;
+  /** Camera x. It never wraps: it keeps counting laps so the parallax layers scroll on smoothly. */
   private camX = 0;
+  /** World px of the laps walked (hero.x stays inside the loop; hero.x + loopShift is continuous). */
+  private loopShift = 0;
   private look = 0;
   /** Vertical pan from looking up (+, more sky) or down (-, more river), in buffer pixels. */
   private lookY = 0;
@@ -199,8 +198,6 @@ export class WorldEngine {
   private time = 0;
   private ambienceTimer = 0;
   private stepsAwarded = false;
-  /** Time spent pushing against an end of the map. */
-  private edgeTime = 0;
   private cssVars = '';
 
   // Per-frame scratch
@@ -415,10 +412,8 @@ export class WorldEngine {
 
   private cameraTarget(): number {
     const visibleW = this.W - this.insetsNow.right / this.scale;
-    const focus = this.hero.x + this.look + 10;
-    const min = -WORLD_PAD + 10;
-    const max = WORLD_WIDTH + WORLD_PAD - 10 - visibleW;
-    return clamp(focus - visibleW / 2, min, Math.max(min, max));
+    // The world loops, so there is no end to clamp the camera against.
+    return this.hero.x + this.loopShift + this.look + 10 - visibleW / 2;
   }
 
   // ───────────────────────────── Update ─────────────────────────────
@@ -452,7 +447,7 @@ export class WorldEngine {
     this.groundY = Math.round(this.groundY * 2) / 2;
 
     // Hero
-    this.hero.update(dt, HERO_MIN_X, HERO_MAX_X, {
+    this.hero.update(dt, -Infinity, Infinity, {
       step: () => {
         if (this.hero.speed > RUN_SPEED * 0.9) this.dust(this.hero.x - this.hero.facing * 3, 2);
         this.callbacks.sfx('step');
@@ -467,11 +462,15 @@ export class WorldEngine {
       this.stepsAwarded = true;
       this.callbacks.achievement('first-steps');
     }
-    // Keep walking past either end of the map and the world loops around to the other end.
-    const { left, right } = this.hero.input;
-    const pushing = right && !left && this.hero.x >= HERO_MAX_X - 0.5 ? 1 : left && !right && this.hero.x <= HERO_MIN_X + 0.5 ? -1 : 0;
-    this.edgeTime = pushing !== 0 ? this.edgeTime + dt : 0;
-    if (pushing !== 0 && this.edgeTime >= EDGE_HOLD) this.wrapAround(pushing);
+    // Past either end of the map the world goes on: the hero re-enters the loop from the other end
+    // while the camera keeps going, so nothing on screen jumps.
+    if (this.hero.x < LOOP_X0 || this.hero.x >= LOOP_X0 + LOOP_WIDTH) {
+      const shift = this.hero.x < LOOP_X0 ? LOOP_WIDTH : -LOOP_WIDTH;
+      this.hero.x += shift;
+      if (this.hero.target !== null) this.hero.target += shift;
+      this.loopShift -= shift;
+      this.callbacks.achievement('flat-earth');
+    }
     this.look += ((this.hero.moving ? this.hero.facing * 22 : 0) - this.look) * Math.min(1, dt * 1.6);
     this.npc.update(dt, this.hero.x, this.reduced);
 
@@ -520,7 +519,7 @@ export class WorldEngine {
     if (this.ambienceTimer <= 0) {
       this.ambienceTimer = 0.5;
       const m = this.mood;
-      const fireDistance = Math.abs(this.camX + this.W / 2 - LOCATIONS.home.x);
+      const fireDistance = Math.abs(loopScreenX(LOCATIONS.home.x, this.camX + this.W / 2, 0));
       this.callbacks.ambience({
         rain: m.rain,
         wind: Math.abs(m.wind),
@@ -728,7 +727,9 @@ export class WorldEngine {
     this.drawScenery(layerCtx, 'back', camX, groundY);
     this.haze(layerCtx, m.haze, 0.07 * hazeAmount);
     w.drawImage(layerCtx.canvas, 0, 0);
-    w.drawImage(this.ground.canvas, this.ground.x0 - camX, groundY - GROUND_LIP);
+    const groundW = this.ground.canvas.width;
+    const groundX = ((((this.ground.x0 - camX) % groundW) + groundW) % groundW) - groundW;
+    for (let x = groundX; x < W; x += groundW) w.drawImage(this.ground.canvas, x, groundY - GROUND_LIP);
     this.drawGem(w, camX, groundY);
     this.drawLandmarks(w, camX, groundY);
     this.drawScenery(w, 'main', camX, groundY);
@@ -788,15 +789,16 @@ export class WorldEngine {
 
     // DOM overlay sync (labels positioned with CSS variables)
     const npcX = Math.round(this.npc.body.x);
-    const vars = `${this.scale}|${camX}|${groundY}|${Math.round(this.hero.x)}|${npcX}|${this.npcTop}`;
+    const vars = `${this.scale}|${camX}|${this.loopShift}|${groundY}|${Math.round(this.hero.x)}|${npcX}|${this.npcTop}`;
     if (vars !== this.cssVars) {
       this.cssVars = vars;
       const style = this.host.style;
       style.setProperty('--s', String(this.scale));
-      style.setProperty('--cam', `${camX * this.scale}px`);
+      // Name tags sit at fixed map x: measure them against the camera of the hero's current lap.
+      style.setProperty('--cam', `${(camX - this.loopShift) * this.scale}px`);
       style.setProperty('--gy', `${groundY * this.scale}px`);
-      style.setProperty('--hero', `${(Math.round(this.hero.x) - camX) * this.scale}px`);
-      style.setProperty('--npc', `${(npcX - camX) * this.scale}px`);
+      style.setProperty('--hero', `${loopScreenX(Math.round(this.hero.x), camX, W) * this.scale}px`);
+      style.setProperty('--npc', `${loopScreenX(npcX, camX, W) * this.scale}px`);
       style.setProperty('--npc-top', `${this.npcTop * this.scale}px`);
     }
   }
@@ -988,7 +990,7 @@ export class WorldEngine {
     // Ripples
     ctx.fillStyle = '#e8f4ff';
     for (const r of this.ripples) {
-      const cx = r.x - camX;
+      const cx = loopScreenX(r.x, camX, W);
       const cy = waterTop + r.depth;
       ctx.globalAlpha = Math.max(0, r.life) * 0.7;
       const steps = Math.max(8, Math.round(r.r * 3));
@@ -1004,7 +1006,7 @@ export class WorldEngine {
       const f = this.fish;
       const t = f.t / 0.9;
       const sprite = this.sprites.get('critter.fish', this.season);
-      const x = Math.round(f.x + f.dir * t * 12 - camX);
+      const x = Math.round(loopScreenX(f.x + f.dir * t * 12, camX, W));
       const y = Math.round(waterTop - Math.sin(t * Math.PI) * 14 - 2);
       this.blit(ctx, sprite.frames[0], x - (sprite.w >> 1), y - (sprite.h >> 1), sprite.w, f.dir < 0);
     }
@@ -1041,7 +1043,7 @@ export class WorldEngine {
     const s = this.sprites.get(id, this.season);
     const f = ((frame % s.frames.length) + s.frames.length) % s.frames.length;
     const flip = !!opts.flip;
-    const sx = Math.round(x - camX * (opts.parallax ?? 1)) - (flip ? s.w - s.ax : s.ax);
+    const sx = Math.round(loopScreenX(x, camX, this.W, opts.parallax)) - (flip ? s.w - s.ax : s.ax);
     const sy = Math.round(groundY + y) - s.ay;
     if (sx > this.W || sx + s.w < 0) return { x: sx, y: sy, w: s.w, h: s.h, s };
     if (opts.outline) {
@@ -1130,7 +1132,7 @@ export class WorldEngine {
     for (const s of this.sparrows) {
       if (s.flying) {
         const flap = Math.floor(this.time * 14 + s.homeX) % 2;
-        const x = Math.round(s.x - camX);
+        const x = Math.round(loopScreenX(s.x, camX, this.W));
         const y = Math.round(groundY + s.y);
         ctx.fillStyle = '#2a1d1a';
         ctx.fillRect(x - 1, y, 3, 1);
@@ -1158,7 +1160,7 @@ export class WorldEngine {
       this.sprite(ctx, 'critter.pigeon', frame, x, y, camX, groundY, { hit: perched ? { kind: 'pigeon' } : undefined });
       if (p.state === 'fly') {
         // The letter it carries
-        const lx = Math.round(x - camX + 1);
+        const lx = Math.round(loopScreenX(x, camX, this.W) + 1);
         const ly = Math.round(groundY + y + 1);
         ctx.fillStyle = '#f4ecd6';
         ctx.fillRect(lx, ly, 4, 3);
@@ -1394,23 +1396,6 @@ export class WorldEngine {
     e.preventDefault();
   }
 
-  /** The hero walked off one end of the map: reappear at the other end, still walking the same way. */
-  private wrapAround(dir: 1 | -1): void {
-    this.edgeTime = 0;
-    // The frame being left dithers away over the new one, like a season change.
-    if (!this.reduced) {
-      const from = this.dissolveFrom.canvas;
-      from.width = this.W;
-      from.height = this.H;
-      this.dissolveFrom.drawImage(this.canvas, 0, 0);
-      this.dissolveT = 0;
-    }
-    this.hero.teleport(dir > 0 ? HERO_MIN_X : HERO_MAX_X, dir);
-    this.look = 0;
-    this.camX = this.cameraTarget();
-    this.callbacks.achievement('flat-earth');
-  }
-
   private interact(): void {
     const id = this.nearbyId;
     if (id) this.callbacks.navigate(id);
@@ -1485,7 +1470,7 @@ export class WorldEngine {
     }
 
     // The hidden crystal
-    const gx = HIDDEN_GEM.x - camX;
+    const gx = loopScreenX(HIDDEN_GEM.x, camX, this.W);
     const gy = groundY + HIDDEN_GEM.y;
     if (!this.gem.found && Math.abs(x - gx) < 6 && Math.abs(y - gy) < 6) {
       this.gem.found = true;
@@ -1518,9 +1503,10 @@ export class WorldEngine {
       return;
     }
 
-    // Anywhere else: walk there.
-    const distance = Math.abs(wx - this.hero.x);
-    this.hero.travelTo(wx, distance > 90 ? RUN_SPEED : 56);
+    // Anywhere else: walk there (in the hero's lap, so a tap past the seam walks across it).
+    const target = wx - this.loopShift;
+    const distance = Math.abs(target - this.hero.x);
+    this.hero.travelTo(target, distance > 90 ? RUN_SPEED : 56);
     this.hero.playerDistance += distance;
   }
 
