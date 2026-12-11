@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 import { AchievementsService } from '../../core/achievements/achievements.service';
 import { AtmosphereService } from '../../core/atmosphere/atmosphere.service';
 import { AudioService } from '../../core/audio/audio.service';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { localStore, sessionStore } from '../../core/platform/storage';
 import { SpriteRegistry } from '../sprites/sprite-registry.service';
 import { LOCATIONS, LOCATION_ORDER, LocationId } from './layout';
@@ -26,6 +27,7 @@ export class WorldService {
   private readonly atmosphere = inject(AtmosphereService);
   private readonly audio = inject(AudioService);
   private readonly achievements = inject(AchievementsService);
+  private readonly i18n = inject(I18nService);
   private readonly sprites = inject(SpriteRegistry);
   private engine: WorldEngine | null = null;
   private pendingTravel: { id: LocationId | null; instant: boolean } | null = null;
@@ -60,6 +62,8 @@ export class WorldService {
       const stay = (history.state as { stay?: boolean } | null)?.stay === true;
       this.location.set(id);
       if (id) this.visit(id);
+      // Leaving the About window (or the page) brings the hero out of the cabin.
+      if (id !== 'about') this.engine?.exitCabin();
       if (!stay) this.travel(id, first);
       if (id !== 'home') this.endTalk();
       // Arriving at the fire starts a chat; on page load only the session's first visit does.
@@ -88,6 +92,10 @@ export class WorldService {
     effect(() => {
       const talking = this.talking();
       this.engine?.setTalking(talking);
+    });
+    effect(() => {
+      const lang = this.i18n.lang();
+      this.engine?.setLang(lang);
     });
     effect(() => {
       const reduced = this.reducedMotion();
@@ -121,12 +129,17 @@ export class WorldService {
           if (id === 'first-steps') this.markExplored();
         },
         sfx: (sfx) => this.audio.play(sfx),
-        ambience: (ambience) => this.audio.setAmbience(ambience)
+        ambience: (ambience) => this.audio.setAmbience(ambience),
+        // Walking out of the cabin closes its window (the About page).
+        leftCabin: () => {
+          if (this.location() === 'about') this.closeWindow();
+        }
       },
       this.atmosphere.current()
     );
     this.engine = engine;
     engine.setReducedMotion(this.reducedMotion());
+    engine.setLang(this.i18n.lang());
     engine.setVisited(this.visited());
     engine.setChestOpen(this.chestOpen());
     engine.setKeyboardEnabled(this.keyboard());
@@ -169,10 +182,11 @@ export class WorldService {
   }
 
   goTo(id: LocationId): void {
-    if (id === 'home' && this.location() === 'home') {
-      // Already on the home screen (the router would ignore the same URL): walk to the fire and talk.
-      this.travel('home', false);
-      this.openTalk(true);
+    if (id === this.location()) {
+      // Already on that page (the router would ignore the same URL): walk back there — to the fire to
+      // talk, or into the cabin if the hero walked out while its window stayed open.
+      this.travel(id, false);
+      if (id === 'home') this.openTalk(true);
       return;
     }
     void this.router.navigateByUrl('/' + LOCATIONS[id].route);

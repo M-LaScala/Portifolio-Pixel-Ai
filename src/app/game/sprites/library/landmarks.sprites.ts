@@ -1,4 +1,10 @@
-import type { PixelSpriteDef } from '../sprite.model';
+import { PROFILE } from '../../../core/content/profile.content';
+import { en } from '../../../core/i18n/dictionaries/en';
+import { pt } from '../../../core/i18n/dictionaries/pt';
+import type { Lang } from '../../../core/i18n/lang';
+import { billboard } from '../procedural/billboard';
+import { parseRows } from '../sprite-baker';
+import type { PixelSpriteDef, ProceduralSpriteDef } from '../sprite.model';
 
 /**
  * Buildings and big props. Colours starting with @ come from the season palette (palettes.ts),
@@ -10,7 +16,7 @@ const WOOD = { o: '@outline', L: '@wood3', W: '@wood2', w: '@wood1', v: '@wood0'
 const STONE = { c: '@stone1', C: '@stone2', k: '@stone0' } as const;
 const WINDOW = { f: '@wood0', g: { color: '#ffcf5a', glow: true }, G: { color: '#fff1b8', glow: true } } as const;
 
-export const CABIN: PixelSpriteDef = {
+const CABIN_CLOSED: PixelSpriteDef = {
   id: 'landmark.cabin',
   group: 'landmark',
   snow: true,
@@ -25,7 +31,9 @@ export const CABIN: PixelSpriteDef = {
     N: '#7a4a2c',
     y: '#ffd36b',
     a: '@flowerA',
-    b: '@flowerB'
+    b: '@flowerB',
+    /** Dark room behind the open door. */
+    x: '#1e1418'
   },
   frames: [
     `
@@ -82,6 +90,18 @@ export const CABIN: PixelSpriteDef = {
     `
   ]
 };
+
+/** Frame 1 swings the door open (the hero going in or out): its edge stays, the rest shows the dark room. */
+function openDoor(frame: string): string {
+  return parseRows(frame)
+    .map((row) => {
+      const edge = row.search(/[nNy]/);
+      return edge < 0 ? row : [...row].map((ch, x) => ('nNy'.includes(ch) ? (x === edge ? 'N' : 'x') : ch)).join('');
+    })
+    .join('\n');
+}
+
+export const CABIN: PixelSpriteDef = { ...CABIN_CLOSED, frames: [CABIN_CLOSED.frames[0], openDoor(CABIN_CLOSED.frames[0])] };
 
 export const QUEST_BOARD: PixelSpriteDef = {
   id: 'landmark.board',
@@ -543,4 +563,28 @@ export const SUNFLOWER: PixelSpriteDef = {
   ]
 };
 
-export const LANDMARK_SPRITES = [CABIN, QUEST_BOARD, MAILBOX, CHEST, CAMPFIRE, LAMP_POST, FENCE, SIGNPOST, LOG_SEAT, SNOWMAN, PUMPKIN, SUNFLOWER];
+/** The billboard by the west end of the map, one per language (its copy lives in the dictionaries). */
+const billboardSprite = (lang: Lang): ProceduralSpriteDef => ({
+  id: `prop.billboard.${lang}`,
+  group: 'prop',
+  kind: 'procedural',
+  snow: true,
+  build: (_season, tokens) => [billboard({ ...{ pt, en }[lang].world.billboard, name: PROFILE.name }, tokens)]
+});
+
+export const LANDMARK_SPRITES = [
+  CABIN,
+  QUEST_BOARD,
+  MAILBOX,
+  CHEST,
+  CAMPFIRE,
+  LAMP_POST,
+  FENCE,
+  SIGNPOST,
+  LOG_SEAT,
+  SNOWMAN,
+  PUMPKIN,
+  SUNFLOWER,
+  billboardSprite('pt'),
+  billboardSprite('en')
+];

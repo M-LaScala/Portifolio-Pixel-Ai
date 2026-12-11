@@ -110,10 +110,15 @@ export const pt = {
   },
   world: {
     enter: 'Entrar',
-    label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para entrar nas construções.'
+    label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para entrar nas construções.',
+    /** Painted on the billboard at the west end of the map (pixel font: letters, accents and spaces only). */
+    billboard: {
+      lines: ['Portfólio interativo', 'em pixel art'],
+      credit: 'feito por'
+    }
   },
   home: {
-    kicker: 'Jogador 1 · Pronto',
+    title: 'Matheus La Scala · Portfólio interativo em pixel art',
     speaker: 'Matheus',
     dialogue: [
       'Olá, viajante! Eu sou o Matheus, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
@@ -126,10 +131,7 @@ export const pt = {
     talk: 'Conversar com o Matheus',
     closeDialogue: 'Encerrar conversa',
     stats: {
-      years: 'anos de XP',
-      goLives: 'go-lives de WMS',
-      deliveries: 'entregas PL/SQL',
-      tef: 'no tempo de integração TEF'
+      years: 'anos de XP'
     },
     controls: {
       title: 'Controles',

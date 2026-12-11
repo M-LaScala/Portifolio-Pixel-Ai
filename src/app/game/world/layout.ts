@@ -1,4 +1,5 @@
 import type { Season } from '../../core/atmosphere/atmosphere.model';
+import type { Lang } from '../../core/i18n/lang';
 import { mulberry32, pick, range } from '../engine/random';
 
 /**
@@ -62,6 +63,8 @@ export interface SceneryItem {
   plane: Plane;
   /** Only show in these seasons (all seasons when omitted). */
   seasons?: readonly Season[];
+  /** Only show in this language (things with writing on them). */
+  lang?: Lang;
   /** Mirror horizontally. */
   flip?: boolean;
   /** Vertical nudge (positive = down, e.g. to sink a rock into the ground). */
@@ -75,6 +78,10 @@ const FALLISH: readonly Season[] = ['autumn'];
 
 /** Hand-placed scenery around the landmarks. */
 export const SCENERY: readonly SceneryItem[] = [
+  // Billboard by the west end, just past the seam where the world loops
+  { sprite: 'prop.billboard.pt', x: -168, plane: 'main', lang: 'pt' },
+  { sprite: 'prop.billboard.en', x: -168, plane: 'main', lang: 'en' },
+  { sprite: 'prop.lamp', x: -112, plane: 'main' },
   // West woods
   { sprite: 'tree.pine.2', x: -40, plane: 'main', shake: true },
   { sprite: 'tree.oak.2', x: 34, plane: 'main', shake: true },
