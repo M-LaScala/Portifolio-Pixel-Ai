@@ -115,13 +115,16 @@ function canvas2d(w = 1, h = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
  * The living diorama behind the portfolio. Runs its own requestAnimationFrame loop (outside of
  * Angular's change detection) on a tiny low-resolution canvas that CSS scales up with crisp pixels.
  *
- * Frame pipeline: sky → clouds → (backdrop + scenery + actors, colour-graded by the time of day)
- * → emissive glows → lake reflection → weather → fog → flashes → season dissolve.
+ * Frame pipeline: sky → clouds → three colour-graded layers (backdrop + landmarks + scenery, then
+ * critters + characters + particles, then the foreground tufts), each followed by its own emissive
+ * glows → light bloom → lake reflection → weather → fog → flashes → season dissolve.
  */
 export class WorldEngine {
   // Canvases
   private readonly ctx: CanvasRenderingContext2D;
   private readonly world: CanvasRenderingContext2D;
+  /** Critters, characters and particles: drawn over the world's lit windows and campfire. */
+  private readonly actors: CanvasRenderingContext2D;
   private readonly mask: CanvasRenderingContext2D;
   private readonly light: CanvasRenderingContext2D;
   private readonly clouds: CanvasRenderingContext2D;
@@ -209,6 +212,7 @@ export class WorldEngine {
   ) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.world = canvas2d()[1];
+    this.actors = canvas2d()[1];
     this.mask = canvas2d()[1];
     this.light = canvas2d()[1];
     this.clouds = canvas2d()[1];
@@ -363,7 +367,7 @@ export class WorldEngine {
     this.canvas.height = this.H;
     this.canvas.style.width = `${this.W * scale}px`;
     this.canvas.style.height = `${this.H * scale}px`;
-    for (const ctx of [this.world, this.mask, this.light, this.clouds, this.dissolve]) {
+    for (const ctx of [this.world, this.actors, this.mask, this.light, this.clouds, this.dissolve]) {
       ctx.canvas.width = this.W;
       ctx.canvas.height = this.H;
       ctx.imageSmoothingEnabled = false;
@@ -674,7 +678,9 @@ export class WorldEngine {
     this.drawClouds(ctx, m, camX, groundY);
     this.sky.drawBolts(ctx);
 
-    // 2. World layer (graded as a whole)
+    // 2. World layers, graded by the same light map. Glows (lit windows, the campfire, lanterns) are
+    // emissive, so they are drawn after their own layer and before the next: a character walking past
+    // a lit window covers it, and the foreground tufts cover both.
     const w = this.world;
     w.clearRect(0, 0, W, H);
     // Each distant layer is hazed on its own buffer (aerial perspective), then stacked.
@@ -697,16 +703,27 @@ export class WorldEngine {
     this.drawGem(w, camX, groundY);
     this.drawLandmarks(w, camX, groundY);
     this.drawScenery(w, 'main', camX, groundY);
-    this.drawCritters(w, camX, groundY);
-    this.npcTop = this.drawCharacter(w, this.npc.body, camX, groundY);
-    this.drawCharacter(w, this.hero, camX, groundY);
-    this.particles.draw(w, camX, groundY, false);
-    this.drawScenery(w, 'front', camX, groundY);
-    this.grade(m);
-    ctx.drawImage(w.canvas, 0, 0);
+    const worldGlows = this.glows.length;
+    const actors = this.actors;
+    actors.clearRect(0, 0, W, H);
+    this.drawCritters(actors, camX, groundY);
+    this.npcTop = this.drawCharacter(actors, this.npc.body, camX, groundY);
+    this.drawCharacter(actors, this.hero, camX, groundY);
+    this.particles.draw(actors, camX, groundY, false);
+    const actorGlows = this.glows.length;
+    const front = this.dissolve;
+    front.clearRect(0, 0, W, H);
+    this.drawScenery(front, 'front', camX, groundY);
+    if (this.buildLightMap(m)) for (const layer of [w, actors, front]) this.applyLightMap(layer);
 
-    // 3. Emissive pass (lights stay bright in the dark)
-    this.drawGlows(ctx, m);
+    // 3. Layers and their emissive glows (lights stay bright in the dark)
+    ctx.drawImage(w.canvas, 0, 0);
+    this.drawGlows(ctx, m, 0, worldGlows);
+    ctx.drawImage(actors.canvas, 0, 0);
+    this.drawGlows(ctx, m, worldGlows, actorGlows);
+    ctx.drawImage(front.canvas, 0, 0);
+    this.drawGlows(ctx, m, actorGlows, this.glows.length);
+    this.drawBloom(ctx, m);
     this.particles.draw(ctx, camX, groundY, true);
     this.weather.drawFireflies(ctx, m.fireflies, camX, W, groundY);
 
@@ -805,15 +822,12 @@ export class WorldEngine {
     ctx.globalAlpha = 1;
   }
 
-  /** Multiplies the world layer by the ambient colour plus every light source. */
-  private grade(m: Mood): void {
+  /** Paints the light map: the ambient colour plus every light source. False when nothing needs grading. */
+  private buildLightMap(m: Mood): boolean {
     const flash = this.sky.flashLevel;
     const ambient = flash > 0 ? mix(m.ambient, [255, 255, 255], flash * 0.6) : m.ambient;
-    if (ambient[0] > 252 && ambient[1] > 252 && ambient[2] > 252 && this.lights.length === 0) return;
+    if (ambient[0] > 252 && ambient[1] > 252 && ambient[2] > 252 && this.lights.length === 0) return false;
     const { W, H } = this;
-    const mask = this.mask;
-    mask.globalCompositeOperation = 'copy';
-    mask.drawImage(this.world.canvas, 0, 0);
     const l = this.light;
     l.globalCompositeOperation = 'copy';
     l.fillStyle = css(ambient);
@@ -831,21 +845,35 @@ export class WorldEngine {
         l.fillRect(light.x - light.r, light.y - light.r, light.r * 2, light.r * 2);
       }
     }
-    const w = this.world;
-    w.globalCompositeOperation = 'multiply';
-    w.drawImage(l.canvas, 0, 0);
-    w.globalCompositeOperation = 'destination-in';
-    w.drawImage(mask.canvas, 0, 0);
-    w.globalCompositeOperation = 'source-over';
+    return true;
   }
 
-  private drawGlows(ctx: CanvasRenderingContext2D, m: Mood): void {
+  /** Multiplies a layer by the light map, keeping the layer's own transparency. */
+  private applyLightMap(layer: CanvasRenderingContext2D): void {
+    const mask = this.mask;
+    mask.globalCompositeOperation = 'copy';
+    mask.drawImage(layer.canvas, 0, 0);
+    layer.globalCompositeOperation = 'multiply';
+    layer.drawImage(this.light.canvas, 0, 0);
+    layer.globalCompositeOperation = 'destination-in';
+    layer.drawImage(mask.canvas, 0, 0);
+    layer.globalCompositeOperation = 'source-over';
+  }
+
+  /** Draws the glows registered between `from` and `to` (the ones that belong to one layer). */
+  private drawGlows(ctx: CanvasRenderingContext2D, m: Mood, from: number, to: number): void {
     if (m.darkness < 0.05) return;
-    for (const g of this.glows) {
+    for (let i = from; i < to; i++) {
+      const g = this.glows[i];
       ctx.globalAlpha = Math.min(1, m.darkness * 1.3 * g.power);
       this.blit(ctx, g.canvas, g.x, g.y, g.w, g.flip);
     }
-    // Soft bloom around each light
+    ctx.globalAlpha = 1;
+  }
+
+  /** Soft additive bloom around each light, over every layer. */
+  private drawBloom(ctx: CanvasRenderingContext2D, m: Mood): void {
+    if (m.darkness < 0.05) return;
     ctx.globalCompositeOperation = 'lighter';
     for (const light of this.lights) {
       const power = light.power * m.darkness * 0.22;
@@ -1003,7 +1031,8 @@ export class WorldEngine {
   }
 
   private drawScenery(ctx: CanvasRenderingContext2D, plane: SceneryItem['plane'], camX: number, groundY: number): void {
-    const parallax = plane === 'back' ? 0.9 : plane === 'front' ? 1.12 : 1;
+    // The foreground tufts move with the ground (no parallax): they sit still in front of the characters.
+    const parallax = plane === 'back' ? 0.9 : 1;
     this.scenery.forEach((item, index) => {
       if (item.plane !== plane) return;
       if (item.seasons && !item.seasons.includes(this.season)) return;

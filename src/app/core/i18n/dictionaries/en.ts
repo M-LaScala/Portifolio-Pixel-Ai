@@ -100,9 +100,6 @@ export const en: Dictionary = {
   },
   home: {
     kicker: 'Player 1 · Ready',
-    ctaJourney: 'Start journey',
-    ctaCv: 'Grab resume',
-    ctaContact: 'Send a letter',
     speaker: 'Matheus',
     dialogue: [
       "Hi, traveler! I'm Matheus, a back-end developer specialized in C#/.NET, REST APIs and Oracle PL/SQL.",
@@ -110,6 +107,7 @@ export const en: Dictionary = {
       'The cabin holds my story, the quest board tells my career and the chest... well, the chest holds my resume.'
     ],
     dialogueNext: 'Next line',
+    lostHint: 'If you get lost, use the navigation below to find your way.',
     dialogueAgain: 'Back again, traveler? Pick a path: my journey, my resume or a letter.',
     talk: 'Talk to Matheus',
     closeDialogue: 'End conversation',

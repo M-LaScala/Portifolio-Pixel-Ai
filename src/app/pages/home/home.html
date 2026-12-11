@@ -50,20 +50,10 @@
         <span class="dialogue__next" aria-hidden="true">▼</span>
       }
     </button>
-    <div class="dialogue__actions">
-      <a class="px-btn px-btn--leaf" routerLink="/about">
-        <app-icon name="map" [scale]="2" />
-        {{ 'home.ctaJourney' | t }}
-      </a>
-      <a class="px-btn" routerLink="/cv">
-        <app-icon name="download" [scale]="2" />
-        {{ 'home.ctaCv' | t }}
-      </a>
-      <a class="px-btn px-btn--dotnet" routerLink="/contact">
-        <app-icon name="scroll" [scale]="2" />
-        {{ 'home.ctaContact' | t }}
-      </a>
-    </div>
+    <p class="dialogue__hint">
+      <span class="dialogue__hint-arrow" aria-hidden="true">▼</span>
+      {{ 'home.lostHint' | t }}
+    </p>
   </div>
 </section>
 }
