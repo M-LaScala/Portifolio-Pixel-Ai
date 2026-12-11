@@ -117,9 +117,16 @@
   min-width: 0;
 }
 
+.dialogue__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
 .dialogue__speaker {
   display: inline-block;
-  margin-bottom: 6px;
   padding: 2px 8px 3px;
   font-family: var(--font-display);
   font-size: var(--fs-caps);
@@ -166,6 +173,22 @@
   padding: 8px 14px 10px;
   border-width: calc(var(--px) * 3);
   animation: px-pop-in 0.35s steps(5) 0.2s both;
+}
+
+/* Once the visitor walks on their own the hint has done its job: it fades out, then leaves the page. */
+.controls.is-leaving {
+  pointer-events: none;
+  animation: controls-out 0.6s steps(6) forwards;
+}
+
+@keyframes controls-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .controls__title {

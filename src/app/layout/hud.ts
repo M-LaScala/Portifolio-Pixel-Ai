@@ -8,6 +8,7 @@ import { yearsOfExperience } from '../core/content/profile.content';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { UiService } from '../core/ui/ui.service';
+import { WorldService } from '../game/world/world.service';
 import { PixelIcon } from '../shared/pixel-icon';
 
 /** Top bar: brand, the in-game calendar/forecast, language, sound and achievements. */
@@ -17,8 +18,8 @@ import { PixelIcon } from '../shared/pixel-icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="hud">
-      <a class="brand" routerLink="/" [attr.aria-label]="'hud.home' | t">
-        <span class="brand__face"><app-icon name="hero" [scale]="2" /></span>
+      <a class="brand" routerLink="/" [attr.aria-label]="'hud.home' | t" (click)="goHome($event)">
+        <span class="brand__face"><app-icon name="matheus" [scale]="2" /></span>
         <span class="brand__text">
           <strong>Matheus La Scala</strong>
           <small>{{ 'meta.titleSuffix' | t }}</small>
@@ -61,6 +62,7 @@ export class Hud {
   protected readonly audio = inject(AudioService);
   protected readonly achievements = inject(AchievementsService);
   protected readonly i18n = inject(I18nService);
+  private readonly world = inject(WorldService);
 
   /** Calendar day of the in-game season (1–28), derived from today's date. */
   protected readonly day = (() => {
@@ -77,6 +79,14 @@ export class Hud {
   protected readonly weatherIcon = computed(() => WEATHER_ICON[this.atmosphere.weather()]);
   protected readonly seasonName = computed(() => this.i18n.dict().atmosphere.season[this.atmosphere.season()]);
   protected readonly weatherName = computed(() => this.i18n.dict().atmosphere.weather[this.atmosphere.weather()]);
+
+  protected goHome(event: MouseEvent): void {
+    // Already home: the router ignores the same URL, so walk to the fire and talk here.
+    if (this.world.location() === 'home') {
+      event.preventDefault();
+      this.world.goTo('home');
+    }
+  }
 
   protected toggleLang(): void {
     this.i18n.toggle();

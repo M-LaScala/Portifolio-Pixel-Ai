@@ -42,7 +42,11 @@ export class Hero {
   private stepTime = 0;
   private moveDir: 1 | -1 = 1;
 
-  constructor(x: number) {
+  /** `skin` is the sprite prefix: 'hero' for the player, 'npc' for Matheus (same body, same frames). */
+  constructor(
+    x: number,
+    readonly skin: 'hero' | 'npc' = 'hero'
+  ) {
     this.x = x;
   }
 
@@ -135,14 +139,14 @@ export class Hero {
   frame(): { sprite: string; frame: number; head: number } {
     switch (this.anim) {
       case 'jump':
-        return { sprite: 'hero.jump', frame: 0, head: HEAD_OFFSET.jump[0] };
+        return { sprite: `${this.skin}.jump`, frame: 0, head: HEAD_OFFSET.jump[0] };
       case 'walk': {
         const frame = Math.floor(this.animTime * 9) % 4;
-        return { sprite: 'hero.walk', frame, head: HEAD_OFFSET.walk[frame] };
+        return { sprite: `${this.skin}.walk`, frame, head: HEAD_OFFSET.walk[frame] };
       }
       default: {
         const frame = Math.floor(this.animTime * 2) % 2;
-        return { sprite: 'hero.idle', frame, head: HEAD_OFFSET.idle[frame] };
+        return { sprite: `${this.skin}.idle`, frame, head: HEAD_OFFSET.idle[frame] };
       }
     }
   }

@@ -113,6 +113,9 @@ export const pt = {
       'A cabana guarda minha história, o quadro de missões conta minha carreira e o baú... bem, o baú guarda meu currículo.'
     ],
     dialogueNext: 'Próxima fala',
+    dialogueAgain: 'De volta, viajante? Escolha um caminho: minha jornada, meu currículo ou uma carta.',
+    talk: 'Conversar com o Matheus',
+    closeDialogue: 'Encerrar conversa',
     stats: {
       years: 'anos de XP',
       goLives: 'go-lives de WMS',
@@ -248,6 +251,7 @@ export const pt = {
       loot: { title: 'Saque lendário', desc: 'Pegue o currículo no baú.' },
       stargazer: { title: 'Desejo concedido', desc: 'Faça surgir uma estrela cadente no céu noturno.' },
       messenger: { title: 'Pombo-correio', desc: 'Envie uma carta.' },
+      'campfire-chat': { title: 'Conversa ao pé da fogueira', desc: 'Converse com o Matheus.' },
       konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
     }
   },
