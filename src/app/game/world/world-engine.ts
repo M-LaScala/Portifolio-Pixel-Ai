@@ -105,6 +105,11 @@ const WINDOW_LIGHT: RGB = [255, 196, 110];
 const LOOK_DELAY = 0.25;
 /** How far the view pans when looking up / down, as a share of the screen height. */
 const LOOK_PAN = 0.12;
+/** Where the hero can walk: the map plus most of its padding. */
+const HERO_MIN_X = -WORLD_PAD + 16;
+const HERO_MAX_X = WORLD_WIDTH + WORLD_PAD - 16;
+/** Seconds of pushing against either end of the map before the hero comes back around from the other. */
+const EDGE_HOLD = 0.35;
 
 function canvas2d(w = 1, h = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
@@ -194,6 +199,8 @@ export class WorldEngine {
   private time = 0;
   private ambienceTimer = 0;
   private stepsAwarded = false;
+  /** Time spent pushing against an end of the map. */
+  private edgeTime = 0;
   private cssVars = '';
 
   // Per-frame scratch
@@ -445,7 +452,7 @@ export class WorldEngine {
     this.groundY = Math.round(this.groundY * 2) / 2;
 
     // Hero
-    this.hero.update(dt, -WORLD_PAD + 16, WORLD_WIDTH + WORLD_PAD - 16, {
+    this.hero.update(dt, HERO_MIN_X, HERO_MAX_X, {
       step: () => {
         if (this.hero.speed > RUN_SPEED * 0.9) this.dust(this.hero.x - this.hero.facing * 3, 2);
         this.callbacks.sfx('step');
@@ -460,6 +467,11 @@ export class WorldEngine {
       this.stepsAwarded = true;
       this.callbacks.achievement('first-steps');
     }
+    // Keep walking past either end of the map and the world loops around to the other end.
+    const { left, right } = this.hero.input;
+    const pushing = right && !left && this.hero.x >= HERO_MAX_X - 0.5 ? 1 : left && !right && this.hero.x <= HERO_MIN_X + 0.5 ? -1 : 0;
+    this.edgeTime = pushing !== 0 ? this.edgeTime + dt : 0;
+    if (pushing !== 0 && this.edgeTime >= EDGE_HOLD) this.wrapAround(pushing);
     this.look += ((this.hero.moving ? this.hero.facing * 22 : 0) - this.look) * Math.min(1, dt * 1.6);
     this.npc.update(dt, this.hero.x, this.reduced);
 
@@ -1380,6 +1392,23 @@ export class WorldEngine {
         return;
     }
     e.preventDefault();
+  }
+
+  /** The hero walked off one end of the map: reappear at the other end, still walking the same way. */
+  private wrapAround(dir: 1 | -1): void {
+    this.edgeTime = 0;
+    // The frame being left dithers away over the new one, like a season change.
+    if (!this.reduced) {
+      const from = this.dissolveFrom.canvas;
+      from.width = this.W;
+      from.height = this.H;
+      this.dissolveFrom.drawImage(this.canvas, 0, 0);
+      this.dissolveT = 0;
+    }
+    this.hero.teleport(dir > 0 ? HERO_MIN_X : HERO_MAX_X, dir);
+    this.look = 0;
+    this.camX = this.cameraTarget();
+    this.callbacks.achievement('flat-earth');
   }
 
   private interact(): void {

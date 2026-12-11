@@ -239,6 +239,7 @@ export const en: Dictionary = {
       stargazer: { title: 'Wish granted', desc: 'Summon a shooting star in the night sky.' },
       messenger: { title: 'Carrier pigeon', desc: 'Send a letter.' },
       'campfire-chat': { title: 'Fireside chat', desc: 'Talk to Matheus.' },
+      'flat-earth': { title: 'Flat Earth', desc: 'Walk off the edge of the world and come back around.' },
       konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
     }
   },
