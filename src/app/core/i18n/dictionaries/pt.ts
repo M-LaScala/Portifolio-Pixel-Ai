@@ -85,17 +85,8 @@ export const pt = {
   },
   boot: {
     title: 'Gerando mundo',
-    steps: [
-      'Erguendo montanhas...',
-      'Plantando árvores...',
-      'Enchendo o lago...',
-      'Acendendo a fogueira...',
-      'Consultando o almanaque...'
-    ],
-    forecast: 'Previsão de hoje',
     start: 'Pressione qualquer tecla',
-    startTouch: 'Toque para começar',
-    skip: 'Pular'
+    startTouch: 'Toque para começar'
   },
   world: {
     enter: 'Entrar',

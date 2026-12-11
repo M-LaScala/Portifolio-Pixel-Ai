@@ -82,17 +82,8 @@ export const en: Dictionary = {
   },
   boot: {
     title: 'Generating world',
-    steps: [
-      'Raising mountains...',
-      'Planting trees...',
-      'Filling the lake...',
-      'Lighting the campfire...',
-      'Checking the almanac...'
-    ],
-    forecast: "Today's forecast",
     start: 'Press any key',
-    startTouch: 'Tap to start',
-    skip: 'Skip'
+    startTouch: 'Tap to start'
   },
   world: {
     enter: 'Enter',

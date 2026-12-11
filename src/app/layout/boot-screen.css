@@ -25,12 +25,9 @@
   width: min(560px, 100%);
 }
 
-.boot__kicker {
-  font-family: var(--font-display);
-  font-size: var(--fs-caps);
-  color: var(--slate-muted);
-  letter-spacing: 0.1em;
-  animation: px-blink 1.2s steps(2) infinite;
+/* The dialog only holds focus while the world generates; it is not a control. */
+.boot:focus {
+  outline: none;
 }
 
 .boot__title {
@@ -54,47 +51,29 @@
   color: var(--gold-light);
 }
 
-.boot__gen,
-.boot__forecast {
+/* Holds "Generating world..." and then the start prompt, so swapping them never shifts the title. */
+.boot__status {
   display: grid;
-  gap: 10px;
-  width: min(360px, 100%);
+  place-items: center;
+  min-height: 48px;
+  margin-top: 14px;
 }
 
-.boot__label {
+/* "Generating world..." and the start prompt share one look, since one replaces the other. */
+.boot__label,
+.boot__start {
   font-family: var(--font-display);
   font-size: var(--fs-caps);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-.boot__step {
-  min-height: 1.4em;
-  font-size: var(--fs-sm);
-  color: var(--slate-muted);
-}
-
 .dots {
   animation: px-blink 0.8s steps(2) infinite;
 }
 
-.boot__icons {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  animation: px-pop-in 0.3s steps(4);
-}
-
-.boot__forecast-text {
-  font-size: var(--fs-lg);
-  color: var(--gold-light);
-}
-
 .boot__start {
-  margin-top: 6px;
   padding: 10px 16px;
-  font-family: var(--font-display);
-  font-size: var(--fs-caps);
   color: var(--slate-text);
   background: none;
   border: 0;
