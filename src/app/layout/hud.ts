@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AchievementsService } from '../core/achievements/achievements.service';
+import { AudioService } from '../core/audio/audio.service';
 import { SEASON_ICON, TIME_ICON, WEATHER_ICON } from '../core/atmosphere/atmosphere-icons';
 import { AtmosphereService } from '../core/atmosphere/atmosphere.service';
-import { AudioService } from '../core/audio/audio.service';
 import { yearsOfExperience } from '../core/content/profile.content';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
@@ -11,7 +11,7 @@ import { UiService } from '../core/ui/ui.service';
 import { WorldService } from '../game/world/world.service';
 import { PixelIcon } from '../shared/pixel-icon';
 
-/** Top bar: brand, the in-game calendar/forecast, language, sound and achievements. */
+/** Top bar: brand, the in-game calendar/forecast, language and the settings gear. */
 @Component({
   selector: 'app-hud',
   imports: [RouterLink, PixelIcon, TranslatePipe],
@@ -44,12 +44,11 @@ import { PixelIcon } from '../shared/pixel-icon';
           <app-icon name="globe" [scale]="2" />
           <span class="tool__lang">{{ i18n.lang() === 'pt' ? 'PT' : 'EN' }}</span>
         </button>
-        <button type="button" class="tool" (click)="audio.toggle()" [attr.aria-label]="(audio.enabled() ? 'hud.soundOn' : 'hud.soundOff') | t" [attr.aria-pressed]="audio.enabled()">
-          <app-icon [name]="audio.enabled() ? 'sound-on' : 'sound-off'" [scale]="2" />
-        </button>
-        <button type="button" class="tool" (click)="ui.open('achievements')" [attr.aria-label]="'hud.achievements' | t: { n: achievements.count(), total: achievements.total }">
-          <app-icon name="trophy" [scale]="2" />
-          <span class="tool__count">{{ achievements.count() }}/{{ achievements.total }}</span>
+        <button type="button" class="tool" (click)="ui.openSettings()" [attr.aria-label]="(achievements.hasNew() ? 'hud.settingsNew' : 'hud.settings') | t">
+          <app-icon name="gear" [scale]="2" />
+          @if (achievements.hasNew()) {
+            <span class="tool__dot" aria-hidden="true"></span>
+          }
         </button>
       </nav>
     </header>
@@ -59,8 +58,8 @@ import { PixelIcon } from '../shared/pixel-icon';
 export class Hud {
   protected readonly ui = inject(UiService);
   protected readonly atmosphere = inject(AtmosphereService);
-  protected readonly audio = inject(AudioService);
   protected readonly achievements = inject(AchievementsService);
+  private readonly audio = inject(AudioService);
   protected readonly i18n = inject(I18nService);
   private readonly world = inject(WorldService);
 

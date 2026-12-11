@@ -118,6 +118,7 @@
 }
 
 .tool {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -142,10 +143,20 @@
     0 0 0 2px #0d0a14;
 }
 
-.tool__lang,
-.tool__count {
+.tool__lang {
   font-family: var(--font-display);
   font-size: var(--fs-caps);
+}
+
+/* A new achievement waits in the settings. */
+.tool__dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px #0d0a14;
 }
 
 @media (max-width: 900px) {
@@ -166,9 +177,6 @@
     gap: 6px;
   }
   .calendar__icons app-icon:nth-child(2) {
-    display: none;
-  }
-  .tool__count {
     display: none;
   }
   .tool {

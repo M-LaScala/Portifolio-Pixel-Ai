@@ -97,8 +97,11 @@ export class Home {
       this.speech.complete();
       return;
     }
-    // The last line stays on screen until the visitor closes the dialogue.
-    if (this.isLast()) return;
+    // One more click after the last line ends the conversation (no need to reach for the X).
+    if (this.isLast()) {
+      this.close();
+      return;
+    }
     this.audio.play('click');
     this.lineIndex.update((i) => i + 1);
   }

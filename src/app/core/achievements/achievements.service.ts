@@ -49,6 +49,8 @@ export interface AchievementToast {
 }
 
 const STORAGE_KEY = 'achievements';
+/** Achievements the visitor has already seen in the list (drives the "new" dot on the settings gear). */
+const SEEN_KEY = 'achievements-seen';
 
 @Injectable({ providedIn: 'root' })
 export class AchievementsService {
@@ -58,8 +60,12 @@ export class AchievementsService {
   readonly unlocked = signal<ReadonlySet<AchievementId>>(
     new Set(localStore.getJson<AchievementId[]>(STORAGE_KEY, []).filter((id) => ACHIEVEMENTS.some((a) => a.id === id)))
   );
+  /** First visit with this feature: everything unlocked so far counts as seen. */
+  private readonly seen = signal<ReadonlySet<AchievementId>>(new Set(localStore.getJson<AchievementId[]>(SEEN_KEY, [...this.unlocked()])));
   readonly toasts = signal<AchievementToast[]>([]);
   readonly count = computed(() => this.unlocked().size);
+  /** Unlocked but not yet looked at in the list. */
+  readonly hasNew = computed(() => [...this.unlocked()].some((id) => !this.seen().has(id)));
   readonly total = ACHIEVEMENTS.length;
 
   isUnlocked(id: AchievementId): boolean {
@@ -80,6 +86,12 @@ export class AchievementsService {
     setTimeout(() => this.dismiss(toast.key), 4200);
   }
 
+  markSeen(): void {
+    if (!this.hasNew()) return;
+    this.seen.set(new Set(this.unlocked()));
+    localStore.setJson(SEEN_KEY, [...this.unlocked()]);
+  }
+
   dismiss(key: number): void {
     this.toasts.update((list) => list.filter((t) => t.key !== key));
   }
@@ -87,5 +99,7 @@ export class AchievementsService {
   reset(): void {
     this.unlocked.set(new Set());
     localStore.setJson(STORAGE_KEY, []);
+    this.seen.set(new Set());
+    localStore.setJson(SEEN_KEY, []);
   }
 }

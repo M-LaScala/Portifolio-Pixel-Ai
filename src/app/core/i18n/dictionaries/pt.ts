@@ -45,11 +45,31 @@ export const pt = {
     forecast: 'Previsão: {{forecast}}. Abrir o almanaque do clima',
     date: '{{season}} · Dia {{day}}',
     year: 'Ano {{year}}',
-    soundOn: 'Desligar som',
-    soundOff: 'Ligar som',
-    achievements: 'Conquistas ({{n}} de {{total}})',
-    language: 'Mudar idioma',
-    motion: 'Movimento reduzido'
+    settings: 'Configurações',
+    settingsNew: 'Configurações (conquista nova)',
+    language: 'Mudar idioma'
+  },
+  settings: {
+    title: 'Configurações',
+    tabs: {
+      general: 'Geral',
+      achievements: 'Conquistas',
+      sprites: 'Sprites'
+    },
+    sound: 'Som',
+    soundOn: 'Som ligado',
+    soundOffHint: 'O som está desligado. Os volumes passam a valer quando você ligar.',
+    volume: {
+      master: 'Volume geral',
+      music: 'Música',
+      sfx: 'Efeitos',
+      ambience: 'Ambiente'
+    },
+    access: 'Acessibilidade',
+    motion: 'Movimento reduzido',
+    motionHint: 'Menos animação, câmera sem deslizar e viagens instantâneas. Segue a configuração do seu sistema até você mudar aqui.',
+    spritesLead: 'Todo o visual do jogo é desenhado em código, pixel a pixel: são {{n}} sprites. No Sprite Lab você vê cada uma em todas as estações, com zoom e a paleta de cores.',
+    openLab: 'Abrir o Sprite Lab'
   },
   atmosphere: {
     time: {
@@ -136,8 +156,7 @@ export const pt = {
     education: 'Academia',
     certifications: 'Conquistas reais',
     languages: 'Idiomas',
-    credits: 'Feito com Angular e pixel art procedural.',
-    lab: 'Abrir o Sprite Lab'
+    credits: 'Feito com Angular e pixel art procedural.'
   },
   career: {
     title: 'Diário de missões',

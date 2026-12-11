@@ -5,16 +5,16 @@ import { TranslatePipe } from './core/i18n/translate.pipe';
 import { UiService } from './core/ui/ui.service';
 import { WorldCanvas } from './game/world/world-canvas';
 import { WorldService } from './game/world/world.service';
-import { AchievementsPanel } from './layout/achievements-panel';
 import { Almanac } from './layout/almanac';
 import { BootScreen } from './layout/boot-screen';
 import { Hotbar } from './layout/hotbar';
 import { Hud } from './layout/hud';
+import { Settings } from './layout/settings';
 import { Toasts } from './layout/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, TranslatePipe, WorldCanvas, Hud, Hotbar, Toasts, Almanac, AchievementsPanel, BootScreen],
+  imports: [RouterOutlet, TranslatePipe, WorldCanvas, Hud, Hotbar, Toasts, Almanac, Settings, BootScreen],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown.escape)': 'onEscape($event)' },
   template: `
@@ -32,8 +32,8 @@ import { Toasts } from './layout/toasts';
       @case ('almanac') {
         <app-almanac />
       }
-      @case ('achievements') {
-        <app-achievements-panel />
+      @case ('settings') {
+        <app-settings />
       }
     }
     @if (!ui.booted()) {
@@ -63,7 +63,7 @@ export class App {
 
   /** Esc closes the conversation with Matheus, or else the open page window. The hero stays put. */
   protected onEscape(event: Event): void {
-    // The boot screen and the modals (almanac, achievements) handle their own Esc.
+    // The boot screen and the modals (almanac, settings) handle their own Esc.
     if (!this.ui.booted() || this.ui.overlay()) return;
     // Never throw away a half-written letter.
     if ((event.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')) return;

@@ -42,11 +42,31 @@ export const en: Dictionary = {
     forecast: 'Forecast: {{forecast}}. Open the weather almanac',
     date: '{{season}} · Day {{day}}',
     year: 'Year {{year}}',
-    soundOn: 'Turn sound off',
-    soundOff: 'Turn sound on',
-    achievements: 'Achievements ({{n}} of {{total}})',
-    language: 'Change language',
-    motion: 'Reduced motion'
+    settings: 'Settings',
+    settingsNew: 'Settings (new achievement)',
+    language: 'Change language'
+  },
+  settings: {
+    title: 'Settings',
+    tabs: {
+      general: 'General',
+      achievements: 'Achievements',
+      sprites: 'Sprites'
+    },
+    sound: 'Sound',
+    soundOn: 'Sound on',
+    soundOffHint: 'Sound is off. The volumes apply once you turn it on.',
+    volume: {
+      master: 'Master volume',
+      music: 'Music',
+      sfx: 'Effects',
+      ambience: 'Ambience'
+    },
+    access: 'Accessibility',
+    motion: 'Reduced motion',
+    motionHint: 'Less animation, a camera that does not glide and instant travel. Follows your system setting until you change it here.',
+    spritesLead: 'Every visual in the game is drawn in code, pixel by pixel: {{n}} sprites in all. The Sprite Lab shows each one in every season, with zoom and the colour palette.',
+    openLab: 'Open the Sprite Lab'
   },
   atmosphere: {
     time: {
@@ -133,8 +153,7 @@ export const en: Dictionary = {
     education: 'Academy',
     certifications: 'Real-life achievements',
     languages: 'Languages',
-    credits: 'Built with Angular and procedural pixel art.',
-    lab: 'Open the Sprite Lab'
+    credits: 'Built with Angular and procedural pixel art.'
   },
   career: {
     title: 'Quest log',

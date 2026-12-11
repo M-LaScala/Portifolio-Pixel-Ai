@@ -34,7 +34,7 @@
   <div class="dialogue__speech">
     <div class="dialogue__head">
       <p class="dialogue__speaker" id="speaker">{{ 'home.speaker' | t }}</p>
-      <button type="button" class="px-btn px-btn--icon px-btn--paper px-btn--sm" (click)="close()" [attr.aria-label]="'home.closeDialogue' | t">
+      <button type="button" class="px-btn px-btn--icon px-btn--close px-btn--sm" (click)="close()" [attr.aria-label]="'home.closeDialogue' | t">
         <app-icon name="close" [scale]="2" />
       </button>
     </div>
@@ -46,7 +46,7 @@
     >
       <span aria-hidden="true">{{ speech.visible() }}</span>
       <span class="sr-only">{{ speech.done() ? speech.visible() : '' }}</span>
-      @if (speech.done() && !isLast()) {
+      @if (speech.done()) {
         <span class="dialogue__next" aria-hidden="true">▼</span>
       }
     </button>

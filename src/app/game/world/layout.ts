@@ -100,7 +100,7 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: 'prop.flowers', x: 540, plane: 'main', seasons: WARM, flip: true },
   // Quest board (career)
   { sprite: 'tree.bush.2', x: 556, plane: 'main', shake: true },
-  { sprite: 'prop.pebbles', x: 630, plane: 'main' },
+  { sprite: 'prop.pebbles', x: 630, plane: 'front' },
   { sprite: 'tree.pine.1', x: 664, plane: 'main', shake: true },
   { sprite: 'prop.lamp', x: 700, plane: 'main' },
   { sprite: 'tree.oak.1', x: 734, plane: 'main', shake: true },
@@ -109,16 +109,16 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: 'prop.flowers', x: 812, plane: 'main', seasons: WARM },
   { sprite: 'tree.bush.0', x: 836, plane: 'main', shake: true, flip: true },
   { sprite: 'tree.pine.2', x: 884, plane: 'main', shake: true },
-  { sprite: 'prop.boulder.0', x: 922, plane: 'main', dy: 2 },
+  { sprite: 'prop.boulder.0', x: 922, plane: 'front', dy: 2 },
   { sprite: 'prop.mushrooms', x: 940, plane: 'main', seasons: ['autumn'] },
   // Cave & chest (cv)
   { sprite: 'landmark.cave', x: 1060, plane: 'back', dy: 2 },
-  { sprite: 'prop.boulder.1', x: 1112, plane: 'main', dy: 2 },
+  { sprite: 'prop.boulder.1', x: 1112, plane: 'front', dy: 2 },
   { sprite: 'tree.pine.0', x: 1146, plane: 'main', shake: true },
   { sprite: 'tree.oak.2', x: 1212, plane: 'main', shake: true },
   { sprite: 'tree.pine.1', x: 1268, plane: 'main', shake: true },
   { sprite: 'tree.bush.2', x: 1300, plane: 'main', shake: true },
-  // Foreground tufts that pass in front of the hero
+  // Foreground tufts that pass in front of the hero (the rocks above sit in front of it too)
   { sprite: 'tree.bush.1', x: 66, plane: 'front' },
   { sprite: 'tree.bush.0', x: 690, plane: 'front', flip: true },
   { sprite: 'tree.bush.1', x: 1180, plane: 'front' }

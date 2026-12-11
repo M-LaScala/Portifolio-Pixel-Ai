@@ -34,7 +34,7 @@ let nextId = 0;
         <span class="window__icon"><app-icon [name]="icon()" [scale]="2" /></span>
         <h1 class="window__title" [id]="titleId">{{ title() }}</h1>
         <!-- Back to the world, leaving the hero where they stand (see WorldService). -->
-        <a class="px-btn px-btn--icon px-btn--paper px-btn--sm" routerLink="/" [state]="stay" [attr.aria-label]="'common.close' | t">
+        <a class="px-btn px-btn--icon px-btn--close px-btn--sm" routerLink="/" [state]="stay" [attr.aria-label]="'common.close' | t">
           <app-icon name="close" [scale]="2" />
         </a>
       </header>
