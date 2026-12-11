@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AchievementsService } from '../core/achievements/achievements.service';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { UiService } from '../core/ui/ui.service';
 import { PixelIcon } from '../shared/pixel-icon';
 
 /** "Achievement unlocked!" pop-ups. */
@@ -12,7 +13,7 @@ import { PixelIcon } from '../shared/pixel-icon';
   template: `
     <div class="stack" role="status" aria-live="polite">
       @for (toast of achievements.toasts(); track toast.key) {
-        <button type="button" class="toast px-frame px-frame--gold" (click)="achievements.dismiss(toast.key)">
+        <button type="button" class="toast px-frame px-frame--gold" (click)="open(toast.key)">
           <span class="badge"><app-icon [name]="toast.def.icon" [scale]="3" /></span>
           <span class="text">
             <small>{{ 'achievements.unlocked' | t }}</small>
@@ -77,4 +78,11 @@ import { PixelIcon } from '../shared/pixel-icon';
 export class Toasts {
   protected readonly achievements = inject(AchievementsService);
   protected readonly d = inject(I18nService).dict;
+  private readonly ui = inject(UiService);
+
+  /** The toast leads to the full list (the achievements tab of the settings). */
+  protected open(key: number): void {
+    this.achievements.dismiss(key);
+    this.ui.openSettings('achievements');
+  }
 }

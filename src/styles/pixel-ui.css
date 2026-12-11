@@ -175,6 +175,58 @@
   padding: calc(var(--px) * 2);
 }
 
+/* ---------- Range (volume sliders) ---------- */
+
+.px-range {
+  --fill: 50%;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.px-range::-webkit-slider-runnable-track {
+  height: 10px;
+  background: linear-gradient(to right, var(--leaf) var(--fill), var(--parchment-3) var(--fill));
+  box-shadow: inset 0 0 0 var(--px) var(--ink);
+}
+
+.px-range::-moz-range-track {
+  height: 10px;
+  background: linear-gradient(to right, var(--leaf) var(--fill), var(--parchment-3) var(--fill));
+  box-shadow: inset 0 0 0 var(--px) var(--ink);
+}
+
+.px-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  margin-top: -6px;
+  border: 0;
+  background: var(--gold);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--ink),
+    inset 0 calc(var(--px) * -2) 0 0 var(--gold-dark);
+}
+
+.px-range::-moz-range-thumb {
+  width: 14px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gold);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--ink),
+    inset 0 calc(var(--px) * -2) 0 0 var(--gold-dark);
+}
+
+.px-range:focus-visible {
+  outline: var(--px) solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* ---------- Text helpers ---------- */
 
 .px-display {

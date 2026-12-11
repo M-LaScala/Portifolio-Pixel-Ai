@@ -1,0 +1,284 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AchievementsService } from '../core/achievements/achievements.service';
+import { AudioService, VolumeChannel } from '../core/audio/audio.service';
+import { TranslationKey } from '../core/i18n/i18n.service';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { SettingsTab, UiService } from '../core/ui/ui.service';
+import { SpriteRegistry } from '../game/sprites/sprite-registry.service';
+import { WorldService } from '../game/world/world.service';
+import { PixelIcon } from '../shared/pixel-icon';
+import { PixelModal } from '../shared/pixel-modal';
+import { AchievementsList } from './achievements-list';
+
+interface TabDef {
+  id: SettingsTab;
+  icon: string;
+  label: TranslationKey;
+}
+
+const TABS: readonly TabDef[] = [
+  { id: 'general', icon: 'gear', label: 'settings.tabs.general' },
+  { id: 'achievements', icon: 'trophy', label: 'settings.tabs.achievements' },
+  { id: 'sprites', icon: 'gamepad', label: 'settings.tabs.sprites' }
+];
+
+const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
+  { id: 'master', label: 'settings.volume.master' },
+  { id: 'music', label: 'settings.volume.music' },
+  { id: 'sfx', label: 'settings.volume.sfx' },
+  { id: 'ambience', label: 'settings.volume.ambience' }
+];
+
+/** Settings, opened from the gear in the HUD: sound and accessibility, achievements, the Sprite Lab. */
+@Component({
+  selector: 'app-settings',
+  imports: [PixelModal, PixelIcon, TranslatePipe, AchievementsList, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-pixel-modal [title]="'settings.title' | t" icon="gear" (closed)="ui.close()">
+      <div class="tabs" role="tablist" [attr.aria-label]="'settings.title' | t" (keydown)="onTabKey($event)">
+        @for (tab of tabs; track tab.id) {
+          @let on = ui.settingsTab() === tab.id;
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.is-on]="on"
+            [id]="'settings-tab-' + tab.id"
+            [attr.aria-selected]="on"
+            [attr.aria-controls]="'settings-panel-' + tab.id"
+            [attr.tabindex]="on ? 0 : -1"
+            [attr.aria-label]="tab.label | t"
+            (click)="select(tab.id)"
+          >
+            <app-icon [name]="tab.icon" [scale]="2" />
+            <span>{{ tab.label | t }}</span>
+            @if (tab.id === 'achievements' && achievements.hasNew()) {
+              <span class="dot" aria-hidden="true"></span>
+            }
+          </button>
+        }
+      </div>
+
+      <div class="panel" role="tabpanel" [id]="'settings-panel-' + ui.settingsTab()" [attr.aria-labelledby]="'settings-tab-' + ui.settingsTab()">
+        @switch (ui.settingsTab()) {
+          @case ('general') {
+            <h3 class="px-heading">{{ 'settings.sound' | t }}</h3>
+            <label class="toggle">
+              <input type="checkbox" [checked]="audio.enabled()" (change)="setSound($any($event.target).checked)" />
+              <span>{{ 'settings.soundOn' | t }}</span>
+            </label>
+            <div class="volumes" [class.is-muted]="!audio.enabled()">
+              @for (ch of channels; track ch.id) {
+                @let value = percent(ch.id);
+                <label class="volume">
+                  <span class="volume__name">{{ ch.label | t }}</span>
+                  <input
+                    class="px-range"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    [value]="value"
+                    [style.--fill]="value + '%'"
+                    [attr.aria-valuetext]="value + '%'"
+                    (input)="setVolume(ch.id, $any($event.target).value)"
+                    (change)="preview()"
+                  />
+                  <span class="volume__value" aria-hidden="true">{{ value }}%</span>
+                </label>
+              }
+            </div>
+            @if (!audio.enabled()) {
+              <p class="hint">{{ 'settings.soundOffHint' | t }}</p>
+            }
+
+            <h3 class="px-heading">{{ 'settings.access' | t }}</h3>
+            <label class="toggle">
+              <input type="checkbox" [checked]="world.reducedMotion()" (change)="world.setReducedMotion($any($event.target).checked)" />
+              <span>{{ 'settings.motion' | t }}</span>
+            </label>
+            <p class="hint">{{ 'settings.motionHint' | t }}</p>
+          }
+          @case ('achievements') {
+            <app-achievements-list />
+          }
+          @case ('sprites') {
+            <p class="lead">{{ 'settings.spritesLead' | t: { n: spriteCount } }}</p>
+            <a class="px-btn px-btn--leaf" routerLink="/sprite-lab" (click)="ui.close()">
+              <app-icon name="gamepad" [scale]="2" />
+              {{ 'settings.openLab' | t }}
+            </a>
+          }
+        }
+      </div>
+    </app-pixel-modal>
+  `,
+  styles: `
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: var(--px) solid var(--parchment-3);
+    }
+    .tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 6px 12px 8px;
+      border: 0;
+      background: var(--parchment-2);
+      color: var(--ink-soft);
+      font-family: var(--font-display);
+      font-size: var(--fs-caps);
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 var(--px) var(--parchment-3);
+    }
+    .tab:hover {
+      color: var(--ink);
+    }
+    .tab.is-on {
+      background: var(--parchment);
+      color: var(--ink);
+      box-shadow:
+        inset 0 0 0 var(--px) var(--ink-soft),
+        inset 0 calc(var(--px) * -2) 0 0 var(--gold);
+    }
+    .tab:focus-visible {
+      outline: var(--px) solid var(--ink);
+      outline-offset: 2px;
+    }
+    .dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+    .panel {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      justify-items: start;
+      /* Keeps the window from jumping when switching to a shorter tab. */
+      min-height: min(330px, 52vh);
+    }
+    .panel > * {
+      justify-self: stretch;
+    }
+    .panel > .toggle,
+    .panel > .px-btn {
+      justify-self: start;
+    }
+    .px-heading {
+      margin-top: 4px;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--fs-sm);
+      cursor: pointer;
+    }
+    .toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--leaf-dark);
+    }
+    .volumes {
+      display: grid;
+      gap: 6px;
+    }
+    .volumes.is-muted {
+      opacity: 0.6;
+    }
+    .volume {
+      display: grid;
+      grid-template-columns: 9.5em 1fr 3.5em;
+      align-items: center;
+      gap: 12px;
+      font-size: var(--fs-sm);
+    }
+    .volume__value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+    .hint {
+      font-size: var(--fs-xs);
+      color: var(--ink-muted);
+    }
+    .lead {
+      font-size: var(--fs-sm);
+      color: var(--ink-soft);
+    }
+    @media (max-width: 480px) {
+      .tab span:not(.dot) {
+        display: none;
+      }
+      .tab.is-on span:not(.dot) {
+        display: inline;
+      }
+      .volume {
+        grid-template-columns: 1fr 3.5em;
+      }
+      .volume__name {
+        grid-column: 1 / -1;
+      }
+    }
+  `
+})
+export class Settings {
+  protected readonly ui = inject(UiService);
+  protected readonly audio = inject(AudioService);
+  protected readonly world = inject(WorldService);
+  protected readonly achievements = inject(AchievementsService);
+  protected readonly tabs = TABS;
+  protected readonly channels = CHANNELS;
+  protected readonly spriteCount = inject(SpriteRegistry).list().length;
+
+  protected select(tab: SettingsTab): void {
+    if (this.ui.settingsTab() === tab) return;
+    this.ui.settingsTab.set(tab);
+    this.audio.play('click');
+  }
+
+  /** Arrow keys, Home and End move between the tabs (WAI-ARIA tabs pattern). */
+  protected onTabKey(event: KeyboardEvent): void {
+    const index = TABS.findIndex((t) => t.id === this.ui.settingsTab());
+    const next =
+      event.key === 'ArrowRight' ? (index + 1) % TABS.length
+      : event.key === 'ArrowLeft' ? (index - 1 + TABS.length) % TABS.length
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? TABS.length - 1
+      : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    this.select(TABS[next].id);
+    const list = event.currentTarget as HTMLElement;
+    queueMicrotask(() => list.querySelector<HTMLElement>(`#settings-tab-${TABS[next].id}`)?.focus());
+  }
+
+  protected percent(channel: VolumeChannel): number {
+    return Math.round(this.audio.volumes()[channel] * 100);
+  }
+
+  protected setVolume(channel: VolumeChannel, value: string): void {
+    this.audio.setVolume(channel, Number(value) / 100);
+  }
+
+  /** A click when a slider is let go, so the new level can be heard. */
+  protected preview(): void {
+    this.audio.play('click');
+  }
+
+  protected setSound(on: boolean): void {
+    if (on !== this.audio.enabled()) this.audio.toggle();
+  }
+}

@@ -6,7 +6,6 @@ import { AudioService } from '../core/audio/audio.service';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { UiService } from '../core/ui/ui.service';
-import { WorldService } from '../game/world/world.service';
 import { PixelIcon } from '../shared/pixel-icon';
 import { PixelModal } from '../shared/pixel-modal';
 
@@ -63,10 +62,6 @@ import { PixelModal } from '../shared/pixel-modal';
           <app-icon name="dice" [scale]="2" />
           {{ 'almanac.reroll' | t }}
         </button>
-        <label class="toggle">
-          <input type="checkbox" [checked]="world.reducedMotion()" (change)="world.setReducedMotion($any($event.target).checked)" />
-          <span>{{ 'hud.motion' | t }}</span>
-        </label>
       </div>
     </app-pixel-modal>
   `,
@@ -128,18 +123,6 @@ import { PixelModal } from '../shared/pixel-modal';
       gap: 12px;
       margin-top: 4px;
     }
-    .toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: var(--fs-sm);
-      cursor: pointer;
-    }
-    .toggle input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--leaf-dark);
-    }
     @media (max-width: 480px) {
       .options--4 {
         grid-template-columns: repeat(2, 1fr);
@@ -150,7 +133,6 @@ import { PixelModal } from '../shared/pixel-modal';
 export class Almanac {
   protected readonly ui = inject(UiService);
   protected readonly atmosphere = inject(AtmosphereService);
-  protected readonly world = inject(WorldService);
   private readonly audio = inject(AudioService);
   protected readonly d = inject(I18nService).dict;
 

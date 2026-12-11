@@ -28,7 +28,20 @@ export interface Ambience {
   night: boolean;
 }
 
+/** Volume of each channel, 0–1. `master` scales the other three. */
+export interface Volumes {
+  master: number;
+  music: number;
+  sfx: number;
+  ambience: number;
+}
+export type VolumeChannel = keyof Volumes;
+
 const STORAGE_KEY = 'sound';
+const VOLUME_KEY = 'volume';
+const DEFAULT_VOLUMES: Volumes = { master: 1, music: 1, sfx: 1, ambience: 1 };
+/** Mix levels at full volume (the volume sliders scale these). */
+const LEVEL: Volumes = { master: 0.9, music: 0.5, sfx: 0.8, ambience: 1 };
 const SCALES: Record<Season, number[]> = {
   spring: [0, 2, 4, 7, 9, 12, 14, 16],
   summer: [0, 2, 4, 7, 9, 12, 14, 19],
@@ -47,11 +60,13 @@ const midiToHz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
 @Injectable({ providedIn: 'root' })
 export class AudioService {
   readonly enabled = signal(localStore.get(STORAGE_KEY) === 'on');
+  readonly volumes = signal<Volumes>(AudioService.storedVolumes());
 
   private ctx?: AudioContext;
   private master?: GainNode;
   private sfxBus?: GainNode;
   private musicBus?: GainNode;
+  private ambienceBus?: GainNode;
   private rainGain?: GainNode;
   private windGain?: GainNode;
   private windFilter?: BiquadFilterNode;
@@ -94,6 +109,38 @@ export class AudioService {
     } else {
       this.stop();
     }
+  }
+
+  setVolume(channel: VolumeChannel, value: number): void {
+    const next = { ...this.volumes(), [channel]: Math.min(1, Math.max(0, value)) };
+    this.volumes.set(next);
+    localStore.setJson(VOLUME_KEY, next);
+    this.applyVolumes();
+  }
+
+  private static storedVolumes(): Volumes {
+    const saved = localStore.getJson<Partial<Volumes>>(VOLUME_KEY, {});
+    const clean = (v: unknown, fallback: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : fallback);
+    return {
+      master: clean(saved.master, DEFAULT_VOLUMES.master),
+      music: clean(saved.music, DEFAULT_VOLUMES.music),
+      sfx: clean(saved.sfx, DEFAULT_VOLUMES.sfx),
+      ambience: clean(saved.ambience, DEFAULT_VOLUMES.ambience)
+    };
+  }
+
+  /** Eases every bus to its volume (the master stays silent while the sound is off). */
+  private applyVolumes(): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.sfxBus || !this.musicBus || !this.ambienceBus) return;
+    const v = this.volumes();
+    const t = ctx.currentTime;
+    // Sliders feel linear when the gain follows a curve.
+    const curve = (x: number) => x * x;
+    this.master.gain.setTargetAtTime(this.enabled() ? LEVEL.master * curve(v.master) : 0, t, 0.1);
+    this.musicBus.gain.setTargetAtTime(LEVEL.music * curve(v.music), t, 0.1);
+    this.sfxBus.gain.setTargetAtTime(LEVEL.sfx * curve(v.sfx), t, 0.1);
+    this.ambienceBus.gain.setTargetAtTime(LEVEL.ambience * curve(v.ambience), t, 0.1);
   }
 
   setAmbience(next: Ambience): void {
@@ -145,7 +192,8 @@ export class AudioService {
         this.sweep(1050, 560, t + 0.12, 0.28, 'sawtooth', 0.025);
         break;
       case 'thunder':
-        this.noiseBurst(t, 2.6, 160, 0.45, 0.02);
+        // Part of the weather: follows the ambience volume.
+        this.noiseBurst(t, 2.6, 160, 0.45, 0.02, this.ambienceBus);
         break;
       case 'send':
         [0, 5, 9, 12].forEach((step, i) => this.tone(midiToHz(64 + step), t + i * 0.07, 0.14, 'triangle', 0.06));
@@ -168,7 +216,7 @@ export class AudioService {
       this.build(this.ctx);
     }
     void this.ctx.resume();
-    this.master?.gain.setTargetAtTime(0.9, this.ctx.currentTime, 0.3);
+    this.applyVolumes();
     this.setAmbience(this.ambience);
     this.schedule();
   }
@@ -190,6 +238,8 @@ export class AudioService {
 
     this.sfxBus = this.gain(ctx, 0.8, this.master);
     this.musicBus = this.gain(ctx, 0.5, this.master);
+    // Rain, wind, thunder rumble, birds, crickets and the campfire's crackle.
+    this.ambienceBus = this.gain(ctx, 1, this.master);
 
     // One shared buffer of white noise feeds rain, wind and every noise-based effect.
     const length = ctx.sampleRate * 2;
@@ -201,13 +251,13 @@ export class AudioService {
     rainFilter.type = 'bandpass';
     rainFilter.frequency.value = 1400;
     rainFilter.Q.value = 0.6;
-    this.rainGain = this.gain(ctx, 0, this.master);
+    this.rainGain = this.gain(ctx, 0, this.ambienceBus);
     this.loopNoise(ctx).connect(rainFilter).connect(this.rainGain);
 
     this.windFilter = ctx.createBiquadFilter();
     this.windFilter.type = 'lowpass';
     this.windFilter.frequency.value = 420;
-    this.windGain = this.gain(ctx, 0, this.master);
+    this.windGain = this.gain(ctx, 0, this.ambienceBus);
     this.loopNoise(ctx).connect(this.windFilter).connect(this.windGain);
     const lfo = ctx.createOscillator();
     const lfoDepth = this.gain(ctx, 260, this.windFilter.frequency);
@@ -218,7 +268,7 @@ export class AudioService {
     const rumbleFilter = ctx.createBiquadFilter();
     rumbleFilter.type = 'lowpass';
     rumbleFilter.frequency.value = 110;
-    this.rumbleGain = this.gain(ctx, 0, this.master);
+    this.rumbleGain = this.gain(ctx, 0, this.ambienceBus);
     this.loopNoise(ctx).connect(rumbleFilter).connect(this.rumbleGain);
   }
 
@@ -260,14 +310,14 @@ export class AudioService {
     if (a.birds && a.rain < 0.2 && Math.random() < 0.18) {
       const base = 2200 + Math.random() * 1400;
       for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) {
-        this.sweep(base, base * 1.35, t + i * 0.09, 0.06, 'sine', 0.018);
+        this.sweep(base, base * 1.35, t + i * 0.09, 0.06, 'sine', 0.018, this.ambienceBus);
       }
     }
     if (a.crickets && Math.random() < 0.5) {
-      for (let i = 0; i < 3; i++) this.tone(4600, t + i * 0.05, 0.025, 'sine', 0.008);
+      for (let i = 0; i < 3; i++) this.tone(4600, t + i * 0.05, 0.025, 'sine', 0.008, this.ambienceBus);
     }
     if (a.fire > 0.05 && Math.random() < 0.6) {
-      this.noiseBurst(t, 0.02 + Math.random() * 0.03, 2500 + Math.random() * 2500, 0.05 * a.fire);
+      this.noiseBurst(t, 0.02 + Math.random() * 0.03, 2500 + Math.random() * 2500, 0.05 * a.fire, 0.005, this.ambienceBus);
     }
   }
 
@@ -301,7 +351,7 @@ export class AudioService {
     osc.stop(at + duration + 0.05);
   }
 
-  private sweep(from: number, to: number, at: number, duration: number, type: OscillatorType, volume: number): void {
+  private sweep(from: number, to: number, at: number, duration: number, type: OscillatorType, volume: number, bus = this.sfxBus): void {
     const ctx = this.ctx!;
     const osc = ctx.createOscillator();
     const env = ctx.createGain();
@@ -311,12 +361,12 @@ export class AudioService {
     env.gain.setValueAtTime(0.0001, at);
     env.gain.exponentialRampToValueAtTime(volume, at + 0.01);
     env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    osc.connect(env).connect(this.sfxBus!);
+    osc.connect(env).connect(bus!);
     osc.start(at);
     osc.stop(at + duration + 0.05);
   }
 
-  private noiseBurst(at: number, duration: number, cutoff: number, volume: number, attack = 0.005): void {
+  private noiseBurst(at: number, duration: number, cutoff: number, volume: number, attack = 0.005, bus = this.sfxBus): void {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
     src.buffer = this.noise!;
@@ -327,7 +377,7 @@ export class AudioService {
     env.gain.setValueAtTime(0.0001, at);
     env.gain.exponentialRampToValueAtTime(volume, at + attack);
     env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    src.connect(filter).connect(env).connect(this.sfxBus!);
+    src.connect(filter).connect(env).connect(bus!);
     src.start(at, Math.random() * 1.5);
     src.stop(at + duration + 0.05);
   }
