@@ -138,6 +138,8 @@ export class WorldEngine {
   private readonly clouds: CanvasRenderingContext2D;
   private readonly dissolve: CanvasRenderingContext2D;
   private readonly dissolveFrom: CanvasRenderingContext2D;
+  /** Snapshot of the frame the lake mirrors (copying the canvas onto itself row by row is very slow). */
+  private readonly reflection: CanvasRenderingContext2D;
   private readonly bayerMasks: HTMLCanvasElement[] = [];
 
   // Viewport (internal pixels)
@@ -240,6 +242,7 @@ export class WorldEngine {
     this.world = canvas2d()[1];
     this.actors = canvas2d()[1];
     this.mask = canvas2d()[1];
+    this.reflection = canvas2d()[1];
     this.light = canvas2d()[1];
     this.clouds = canvas2d()[1];
     this.dissolve = canvas2d()[1];
@@ -445,7 +448,7 @@ export class WorldEngine {
     this.canvas.height = this.H;
     this.canvas.style.width = `${this.W * scale}px`;
     this.canvas.style.height = `${this.H * scale}px`;
-    for (const ctx of [this.world, this.actors, this.mask, this.light, this.clouds, this.dissolve]) {
+    for (const ctx of [this.world, this.actors, this.mask, this.light, this.clouds, this.dissolve, this.reflection]) {
       ctx.canvas.width = this.W;
       ctx.canvas.height = this.H;
       ctx.imageSmoothingEnabled = false;
@@ -1017,15 +1020,21 @@ export class WorldEngine {
     const rough = 0.6 + Math.abs(m.wind) * 1.2 + m.rain * 0.8;
     ctx.fillStyle = css(multiply(m.water, m.ambient));
     ctx.fillRect(0, waterTop, W, depth);
-    // Mirror the scene row by row, with a sine wobble that grows with depth.
+    // Mirror the scene row by row, with a sine wobble that grows with depth. The rows are read from one
+    // snapshot: reading each row from the canvas being drawn on makes the browser copy the whole canvas
+    // every time, which made the lake take most of the frame on tall (phone) screens.
     const squash = Math.min(0.9, (waterTop - 1) / depth);
+    const mirror = this.reflection;
+    mirror.globalCompositeOperation = 'copy';
+    mirror.drawImage(this.canvas, 0, 0);
+    mirror.globalCompositeOperation = 'source-over';
     for (let i = 0; i < depth; i++) {
       const sy = waterTop - 1 - Math.floor(i * squash);
       if (sy < 0) break;
       const wave = frozen
         ? 0
         : Math.round(Math.sin(i * 0.55 + this.time * 2.4 + Math.sin(i * 0.13 + this.time) * 1.5) * Math.min(3, rough * (0.3 + i / 40)));
-      ctx.drawImage(this.canvas, 0, sy, W, 1, wave, waterTop + i, W, 1);
+      ctx.drawImage(mirror.canvas, 0, sy, W, 1, wave, waterTop + i, W, 1);
     }
     // Tint and depth fade
     const tint = multiply(frozen ? hex('#d6e8f4') : m.water, m.ambient);
