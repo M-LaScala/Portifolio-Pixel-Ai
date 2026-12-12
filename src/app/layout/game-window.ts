@@ -27,12 +27,12 @@ let nextId = 0;
   imports: [RouterLink, PixelIcon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section #panel class="window px-frame px-frame--wood" [class.is-expanded]="expanded()" [attr.aria-labelledby]="titleId">
+    <section #panel class="window" [class.is-expanded]="expanded()" [attr.aria-labelledby]="titleId">
       <header class="window__bar">
         <button type="button" class="window__grip" (click)="toggle()" [attr.aria-expanded]="expanded()" [attr.aria-label]="(expanded() ? 'common.collapsePanel' : 'common.expandPanel') | t">
           <span></span>
         </button>
-        <span class="window__icon"><app-icon [name]="icon()" [scale]="2" /></span>
+        <span class="window__seal"><app-icon [name]="icon()" [scale]="2" /></span>
         <h1 class="window__title" [id]="titleId">{{ title() }}</h1>
         <!-- Back to the world, leaving the hero where they stand (see WorldService). -->
         <a class="px-btn px-btn--icon px-btn--close px-btn--sm" routerLink="/" [state]="stay" [attr.aria-label]="'common.close' | t">

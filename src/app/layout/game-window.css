@@ -7,35 +7,80 @@
   width: min(640px, 47vw);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 0 0 rgba(0, 0, 0, 0.35);
+  /* A letter: ruled paper, an envelope flap with a wax seal on top and a torn bottom edge. */
+  --tear: 8px;
+  padding-bottom: var(--tear);
+  background:
+    /* Faint rules: the pages mix several text sizes, so they cannot line up with every line. */
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(90, 61, 42, 0.07) 27px 28px),
+    #fff6dc;
+  box-shadow:
+    inset 0 0 0 var(--px) var(--ink-soft),
+    calc(var(--px) * 3) calc(var(--px) * 3) 0 0 rgba(0, 0, 0, 0.35);
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat,
+    conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / calc(var(--tear) * 2) var(--tear) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat,
+    conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / calc(var(--tear) * 2) var(--tear) repeat-x;
   animation: window-in 0.32s steps(5);
 }
 
 .window__bar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px 8px 12px;
+  gap: 12px;
+  padding: 10px 12px 6px 14px;
   background: var(--parchment-2);
-  border-bottom: var(--px) solid var(--parchment-3);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--ink-soft), inset calc(var(--px) * -1) 0 0 0 var(--ink-soft);
 }
 
-.window__icon {
+/* The envelope flap folding down over the letter. */
+.window__bar::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 34px;
+  background: var(--ink-soft);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+}
+
+.window__bar::before {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: var(--px);
+  right: var(--px);
+  height: calc(34px - var(--px) * 1.5);
+  background: var(--parchment-2);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The page's icon pressed into a red wax seal. */
+.window__seal {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  background: var(--slate-solid);
-  box-shadow: inset 0 0 0 2px var(--ink);
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: var(--berry);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  box-shadow: inset 0 0 0 3px var(--berry-dark), inset 3px 3px 0 3px rgba(255, 255, 255, 0.18);
 }
 
 .window__title {
   flex: 1;
-  font-family: var(--font-display);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .window__grip {
@@ -45,7 +90,7 @@
 .window__body {
   flex: 1;
   overflow-y: auto;
-  padding: 18px clamp(14px, 2.4vw, 26px) 26px;
+  padding: 46px clamp(14px, 2.4vw, 26px) 26px;
   overscroll-behavior: contain;
   outline: none;
 }
@@ -100,9 +145,13 @@
     box-shadow: 0 2px 0 var(--parchment-3);
   }
 
-  .window__icon {
-    width: 34px;
-    height: 34px;
+  .window__seal {
+    width: 38px;
+    height: 38px;
+  }
+
+  .window__title {
+    font-size: 17px;
   }
 
   @keyframes sheet-in {
