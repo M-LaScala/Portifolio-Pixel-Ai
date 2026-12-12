@@ -18,7 +18,8 @@ let nextId = 0;
 
 /**
  * The parchment "game window" that holds each page. On desktop it docks to the right of the world;
- * on phones/tablets it becomes a bottom sheet. It tells the world how much of the screen it covers,
+ * on phones/tablets it fills the screen between the HUD and the hotbar, and its grip folds it down to
+ * the bottom half to see the map. It tells the world how much of the screen it covers,
  * so the camera keeps the hero and the landmark in view.
  */
 @Component({
@@ -51,7 +52,8 @@ export class GameWindow {
 
   protected readonly titleId = `window-title-${++nextId}`;
   protected readonly stay = { stay: true };
-  protected readonly expanded = signal(false);
+  /** Phones: open full height, since the content matters more there than the map. */
+  protected readonly expanded = signal(true);
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly world = inject(WorldService);
 
