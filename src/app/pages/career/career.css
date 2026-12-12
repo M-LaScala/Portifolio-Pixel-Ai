@@ -29,41 +29,81 @@
   color: var(--slate-muted);
 }
 
-/* Tabs */
-.tabs {
+/* The monument: the statue beside its bronze plaque */
+.monument {
   display: flex;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 16px;
   margin-bottom: 16px;
-  border-bottom: var(--px) solid var(--ink-soft);
 }
 
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: calc(var(--px) * -1);
-  padding: 8px 14px 9px;
-  font-family: var(--font-display);
-  font-size: var(--fs-caps);
-  text-transform: uppercase;
-  background: var(--parchment-3);
-  border: 0;
-  box-shadow: inset 0 0 0 var(--px) var(--ink-soft);
-  opacity: 0.75;
+.monument__statue {
+  flex: none;
 }
 
-.tab.is-on {
-  background: var(--parchment);
-  opacity: 1;
+.monument__plaque {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  color: #f3dcae;
+  text-align: center;
+  background: #7a4e2a;
   box-shadow:
-    inset var(--px) var(--px) 0 0 var(--ink-soft),
-    inset calc(var(--px) * -1) 0 0 0 var(--ink-soft);
+    inset 0 0 0 var(--px) var(--ink),
+    inset 0 0 0 calc(var(--px) * 2) #b07a3e,
+    inset 0 calc(var(--px) * -4) 0 0 #4e3020;
+}
+
+.monument__plaque p {
+  margin: 0;
+}
+
+.monument__name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: #ffe9b8;
+  text-transform: uppercase;
+}
+
+.monument__role,
+.monument__since {
+  font-size: var(--fs-sm);
+}
+
+.monument__epigraph {
+  margin-top: 6px !important;
+  font-size: var(--fs-sm);
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.journey__title {
+  margin-bottom: 4px;
+}
+
+.journey__hint {
+  margin: 0 0 12px;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
 }
 
 /* Quests */
 .quests {
   display: grid;
   gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "Step 3 of the pedestal": the newest job sits on top */
+.quest__step {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--fs-caps);
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 .quest {
@@ -226,91 +266,11 @@
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 
-/* Inventory */
-.inventory {
-  display: grid;
-  gap: 18px;
-}
-
-.inventory .px-heading {
-  margin-bottom: 10px;
-}
-
-.hint {
-  margin: -4px 0 10px;
-  font-size: var(--fs-sm);
-  color: var(--ink-soft);
-}
-
-.equipped {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.equipped__slot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 64px;
-  padding: 8px;
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-size: var(--fs-caps);
-  line-height: 1.4;
-  text-align: center;
-  color: var(--gold-light);
-  background: var(--slate-solid);
-  box-shadow:
-    inset 0 0 0 var(--px) var(--ink),
-    inset 0 0 0 calc(var(--px) * 2) var(--gold-dark);
-}
-
-.equipped__glow {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 240, 176, 0.28) 50%, transparent 60%);
-  background-size: 300% 100%;
-  animation: shine 3s steps(12) infinite;
-}
-
-.items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
-  padding: 5px 10px 6px;
-  font-size: var(--fs-sm);
-  background: var(--parchment-2);
-  box-shadow:
-    inset 0 0 0 var(--px) var(--ink-soft),
-    inset 0 calc(var(--px) * -2) 0 0 var(--parchment-3);
-  transition: transform var(--step-fast) steps(2);
-}
-
-.item:hover {
-  transform: translateY(-2px);
-  background: var(--gold-light);
-}
-
-@keyframes shine {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
 
 @media (max-width: 560px) {
+  .monument__statue {
+    display: none;
+  }
   .summary {
     grid-template-columns: repeat(2, 1fr);
   }

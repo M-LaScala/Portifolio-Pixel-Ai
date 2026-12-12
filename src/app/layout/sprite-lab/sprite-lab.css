@@ -3,12 +3,13 @@
   gap: 16px;
 }
 
-.lead {
-  font-size: var(--fs-sm);
-  color: var(--ink-soft);
-}
-
 .toolbar {
+  /* Stays in view while the sprites scroll under it; -2px covers the panel's top padding. */
+  position: sticky;
+  top: -2px;
+  z-index: 1;
+  padding: 8px 0 6px;
+  background: var(--parchment);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -80,7 +81,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -134,4 +135,12 @@
 
 .card .px-btn {
   justify-self: start;
+}
+
+/* On phones the season buttons wrap to two rows: let the toolbar scroll away instead of covering the cards. */
+@media (max-width: 480px) {
+  .toolbar {
+    position: static;
+    padding: 0;
+  }
 }

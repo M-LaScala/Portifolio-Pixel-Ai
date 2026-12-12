@@ -1,4 +1,14 @@
-<app-game-window [title]="'career.title' | t" icon="sword">
+<app-game-window [title]="'career.title' | t" icon="statue">
+  <header class="monument">
+    <app-icon class="monument__statue" name="landmark.statue" [scale]="2" />
+    <div class="monument__plaque">
+      <p class="monument__name">{{ profile.name }}</p>
+      <p class="monument__role">{{ i18n.pick(profile.role) }}</p>
+      <p class="monument__since">{{ 'career.since' | t: { date: i18n.monthYear(profile.careerStart) } }}</p>
+      <p class="monument__epigraph">{{ 'career.epigraph' | t }}</p>
+    </div>
+  </header>
+
   <div class="summary">
     <div>
       <strong>{{ years }}+</strong>
@@ -18,43 +28,15 @@
     </div>
   </div>
 
-  <div class="tabs" role="tablist" (keydown)="onTabKey($event)">
-    <button
-      type="button"
-      role="tab"
-      id="tab-quests"
-      class="tab"
-      [class.is-on]="tab() === 'quests'"
-      [attr.aria-selected]="tab() === 'quests'"
-      [attr.tabindex]="tab() === 'quests' ? 0 : -1"
-      aria-controls="panel-quests"
-      (click)="select('quests')"
-    >
-      <app-icon name="scroll" [scale]="2" />
-      {{ 'career.tabs.quests' | t }}
-    </button>
-    <button
-      type="button"
-      role="tab"
-      id="tab-inventory"
-      class="tab"
-      [class.is-on]="tab() === 'inventory'"
-      [attr.aria-selected]="tab() === 'inventory'"
-      [attr.tabindex]="tab() === 'inventory' ? 0 : -1"
-      aria-controls="panel-inventory"
-      (click)="select('inventory')"
-    >
-      <app-icon name="briefcase" [scale]="2" />
-      {{ 'career.tabs.inventory' | t }}
-    </button>
-  </div>
-
-  @if (tab() === 'quests') {
-    <div class="quests px-stagger" role="tabpanel" id="panel-quests" aria-labelledby="tab-quests">
-      @for (quest of quests; track quest.id) {
-        @let active = !quest.end;
-        @let expanded = open() === quest.id;
+  <h2 class="px-heading journey__title">{{ 'career.journey' | t }}</h2>
+  <p class="journey__hint">{{ 'career.journeyHint' | t }}</p>
+  <ol class="quests px-stagger">
+    @for (quest of quests; track quest.id) {
+      @let active = !quest.end;
+      @let expanded = open() === quest.id;
+      <li>
         <article class="quest" [class.is-active]="active">
+          <p class="quest__step">{{ 'career.step' | t: { n: quests.length - $index } }}</p>
           <header class="quest__head">
             <span class="quest__badge" [class.is-active]="active">
               <app-icon [name]="active ? 'sword' : 'check'" [scale]="active ? 1 : 2" />
@@ -97,50 +79,21 @@
                   <li>
                     <app-icon name="check" [scale]="1" />
                     <span>{{ i18n.pick(o) }}</span>
-                  </li>
-                }
-              </ul>
-            }
-          } @else {
-            <p class="quest__empty">{{ 'career.emptyQuest' | t }}</p>
+                </li>
+              }
+            </ul>
           }
+        } @else {
+          <p class="quest__empty">{{ 'career.emptyQuest' | t }}</p>
+        }
 
-          <div class="quest__stack" [attr.aria-label]="'career.equipment' | t">
-            @for (s of quest.stack; track s) {
-              <span class="tag">{{ s }}</span>
-            }
-          </div>
-        </article>
-      }
-    </div>
-  } @else {
-    <div class="inventory px-stagger" role="tabpanel" id="panel-inventory" aria-labelledby="tab-inventory">
-      <section>
-        <h2 class="px-heading">{{ 'career.equipped' | t }}</h2>
-        <p class="hint">{{ 'career.equippedHint' | t }}</p>
-        <ul class="equipped">
-          @for (item of equipped; track $index) {
-            <li class="equipped__slot">
-              <span class="equipped__glow" aria-hidden="true"></span>
-              <span>{{ skillName(item) }}</span>
-            </li>
+        <div class="quest__stack" [attr.aria-label]="'career.equipment' | t">
+          @for (s of quest.stack; track s) {
+            <span class="tag">{{ s }}</span>
           }
-        </ul>
-      </section>
-
-      @for (cat of categories; track cat) {
-        <section>
-          <h2 class="px-heading">
-            <app-icon [name]="categoryIcon[cat]" [scale]="2" />
-            {{ i18n.dict().career.categories[cat] }}
-          </h2>
-          <ul class="items">
-            @for (skill of skills[cat]; track $index) {
-              <li class="item">{{ skillName(skill) }}</li>
-            }
-          </ul>
-        </section>
-      }
-    </div>
-  }
+        </div>
+      </article>
+      </li>
+    }
+  </ol>
 </app-game-window>

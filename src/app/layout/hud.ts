@@ -11,7 +11,7 @@ import { UiService } from '../core/ui/ui.service';
 import { WorldService } from '../game/world/world.service';
 import { PixelIcon } from '../shared/pixel-icon';
 
-/** Top bar: brand, the in-game calendar/forecast, language and the settings gear. */
+/** Top bar: brand, the in-game calendar/forecast, a letter to write to Matheus, language and the settings gear. */
 @Component({
   selector: 'app-hud',
   imports: [RouterLink, PixelIcon, TranslatePipe],
@@ -38,6 +38,9 @@ import { PixelIcon } from '../shared/pixel-icon';
             <small>{{ 'hud.year' | t: { year: year } }} · {{ weatherName() }}</small>
           </span>
         </button>
+        <a class="tool" routerLink="/contact" [class.is-active]="world.location() === 'contact'" [attr.aria-current]="world.location() === 'contact' ? 'page' : null" [attr.aria-label]="'hud.contact' | t" [attr.title]="'hud.contact' | t" (click)="goContact($event)">
+          <app-icon name="letter" [scale]="2" />
+        </a>
         <button type="button" class="tool" (click)="toggleLang()" [attr.aria-label]="'hud.language' | t">
           <app-icon class="tool__globe" name="globe" [scale]="2" />
           <span class="tool__lang">{{ i18n.lang() === 'pt' ? 'PT' : 'EN' }}</span>
@@ -59,7 +62,7 @@ export class Hud {
   protected readonly achievements = inject(AchievementsService);
   private readonly audio = inject(AudioService);
   protected readonly i18n = inject(I18nService);
-  private readonly world = inject(WorldService);
+  protected readonly world = inject(WorldService);
 
   /** Calendar day of the in-game season (1–28), derived from today's date. */
   protected readonly day = (() => {
@@ -82,6 +85,15 @@ export class Hud {
     if (this.world.location() === 'home') {
       event.preventDefault();
       this.world.goTo('home');
+    }
+  }
+
+  protected goContact(event: MouseEvent): void {
+    this.audio.play('click');
+    // Already at the mailbox: the router ignores the same URL, so walk back there here.
+    if (this.world.location() === 'contact') {
+      event.preventDefault();
+      this.world.goTo('contact');
     }
   }
 

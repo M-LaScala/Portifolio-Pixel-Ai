@@ -48,6 +48,30 @@
       </ul>
     </section>
 
+    <section class="inventory">
+      <h3 class="px-heading">{{ 'about.inventory' | t }}</h3>
+      <p class="hint">{{ 'about.equippedHint' | t }}</p>
+      <ul class="equipped" [attr.aria-label]="'about.equipped' | t">
+        @for (item of equipped; track $index) {
+          <li class="equipped__slot">
+            <span class="equipped__glow" aria-hidden="true"></span>
+            <span>{{ skillName(item) }}</span>
+          </li>
+        }
+      </ul>
+      @for (cat of categories; track cat) {
+        <h4 class="inventory__bag">
+          <app-icon [name]="categoryIcon[cat]" [scale]="2" />
+          {{ i18n.dict().about.categories[cat] }}
+        </h4>
+        <ul class="items">
+          @for (skill of skills[cat]; track $index) {
+            <li class="item">{{ skillName(skill) }}</li>
+          }
+        </ul>
+      }
+    </section>
+
     <section>
       <h3 class="px-heading">{{ 'about.education' | t }}</h3>
       <ul class="entries">

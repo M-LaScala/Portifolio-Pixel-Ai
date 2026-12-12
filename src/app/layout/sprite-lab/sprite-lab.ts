@@ -7,18 +7,17 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { SEASON_TOKENS } from '../../game/sprites/palettes';
 import { SpriteRegistry } from '../../game/sprites/sprite-registry.service';
 import { SpriteGroup } from '../../game/sprites/sprite.model';
-import { GameWindow } from '../../layout/game-window';
 import { PixelIcon } from '../../shared/pixel-icon';
 
 const GROUPS: SpriteGroup[] = ['hero', 'landmark', 'prop', 'critter', 'tree', 'icon'];
 
 /**
- * Developer/artist tool: every sprite rendered with each season's palette, exportable as PNG.
- * Redraw an exported PNG and register it in public/assets/sprites/overrides.json to replace it.
+ * Every sprite rendered with each season's palette, exportable as PNG; shown in the Sprites tab of the
+ * settings. Redraw an exported PNG and register it in public/assets/sprites/overrides.json to replace it.
  */
 @Component({
   selector: 'app-sprite-lab',
-  imports: [GameWindow, PixelIcon, TranslatePipe],
+  imports: [PixelIcon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sprite-lab.html',
   styleUrl: './sprite-lab.css'
@@ -31,7 +30,7 @@ export class SpriteLab {
   protected readonly seasons = SEASONS;
   protected readonly seasonIcon = SEASON_ICON;
   protected readonly season = signal<Season>(this.atmosphere.season());
-  protected readonly zoom = signal(3);
+  protected readonly zoom = signal(2);
   protected readonly tokens = computed(() => Object.entries(SEASON_TOKENS[this.season()]));
 
   protected readonly groups = computed(() => {

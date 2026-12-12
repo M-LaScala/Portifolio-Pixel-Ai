@@ -12,7 +12,8 @@ export const en: Dictionary = {
     skip: 'Skip to content',
     home: 'Home',
     about: 'About',
-    career: 'Career',
+    career: 'Journey',
+    projects: 'Projects',
     contact: 'Contact',
     cv: 'Resume',
     shortcut: 'Shortcut: key {{key}}'
@@ -20,11 +21,11 @@ export const en: Dictionary = {
   pages: {
     home: 'Home',
     about: 'About me',
-    career: 'Career',
+    career: 'Journey',
+    projects: 'Projects',
     contact: 'Contact',
     cv: 'Resume',
     notFound: 'Page not found',
-    lab: 'Sprite Lab',
     cave: 'Cave'
   },
   common: {
@@ -45,7 +46,8 @@ export const en: Dictionary = {
     year: 'Year {{year}}',
     settings: 'Settings',
     settingsNew: 'Settings (new achievement)',
-    language: 'Change language'
+    language: 'Change language',
+    contact: 'Write a letter (contact)'
   },
   settings: {
     title: 'Settings',
@@ -66,8 +68,7 @@ export const en: Dictionary = {
     access: 'Accessibility',
     motion: 'Reduced motion',
     motionHint: 'Less animation, a camera that does not glide and instant travel. Follows your system setting until you change it here.',
-    spritesLead: 'Every visual in the game is drawn in code, pixel by pixel: {{n}} sprites in all. The Sprite Lab shows each one in every season, with zoom and the colour palette.',
-    openLab: 'Open the Sprite Lab'
+    spritesLead: 'Every visual in the game is drawn in code, pixel by pixel: {{n}} sprites in all. See each one in every season, zoom in and export it as PNG.'
   },
   atmosphere: {
     time: {
@@ -121,11 +122,12 @@ export const en: Dictionary = {
     dialogue: [
       "Hi, traveler! I'm Matheus, a back-end developer specialized in C#/.NET, REST APIs and Oracle PL/SQL.",
       "Today's almanac says {{forecast}}. Come back another day: the world changes on every visit.",
-      'The cabin holds my story, the quest board tells my career and the chest... well, the chest holds my resume.'
+      'The house holds my character sheet, the statue in the square tells my journey and the quest board shows my projects.',
+      'And the chest... well, the chest holds my resume. If you want to reach me, the mailbox is by the garden gate.'
     ],
     dialogueNext: 'Next line',
     lostHint: 'If you get lost, use the navigation below to find your way.',
-    dialogueAgain: 'Back again, traveler? Pick a path: my journey, my resume or a letter.',
+    dialogueAgain: 'Back again, traveler? Pick a path: my journey, my projects or my resume.',
     talk: 'Talk to Matheus',
     closeDialogue: 'End conversation',
     stats: {
@@ -153,17 +155,29 @@ export const en: Dictionary = {
     since: 'On the road since {{date}}',
     bio: 'Backstory',
     specialties: 'Specialties',
+    inventory: 'Inventory',
+    equipped: 'Equipped',
+    equippedHint: 'The main build: what I use every day. Below, the rest of the backpack.',
+    categories: {
+      backend: 'Back-end',
+      frontend: 'Front-end',
+      databases: 'Databases',
+      devops: 'DevOps & deployment',
+      architecture: 'Architecture & best practices',
+      methods: 'Methodologies & tools'
+    },
     education: 'Academy',
     certifications: 'Real-life achievements',
     languages: 'Languages',
     credits: 'Built with Angular and procedural pixel art.'
   },
   career: {
-    title: 'Quest log',
-    tabs: {
-      quests: 'Quests',
-      inventory: 'Inventory'
-    },
+    title: 'Journey monument',
+    since: 'Developer since {{date}}',
+    epigraph: 'Raised one finished quest at a time, one step at a time.',
+    journey: 'Steps of the journey',
+    journeyHint: 'From the top of the pedestal to its base: from the current quest to the first.',
+    step: 'Step {{n}}',
     status: {
       active: 'In progress',
       done: 'Completed'
@@ -177,22 +191,24 @@ export const en: Dictionary = {
       onsite: 'On-site'
     },
     emptyQuest: 'Freshly started quest — the log for this journey is being written right now.',
-    equipped: 'Equipped',
-    equippedHint: 'The main build: what I use every day.',
     stats: {
       years: 'years of XP',
       companies: 'companies',
       goLives: 'go-lives',
       deliveries: 'deliveries'
-    },
-    categories: {
-      backend: 'Back-end',
-      frontend: 'Front-end',
-      databases: 'Databases',
-      devops: 'DevOps & deployment',
-      architecture: 'Architecture & best practices',
-      methods: 'Methodologies & tools'
     }
+  },
+  projects: {
+    title: 'Quest board',
+    lead: 'Side quests I took on my own, pinned to the village board.',
+    status: {
+      active: 'In progress',
+      done: 'Completed'
+    },
+    stack: 'Tools used',
+    code: 'Code',
+    demo: 'See it live',
+    more: 'New quests will be pinned here soon.'
   },
   contact: {
     title: 'Village post office',
@@ -271,8 +287,6 @@ export const en: Dictionary = {
     }
   },
   lab: {
-    title: 'Sprite Lab',
-    lead: 'Every sprite in the world, rendered with each season palette. Export a PNG, redraw it in your favourite editor and register the file in public/assets/sprites/overrides.json.',
     season: 'Season',
     zoom: 'Zoom',
     export: 'PNG',

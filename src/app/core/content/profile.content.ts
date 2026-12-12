@@ -35,6 +35,17 @@ export interface Training {
   icon: 'cap' | 'scroll' | 'globe';
 }
 
+export interface Project {
+  id: string;
+  name: string;
+  status: 'active' | 'done';
+  summary: Localized;
+  stack: string[];
+  /** Source code and live demo, when public. */
+  repo?: string;
+  demo?: string;
+}
+
 export interface Certification {
   title: string;
   issuer: string;
@@ -194,6 +205,34 @@ export const CERTIFICATIONS: Certification[] = [
   { title: 'Cambridge Linguaskill — B2', issuer: 'Cambridge', date: '2026-07' },
   { title: 'Foundational C# with Microsoft', issuer: 'freeCodeCamp', date: '2023-09' },
   { title: 'Scrum Foundation Professional Certificate (SFPC™)', issuer: 'CertiProf', date: '2022-08' }
+];
+
+/**
+ * Side projects, pinned on the quest board. Newest first.
+ * TODO(Matheus): textos provisórios — trocar pelo resumo, stack e links finais de cada projeto.
+ */
+export const PROJECTS: Project[] = [
+  {
+    id: 'pixel-portfolio',
+    name: 'Portfólio Pixel',
+    status: 'active',
+    summary: {
+      pt: 'Este site: um mundo em pixel art que muda de estação, hora e clima a cada visita, onde o currículo vira uma jornada para explorar.',
+      en: 'This site: a pixel-art world that changes season, time and weather on every visit, where the résumé becomes a journey to explore.'
+    },
+    stack: ['Angular', 'TypeScript', 'Canvas 2D', 'Pixel art'],
+    repo: 'https://github.com/M-LaScala/Portifolio-Pixel-Ai'
+  },
+  {
+    id: 'pomodoro',
+    name: 'Pomodoro',
+    status: 'done',
+    summary: {
+      pt: 'Aplicativo de pomodoro para organizar ciclos de foco e pausa. (Descrição provisória — detalhes em breve.)',
+      en: 'A pomodoro app to organize focus and break cycles. (Placeholder description — details soon.)'
+    },
+    stack: []
+  }
 ];
 
 export type SkillName = string | Localized;

@@ -19,12 +19,15 @@ interface Slot {
 const SLOTS: Slot[] = [
   { id: 'home', key: '1', icon: 'campfire', label: 'nav.home', link: '/' },
   { id: 'about', key: '2', icon: 'matheus', label: 'nav.about', link: '/' + LOCATIONS.about.route },
-  { id: 'career', key: '3', icon: 'sword', label: 'nav.career', link: '/' + LOCATIONS.career.route },
-  { id: 'contact', key: '4', icon: 'letter', label: 'nav.contact', link: '/' + LOCATIONS.contact.route },
+  { id: 'career', key: '3', icon: 'statue', label: 'nav.career', link: '/' + LOCATIONS.career.route },
+  { id: 'projects', key: '4', icon: 'sword', label: 'nav.projects', link: '/' + LOCATIONS.projects.route },
   { id: 'cv', key: '5', icon: 'chest', label: 'nav.cv', link: '/' + LOCATIONS.cv.route }
 ];
 
-/** Main navigation, styled as a game hotbar. Number keys 1–5 jump between slots. */
+/**
+ * Main navigation, styled as a game hotbar: the chapters of the story, west to east.
+ * Number keys 1–5 jump between slots. The mailbox (contact) is not a chapter: it lives on the map and in the HUD.
+ */
 @Component({
   selector: 'app-hotbar',
   imports: [RouterLink, PixelIcon, TranslatePipe],

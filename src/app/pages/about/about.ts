@@ -1,5 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { CERTIFICATIONS, PROFILE, TRAINING, levelProgress, yearsOfExperience } from '../../core/content/profile.content';
+import {
+  CERTIFICATIONS,
+  EQUIPPED,
+  PROFILE,
+  SKILLS,
+  SKILL_CATEGORY_ICON,
+  SkillCategory,
+  SkillName,
+  TRAINING,
+  levelProgress,
+  yearsOfExperience
+} from '../../core/content/profile.content';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { GameWindow } from '../../layout/game-window';
@@ -7,7 +18,7 @@ import { PixelIcon } from '../../shared/pixel-icon';
 
 const SPECIALTY_ICONS = ['gear', 'blueprint', 'database', 'rocket'];
 
-/** "Character sheet": bio, specialties, education, certifications and languages. */
+/** "Character sheet" inside the cabin: bio, specialties, the skill inventory, education, certifications and languages. */
 @Component({
   selector: 'app-about',
   imports: [GameWindow, PixelIcon, TranslatePipe],
@@ -23,6 +34,14 @@ export class About {
   protected readonly level = yearsOfExperience();
   protected readonly xp = Math.round(levelProgress() * 100);
   protected readonly specialtyIcons = SPECIALTY_ICONS;
+  protected readonly equipped = EQUIPPED;
+  protected readonly categories = Object.keys(SKILLS) as SkillCategory[];
+  protected readonly skills = SKILLS;
+  protected readonly categoryIcon = SKILL_CATEGORY_ICON;
+
+  protected skillName(skill: SkillName): string {
+    return typeof skill === 'string' ? skill : this.i18n.pick(skill);
+  }
 
   protected period(start: string, end: string): string {
     const a = this.i18n.monthYear(start);

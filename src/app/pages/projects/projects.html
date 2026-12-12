@@ -1,0 +1,48 @@
+<app-game-window [title]="'projects.title' | t" icon="sword">
+  <p class="lead">{{ 'projects.lead' | t }}</p>
+
+  <ul class="board px-stagger">
+    @for (project of projects; track project.id) {
+      @let active = project.status === 'active';
+      <li class="note" [class.is-active]="active">
+        <span class="note__pin" aria-hidden="true"></span>
+        <header class="note__head">
+          <h2 class="note__name">{{ project.name }}</h2>
+          <span class="px-chip" [class.px-chip--gold]="active">
+            {{ (active ? 'projects.status.active' : 'projects.status.done') | t }}
+          </span>
+        </header>
+        <p class="note__summary">{{ i18n.pick(project.summary) }}</p>
+
+        @if (project.stack.length) {
+          <div class="note__stack" [attr.aria-label]="'projects.stack' | t">
+            @for (s of project.stack; track s) {
+              <span class="tag">{{ s }}</span>
+            }
+          </div>
+        }
+
+        @if (project.repo || project.demo) {
+          <div class="note__links">
+            @if (project.repo) {
+              <a class="px-btn px-btn--paper px-btn--sm" [href]="project.repo" target="_blank" rel="noopener">
+                <app-icon name="github" [scale]="2" />
+                {{ 'projects.code' | t }}
+                <span class="sr-only">{{ 'common.newTab' | t }}</span>
+              </a>
+            }
+            @if (project.demo) {
+              <a class="px-btn px-btn--leaf px-btn--sm" [href]="project.demo" target="_blank" rel="noopener">
+                <app-icon name="external" [scale]="2" />
+                {{ 'projects.demo' | t }}
+                <span class="sr-only">{{ 'common.newTab' | t }}</span>
+              </a>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+
+  <p class="more">{{ 'projects.more' | t }}</p>
+</app-game-window>

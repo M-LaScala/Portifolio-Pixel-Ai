@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
 import { AchievementsService } from '../core/achievements/achievements.service';
 import { AudioService, VolumeChannel } from '../core/audio/audio.service';
 import { TranslationKey } from '../core/i18n/i18n.service';
@@ -10,6 +9,7 @@ import { WorldService } from '../game/world/world.service';
 import { PixelIcon } from '../shared/pixel-icon';
 import { PixelModal } from '../shared/pixel-modal';
 import { AchievementsList } from './achievements-list';
+import { SpriteLab } from './sprite-lab/sprite-lab';
 
 interface TabDef {
   id: SettingsTab;
@@ -30,13 +30,13 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
   { id: 'ambience', label: 'settings.volume.ambience' }
 ];
 
-/** Settings, opened from the gear in the HUD: sound and accessibility, achievements, the Sprite Lab. */
+/** Settings, opened from the gear in the HUD: sound and accessibility, achievements, the Sprite Lab (in place). */
 @Component({
   selector: 'app-settings',
-  imports: [PixelModal, PixelIcon, TranslatePipe, AchievementsList, RouterLink],
+  imports: [PixelModal, PixelIcon, TranslatePipe, AchievementsList, SpriteLab],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-pixel-modal [title]="'settings.title' | t" icon="gear" (closed)="ui.close()">
+    <app-pixel-modal [title]="'settings.title' | t" icon="gear" [fixed]="true" (closed)="ui.close()">
       <div class="tabs" role="tablist" [attr.aria-label]="'settings.title' | t" (keydown)="onTabKey($event)">
         @for (tab of tabs; track tab.id) {
           @let on = ui.settingsTab() === tab.id;
@@ -61,7 +61,7 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
         }
       </div>
 
-      <div class="panel" role="tabpanel" [id]="'settings-panel-' + ui.settingsTab()" [attr.aria-labelledby]="'settings-tab-' + ui.settingsTab()">
+      <div #panel class="panel" role="tabpanel" [id]="'settings-panel-' + ui.settingsTab()" [attr.aria-labelledby]="'settings-tab-' + ui.settingsTab()">
         @switch (ui.settingsTab()) {
           @case ('general') {
             <h3 class="px-heading">{{ 'settings.sound' | t }}</h3>
@@ -106,10 +106,12 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
           }
           @case ('sprites') {
             <p class="lead">{{ 'settings.spritesLead' | t: { n: spriteCount } }}</p>
-            <a class="px-btn px-btn--leaf" routerLink="/sprite-lab" (click)="ui.close()">
-              <app-icon name="gamepad" [scale]="2" />
-              {{ 'settings.openLab' | t }}
-            </a>
+            <!-- The lab bakes every sprite in every season: loaded only when this tab opens. -->
+            @defer (on immediate) {
+              <app-sprite-lab />
+            } @placeholder {
+              <p class="hint">…</p>
+            }
           }
         }
       </div>
@@ -117,6 +119,7 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
   `,
   styles: `
     .tabs {
+      flex: none;
       display: flex;
       gap: 6px;
       margin-bottom: 14px;
@@ -161,13 +164,19 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
       background: var(--gold);
       box-shadow: 0 0 0 2px var(--ink);
     }
+    /* The window keeps one size for every tab; only the panel under the tabs scrolls. */
     .panel {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      /* Room for focus outlines inside the scroll box. */
+      margin: 0 -6px;
+      padding: 2px 6px 8px;
       display: grid;
       align-content: start;
       gap: 10px;
       justify-items: start;
-      /* Keeps the window from jumping when switching to a shorter tab. */
-      min-height: min(330px, 52vh);
     }
     .panel > * {
       justify-self: stretch;
@@ -242,10 +251,13 @@ export class Settings {
   protected readonly tabs = TABS;
   protected readonly channels = CHANNELS;
   protected readonly spriteCount = inject(SpriteRegistry).list().length;
+  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
 
   protected select(tab: SettingsTab): void {
     if (this.ui.settingsTab() === tab) return;
     this.ui.settingsTab.set(tab);
+    // One scroll box serves every tab: each tab opens at its top.
+    this.panel().nativeElement.scrollTop = 0;
     this.audio.play('click');
   }
 
