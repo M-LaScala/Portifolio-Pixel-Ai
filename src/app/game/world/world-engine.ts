@@ -705,8 +705,8 @@ export class WorldEngine {
     if (Math.random() < flameRate * dt * 2) {
       for (let i = 0; i < 2; i++) {
         this.particles.emit({
-          x: fireX + (Math.random() - 0.5) * 9,
-          y: -4,
+          x: fireX + (Math.random() - 0.5) * 8,
+          y: -6,
           vx: (Math.random() - 0.5) * 4,
           vy: -16 - Math.random() * 16,
           life: 0.35 + Math.random() * 0.45,
@@ -720,16 +720,16 @@ export class WorldEngine {
       }
     }
     if (Math.random() < dt * 3) {
-      this.particles.emit({ x: fireX + (Math.random() - 0.5) * 6, y: -8, vx: (Math.random() - 0.5) * 8, vy: -30, life: 1.4, color: '#ffd36b', glow: true, behind: true, sway: 10, shape: 'spark' });
+      this.particles.emit({ x: fireX + (Math.random() - 0.5) * 6, y: -11, vx: (Math.random() - 0.5) * 8, vy: -30, life: 1.4, color: '#ffd36b', glow: true, behind: true, sway: 10, shape: 'spark' });
     }
     if (Math.random() < dt * 5) {
-      this.particles.emit({ x: fireX, y: -14, vx: this.mood.wind * 6, vy: -10, life: 2.4, color: SMOKE[0], ramp: SMOKE, size: 2, behind: true, sway: 4 });
+      this.particles.emit({ x: fireX, y: -17, vx: this.mood.wind * 6, vy: -10, life: 2.4, color: SMOKE[0], ramp: SMOKE, size: 2, behind: true, sway: 4 });
     }
     // Chimney smoke while the hero is inside the cabin
     if (this.inside === 'about' && Math.random() < dt * (this.reduced ? 2 : 4)) {
       this.particles.emit({
-        x: LOCATIONS.about.x + 13 + (Math.random() - 0.5) * 2,
-        y: -48,
+        x: LOCATIONS.about.x - 25 + (Math.random() - 0.5) * 2,
+        y: -70,
         vx: 3 + this.mood.wind * 10,
         vy: -9,
         life: 3,
@@ -1166,7 +1166,7 @@ export class WorldEngine {
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
       if (item.sprite === 'prop.lamp' && box.x < this.W && box.x + box.w > 0) {
-        this.lights.push({ x: box.x + 5, y: box.y + 6, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
+        this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
       }
     });
   }
@@ -1188,8 +1188,9 @@ export class WorldEngine {
         this.lights.push({ x: cx, y: box.y + 2, r: 78, color: CAMPFIRE_LIGHT, power: flicker });
       }
       if (id === 'about') {
-        this.lights.push({ x: box.x + 16, y: box.y + 32, r: 26, color: WINDOW_LIGHT, power: 0.6 });
-        this.lights.push({ x: box.x + 44, y: box.y + 32, r: 26, color: WINDOW_LIGHT, power: 0.6 });
+        this.lights.push({ x: box.x + 21, y: box.y + 48, r: 28, color: WINDOW_LIGHT, power: 0.6 });
+        this.lights.push({ x: box.x + 62, y: box.y + 50, r: 26, color: WINDOW_LIGHT, power: 0.6 });
+        this.lights.push({ x: box.x + 58, y: box.y + 24, r: 18, color: WINDOW_LIGHT, power: 0.45 });
       }
       // Quest marker over places not visited yet this session
       if (!this.visited.has(id) && id !== 'home') {
