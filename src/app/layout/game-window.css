@@ -58,6 +58,7 @@
 }
 
 @media (max-width: 899px) {
+  /* Folded down by the grip: the bottom half, so the map shows above. */
   .window {
     top: 46vh;
     top: 46dvh;
