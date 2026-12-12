@@ -7,83 +7,6 @@
   pointer-events: auto;
 }
 
-/* ---------- Name plate ---------- */
-
-.plate {
-  position: fixed;
-  top: calc(var(--hud-h) + 18px);
-  left: clamp(12px, 4vw, 56px);
-  max-width: min(560px, 92vw);
-  color: var(--slate-text);
-  text-shadow: 3px 3px 0 rgba(13, 10, 20, 0.85);
-  outline: none;
-  animation: px-pop-in 0.4s steps(5);
-}
-
-.plate__kicker {
-  font-family: var(--font-display);
-  font-size: var(--fs-caps);
-  color: var(--gold-light);
-  letter-spacing: 0.1em;
-}
-
-.plate__name {
-  display: grid;
-  margin: 10px 0 12px;
-  font-family: var(--font-display);
-  font-size: clamp(26px, 4.6vw, 54px);
-  line-height: 1.12;
-  color: var(--gold);
-  text-shadow:
-    4px 4px 0 var(--berry-dark),
-    7px 7px 0 rgba(13, 10, 20, 0.85);
-}
-
-.plate__name span:last-child {
-  color: var(--slate-text);
-}
-
-.plate__role {
-  font-size: var(--fs-lg);
-}
-
-.plate__headline {
-  font-size: var(--fs-md);
-  color: var(--gold-light);
-}
-
-.plate__stats {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 8px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-  text-shadow: none;
-}
-
-.plate__stats li {
-  display: grid;
-  gap: 2px;
-  padding: 6px 10px 7px;
-  background: var(--slate);
-  box-shadow:
-    inset 0 0 0 2px var(--slate-light),
-    0 0 0 2px #0d0a14;
-}
-
-.plate__stats strong {
-  font-family: var(--font-display);
-  font-size: 13px;
-  color: var(--gold);
-}
-
-.plate__stats span {
-  font-size: var(--fs-xs);
-  line-height: 1.15;
-  color: var(--slate-muted);
-}
-
 /* ---------- Dialogue ---------- */
 
 .dialogue {
@@ -250,12 +173,6 @@
   }
 }
 
-@media (max-width: 1100px) {
-  .plate__stats {
-    grid-template-columns: repeat(2, minmax(0, auto));
-  }
-}
-
 @media (max-width: 900px) {
   .controls {
     display: none;
@@ -263,30 +180,6 @@
 }
 
 @media (max-width: 640px) {
-  .plate {
-    top: calc(var(--hud-h) + 8px);
-    left: 12px;
-    right: 12px;
-  }
-  .plate__name {
-    margin: 6px 0 6px;
-  }
-  .plate__role {
-    font-size: var(--fs-md);
-  }
-  .plate__headline {
-    font-size: var(--fs-sm);
-  }
-  .plate__stats {
-    gap: 6px;
-    margin-top: 10px;
-  }
-  .plate__stats li {
-    padding: 4px 8px 5px;
-  }
-  .plate__stats strong {
-    font-size: var(--fs-caps);
-  }
   .dialogue {
     left: 8px;
     width: calc(100vw - 16px);
@@ -305,11 +198,5 @@
   .dialogue__line {
     min-height: 5.8em;
     font-size: var(--fs-sm);
-  }
-}
-
-@media (max-height: 640px) and (min-width: 641px) {
-  .plate__stats {
-    display: none;
   }
 }

@@ -24,7 +24,8 @@ export const en: Dictionary = {
     contact: 'Contact',
     cv: 'Resume',
     notFound: 'Page not found',
-    lab: 'Sprite Lab'
+    lab: 'Sprite Lab',
+    cave: 'Cave'
   },
   common: {
     close: 'Close',
@@ -107,10 +108,15 @@ export const en: Dictionary = {
   },
   world: {
     enter: 'Enter',
-    label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to enter buildings.'
+    cave: 'Cave',
+    label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to enter buildings.',
+    billboard: {
+      lines: ['Interactive pixel art', 'portfolio'],
+      credit: 'made by'
+    }
   },
   home: {
-    kicker: 'Player 1 · Ready',
+    title: 'Matheus La Scala · Interactive pixel art portfolio',
     speaker: 'Matheus',
     dialogue: [
       "Hi, traveler! I'm Matheus, a back-end developer specialized in C#/.NET, REST APIs and Oracle PL/SQL.",
@@ -123,10 +129,7 @@ export const en: Dictionary = {
     talk: 'Talk to Matheus',
     closeDialogue: 'End conversation',
     stats: {
-      years: 'years of XP',
-      goLives: 'WMS go-lives',
-      deliveries: 'PL/SQL deliveries',
-      tef: 'TEF integration time'
+      years: 'years of XP'
     },
     controls: {
       title: 'Controls',
@@ -232,6 +235,11 @@ export const en: Dictionary = {
     },
     quickLook: 'Quick look',
     size: '{{n}} KB · PDF'
+  },
+  cave: {
+    soon: 'Coming soon',
+    text: 'A mini game is moving into this cave. Come back in a while, traveler!',
+    leave: 'Leave the cave'
   },
   notFound: {
     title: 'You fell into a cave!',

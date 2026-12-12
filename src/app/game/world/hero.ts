@@ -15,7 +15,7 @@ export interface HeroInput {
   left: boolean;
   right: boolean;
   run: boolean;
-  /** Held up / down: look at the sky / the river (only while standing still). */
+  /** Held up / down: look at the sky / the river (standing, walking or jumping). */
   up: boolean;
   down: boolean;
 }
@@ -65,10 +65,9 @@ export class Hero {
     return 'idle';
   }
 
-  /** -1 looking up, 1 looking down, 0 straight ahead. Only standing still: walking or jumping cancels it. */
+  /** -1 looking up, 1 looking down, 0 straight ahead. Walking keeps the gaze (the walk has look-up/down frames). */
   get gaze(): -1 | 0 | 1 {
-    const { up, down, left, right } = this.input;
-    if (!this.onGround || this.speed > 1 || this.target !== null || left || right) return 0;
+    const { up, down } = this.input;
     return up ? -1 : down ? 1 : 0;
   }
 
@@ -92,6 +91,7 @@ export class Hero {
   teleport(x: number, facing: 1 | -1 = this.facing): void {
     this.x = x;
     this.target = null;
+    this.speed = 0;
     this.facing = facing;
   }
 
@@ -105,8 +105,10 @@ export class Hero {
     } else if (this.target !== null) {
       const d = this.target - this.x;
       if (Math.abs(d) < 1) {
+        // Stop on the spot: easing the speed down here would slide a few pixels past the destination.
         this.x = this.target;
         this.target = null;
+        this.speed = 0;
         if (this.arrivalFacing) this.facing = this.arrivalFacing;
         events.arrived();
       } else {
@@ -158,7 +160,8 @@ export class Hero {
         return { sprite: `${this.skin}.${this.anim}`, frame: 0, head: HEAD_OFFSET.look[0] };
       case 'walk': {
         const frame = Math.floor(this.animTime * 9) % 4;
-        return { sprite: `${this.skin}.walk`, frame, head: HEAD_OFFSET.walk[frame] };
+        const look = this.gaze < 0 ? '-up' : this.gaze > 0 ? '-down' : '';
+        return { sprite: `${this.skin}.walk${look}`, frame, head: HEAD_OFFSET.walk[frame] };
       }
       default: {
         const frame = Math.floor(this.animTime * 2) % 2;

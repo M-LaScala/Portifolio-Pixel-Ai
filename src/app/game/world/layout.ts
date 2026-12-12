@@ -1,4 +1,5 @@
 import type { Season } from '../../core/atmosphere/atmosphere.model';
+import type { Lang } from '../../core/i18n/lang';
 import { mulberry32, pick, range } from '../engine/random';
 
 /**
@@ -6,7 +7,7 @@ import { mulberry32, pick, range } from '../engine/random';
  * negative y goes up). Move a landmark or add a tree here and the world updates — no other code needed.
  */
 
-export type LocationId = 'home' | 'about' | 'career' | 'contact' | 'cv';
+export type LocationId = 'home' | 'about' | 'career' | 'contact' | 'cv' | 'cave';
 
 export interface LocationDef {
   id: LocationId;
@@ -19,6 +20,10 @@ export interface LocationDef {
   standX: number;
   /** Interaction radius around standX for the "press E" prompt. */
   reach: number;
+  /** The hero goes inside (cabin, cave): he walks up to its entrance at `x` and disappears. */
+  enter?: boolean;
+  /** Vertical nudge of the sprite (positive = down, sinks it into the ground). */
+  dy?: number;
 }
 
 export const WORLD_WIDTH = 1180;
@@ -29,7 +34,7 @@ export const WORLD_PAD = 260;
 export const LOOP_X0 = -WORLD_PAD;
 export const LOOP_WIDTH = WORLD_WIDTH + WORLD_PAD * 2;
 
-/** A far plane (depth < 1) is pinned to the ground here, so the cave always stands behind the chest. */
+/** A far plane (depth < 1) is pinned to the ground here, so the forest behind the chest and the cave stays put. */
 const FAR_ANCHOR = 1060;
 
 /**
@@ -45,13 +50,18 @@ export function loopScreenX(x: number, camX: number, w: number, depth = 1): numb
 
 export const LOCATIONS: Record<LocationId, LocationDef> = {
   home: { id: 'home', route: '', sprite: 'landmark.campfire', x: 190, standX: 166, reach: 34 },
-  about: { id: 'about', route: 'about', sprite: 'landmark.cabin', x: 392, standX: 366, reach: 38 },
+  about: { id: 'about', route: 'about', sprite: 'landmark.cabin', x: 392, standX: 366, reach: 38, enter: true },
   career: { id: 'career', route: 'career', sprite: 'landmark.board', x: 604, standX: 576, reach: 34 },
   contact: { id: 'contact', route: 'contact', sprite: 'landmark.mailbox', x: 792, standX: 772, reach: 30 },
-  cv: { id: 'cv', route: 'cv', sprite: 'landmark.chest', x: 994, standX: 970, reach: 34 }
+  cv: { id: 'cv', route: 'cv', sprite: 'landmark.chest', x: 994, standX: 970, reach: 34 },
+  // Not in the hotbar: a place to find by walking (home of a future mini game).
+  cave: { id: 'cave', route: 'cave', sprite: 'landmark.cave', x: 1090, standX: 1072, reach: 30, enter: true, dy: 2 }
 };
 
-export const LOCATION_ORDER: readonly LocationId[] = ['home', 'about', 'career', 'contact', 'cv'];
+/** The places in the hotbar (and the ones the "explorer" achievement asks for). */
+export const MAIN_LOCATIONS: readonly LocationId[] = ['home', 'about', 'career', 'contact', 'cv'];
+/** Every place in the world, west to east. */
+export const LOCATION_ORDER: readonly LocationId[] = [...MAIN_LOCATIONS, 'cave'];
 
 /** Depth planes: `back` sits behind landmarks with slight parallax, `front` passes in front of the hero. */
 export type Plane = 'back' | 'main' | 'front';
@@ -62,6 +72,8 @@ export interface SceneryItem {
   plane: Plane;
   /** Only show in these seasons (all seasons when omitted). */
   seasons?: readonly Season[];
+  /** Only show in this language (things with writing on them). */
+  lang?: Lang;
   /** Mirror horizontally. */
   flip?: boolean;
   /** Vertical nudge (positive = down, e.g. to sink a rock into the ground). */
@@ -75,6 +87,10 @@ const FALLISH: readonly Season[] = ['autumn'];
 
 /** Hand-placed scenery around the landmarks. */
 export const SCENERY: readonly SceneryItem[] = [
+  // Billboard by the west end, just past the seam where the world loops
+  { sprite: 'prop.billboard.pt', x: -168, plane: 'main', lang: 'pt' },
+  { sprite: 'prop.billboard.en', x: -168, plane: 'main', lang: 'en' },
+  { sprite: 'prop.lamp', x: -112, plane: 'main' },
   // West woods
   { sprite: 'tree.pine.2', x: -40, plane: 'main', shake: true },
   { sprite: 'tree.oak.2', x: 34, plane: 'main', shake: true },
@@ -111,10 +127,9 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: 'tree.pine.2', x: 884, plane: 'main', shake: true },
   { sprite: 'prop.boulder.0', x: 922, plane: 'front', dy: 2 },
   { sprite: 'prop.mushrooms', x: 940, plane: 'main', seasons: ['autumn'] },
-  // Cave & chest (cv)
-  { sprite: 'landmark.cave', x: 1060, plane: 'back', dy: 2 },
-  { sprite: 'prop.boulder.1', x: 1112, plane: 'front', dy: 2 },
-  { sprite: 'tree.pine.0', x: 1146, plane: 'main', shake: true },
+  // Chest (cv) and the cave (a landmark of its own); the pine stands clear of the cave mouth
+  { sprite: 'prop.boulder.1', x: 1140, plane: 'front', dy: 2 },
+  { sprite: 'tree.pine.0', x: 1162, plane: 'main', shake: true },
   { sprite: 'tree.oak.2', x: 1212, plane: 'main', shake: true },
   { sprite: 'tree.pine.1', x: 1268, plane: 'main', shake: true },
   { sprite: 'tree.bush.2', x: 1300, plane: 'main', shake: true },

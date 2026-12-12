@@ -10,6 +10,7 @@ export type Sfx =
   | 'step'
   | 'splash'
   | 'chest'
+  | 'door'
   | 'meow'
   | 'thunder'
   | 'send'
@@ -176,6 +177,11 @@ export class AudioService {
         break;
       case 'chest':
         [0, 7, 12, 16, 19, 24].forEach((step, i) => this.tone(midiToHz(67 + step), t + i * 0.06, 0.22, 'triangle', 0.07));
+        break;
+      case 'door':
+        // A wooden thunk and a short creak
+        this.noiseBurst(t, 0.06, 420, 0.05);
+        this.sweep(210, 150, t + 0.03, 0.16, 'triangle', 0.03);
         break;
       case 'jump':
         this.sweep(300, 720, t, 0.14, 'square', 0.04);

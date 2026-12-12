@@ -1,30 +1,6 @@
-<section class="plate" id="main-content" tabindex="-1" aria-labelledby="home-title">
-  <p class="plate__kicker">{{ 'home.kicker' | t }}</p>
-  <h1 class="plate__name" id="home-title">
-    <span>{{ profile.firstName }}</span>
-    <span>La Scala</span>
-  </h1>
-  <p class="plate__role">{{ i18n.pick(profile.role) }}</p>
-  <p class="plate__headline">{{ i18n.pick(profile.headline) }}</p>
-  <ul class="plate__stats">
-    <li>
-      <strong>{{ years }}+</strong>
-      <span>{{ 'home.stats.years' | t }}</span>
-    </li>
-    <li>
-      <strong>{{ stats.goLives }}</strong>
-      <span>{{ 'home.stats.goLives' | t }}</span>
-    </li>
-    <li>
-      <strong>{{ stats.deliveries }}</strong>
-      <span>{{ 'home.stats.deliveries' | t }}</span>
-    </li>
-    <li>
-      <strong>{{ stats.tef }}</strong>
-      <span>{{ 'home.stats.tef' | t }}</span>
-    </li>
-  </ul>
-</section>
+<!-- The name lives on the billboard at the west end of the map; this heading is for screen readers
+     and the skip link. -->
+<h1 class="sr-only" id="main-content" tabindex="-1">{{ 'home.title' | t }}</h1>
 
 @if (world.talking()) {
 <section #dialogue class="dialogue px-frame px-frame--wood" aria-labelledby="speaker">

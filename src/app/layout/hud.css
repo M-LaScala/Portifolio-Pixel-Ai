@@ -64,13 +64,11 @@
     0 0 0 2px #0d0a14;
 }
 
-.calendar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 2px 12px 2px 8px;
-  border-width: calc(var(--px) * 3);
-  cursor: pointer;
+/* The calendar is a HUD button like the language and the gear (see .tool), only wider. */
+.tool.calendar {
+  gap: 8px;
+  min-width: 0;
+  padding: 0 12px 0 8px;
   text-align: left;
 }
 
@@ -82,7 +80,7 @@
 .calendar__text {
   display: grid;
   min-width: 0;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 .calendar__text strong,
@@ -99,21 +97,14 @@
   color: var(--slate-text);
 }
 
-.calendar__short {
-  display: none;
-}
-
 .calendar__text small {
   font-size: var(--fs-xs);
   color: var(--slate-muted);
 }
 
-.calendar:hover {
-  filter: brightness(1.15);
-}
-
 .tools {
   display: flex;
+  min-width: 0;
   gap: 6px;
 }
 
@@ -128,6 +119,7 @@
   color: var(--slate-text);
   background: var(--slate);
   border: 0;
+  cursor: pointer;
   box-shadow:
     inset 0 0 0 2px var(--slate-light),
     inset 0 -4px 0 0 #0d0a14,
@@ -169,31 +161,34 @@
   .hud {
     gap: 6px;
   }
-  .brand__text {
-    display: none;
-  }
-  .calendar {
-    padding: 0 8px 0 4px;
-    gap: 6px;
-  }
-  .calendar__icons app-icon:nth-child(2) {
-    display: none;
-  }
   .tool {
     padding: 0 6px;
+  }
+  /* The calendar shrinks to the season's icon, a square like the gear; the almanac it opens has the rest. */
+  .tool.calendar {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+  .calendar__text,
+  .calendar__icons app-icon:not(:first-child) {
+    display: none;
   }
 }
 
 @media (max-width: 440px) {
-  .calendar {
-    min-width: 0;
+  /* The name on two lines ("Matheus / La Scala") so it still fits beside the portrait. */
+  .brand {
+    gap: 8px;
   }
-  .calendar__full,
-  .calendar__text small,
-  .calendar__icons app-icon:first-child {
+  .brand__text strong {
+    max-width: 8.4em;
+  }
+}
+
+@media (max-width: 350px) {
+  /* Narrowest phones: the language button keeps only "PT"/"EN". */
+  .tool__globe {
     display: none;
-  }
-  .calendar__short {
-    display: block;
   }
 }

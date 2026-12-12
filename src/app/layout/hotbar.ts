@@ -65,10 +65,10 @@ export class Hotbar {
 
   protected select(slot: Slot, event: MouseEvent): void {
     this.audio.play('click');
-    // "Home" while already home: the router ignores the same URL, so walk to the fire and talk here.
-    if (slot.id === 'home' && this.world.location() === 'home') {
+    // The page that is already open: the router ignores the same URL, so walk back there here.
+    if (slot.id === this.world.location()) {
       event.preventDefault();
-      this.world.goTo('home');
+      this.world.goTo(slot.id);
     }
   }
 

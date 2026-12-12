@@ -1,6 +1,7 @@
 import type { AchievementId } from '../../core/achievements/achievements.service';
 import type { Atmosphere, Season } from '../../core/atmosphere/atmosphere.model';
 import type { Ambience, Sfx } from '../../core/audio/audio.service';
+import type { Lang } from '../../core/i18n/lang';
 import { RGB, css, hex, mix, multiply } from '../engine/color';
 import type { PixelImage } from '../engine/pixel-image';
 import { bayer, clamp, hash2, mulberry32 } from '../engine/random';
@@ -34,6 +35,8 @@ export interface EngineCallbacks {
   achievement(id: AchievementId): void;
   sfx(sfx: Sfx): void;
   ambience(ambience: Ambience): void;
+  /** The player walked the hero out of a place he was inside (keys, Space or a tap): its window should close. */
+  leftPlace(id: LocationId): void;
 }
 
 export interface ViewInsets {
@@ -150,6 +153,15 @@ export class WorldEngine {
   /** Vertical pan from looking up (+, more sky) or down (-, more river), in buffer pixels. */
   private lookY = 0;
   private gazeTime = 0;
+  /** The place the hero is inside (hidden): he went in through its entrance and has not walked out yet. */
+  private inside: LocationId | null = null;
+  /** Walking up to a place's entrance to go in. */
+  private goingIn: LocationId | null = null;
+  /** The place he is stepping into, and the seconds before he disappears through its entrance. */
+  private stepInto: LocationId | null = null;
+  private stepIn = 0;
+  /** Seconds the cabin door stays open. */
+  private doorOpen = 0;
   private lastGaze = 0;
   private insets: ViewInsets = { right: 0, bottom: 0 };
   private insetsNow: ViewInsets = { right: 0, bottom: 0 };
@@ -157,6 +169,8 @@ export class WorldEngine {
   // World state
   private atmosphere: Atmosphere;
   private season: Season;
+  /** Picks the billboard written in the visitor's language. */
+  private lang: Lang = 'pt';
   private mood: Mood;
   private moodFrom: Mood;
   private moodTo: Mood;
@@ -282,6 +296,10 @@ export class WorldEngine {
     this.reduced = reduced;
   }
 
+  setLang(lang: Lang): void {
+    this.lang = lang;
+  }
+
   setKeyboardEnabled(enabled: boolean): void {
     this.keysOn = enabled;
     if (!enabled) Object.assign(this.hero.input, { left: false, right: false, run: false });
@@ -349,9 +367,16 @@ export class WorldEngine {
   travelTo(id: LocationId | null, instant = false): void {
     if (!id) return;
     const loc = LOCATIONS[id];
+    // Places like the cabin and the cave are entered: walk up to the entrance and go in.
+    const enter = loc.enter === true;
+    if (this.inside === id || this.stepInto === id) return;
+    this.exitPlace();
+    const stand = enter ? loc.x : loc.standX;
     const facing = loc.x >= loc.standX ? 1 : -1;
     if (instant || this.reduced) {
-      this.hero.teleport(loc.standX, facing);
+      this.hero.teleport(stand, facing);
+      this.goingIn = null;
+      if (enter) this.inside = id;
       if (instant) {
         this.look = 0;
         this.insetsNow = { ...this.insets };
@@ -360,10 +385,51 @@ export class WorldEngine {
       }
       return;
     }
-    const distance = Math.abs(loc.standX - this.hero.x);
-    if (distance < 1) return;
+    const distance = Math.abs(stand - this.hero.x);
+    if (distance < 1) {
+      if (enter) this.goIn(id);
+      return;
+    }
     const speed = clamp(distance / 1.1, 70, 600);
-    this.hero.travelTo(loc.standX, speed, facing);
+    this.goingIn = enter ? id : null;
+    this.hero.travelTo(stand, speed, facing);
+  }
+
+  /**
+   * Brings the hero out through the entrance of the place he is in (closing its window, walking away,
+   * travelling elsewhere). `byPlayer`: he was walked out (keys, Space, a tap), so its window closes too.
+   * `unless`: stay put if that is the place he is in.
+   */
+  exitPlace(byPlayer = false, unless: LocationId | null = null): void {
+    const id = this.inside ?? this.stepInto;
+    if (id && id === unless) return;
+    this.goingIn = null;
+    if (!id) return;
+    this.inside = null;
+    this.stepInto = null;
+    this.stepIn = 0;
+    this.hero.teleport(LOCATIONS[id].x, 1);
+    this.entranceFx(id);
+    if (byPlayer) this.callbacks.leftPlace(id);
+  }
+
+  private goIn(id: LocationId): void {
+    this.goingIn = null;
+    // Stand in the entrance (dropping any walk that was still under way) and step in.
+    this.hero.teleport(LOCATIONS[id].x, this.hero.facing);
+    this.stepInto = id;
+    this.stepIn = this.reduced ? 0.01 : 0.2;
+    this.entranceFx(id);
+  }
+
+  /** The cabin door swings open with a creak; the cave just echoes a footstep. */
+  private entranceFx(id: LocationId): void {
+    if (id === 'about') {
+      this.doorOpen = 0.5;
+      this.callbacks.sfx('door');
+    } else {
+      this.callbacks.sfx('step');
+    }
   }
 
   resize(): void {
@@ -430,7 +496,7 @@ export class WorldEngine {
     if (this.dissolveT < 1) this.dissolveT = Math.min(1, this.dissolveT + dt / 0.9);
 
     // Looking up / down pans the view after a short hold: more sky, or more river.
-    const gaze = this.hero.gaze;
+    const gaze = this.inside ? 0 : this.hero.gaze;
     this.gazeTime = gaze !== 0 && gaze === this.lastGaze ? this.gazeTime + dt : 0;
     this.lastGaze = gaze;
     const pan = gaze !== 0 && this.gazeTime >= LOOK_DELAY ? -gaze * Math.round(this.H * LOOK_PAN) : 0;
@@ -446,6 +512,21 @@ export class WorldEngine {
     this.groundY = Math.abs(gy - this.groundY) < 0.5 ? gy : this.groundY + (gy - this.groundY) * k;
     this.groundY = Math.round(this.groundY * 2) / 2;
 
+    // Entrances: the hero steps in a moment after reaching one; walking (A/D) brings him back out.
+    this.doorOpen = Math.max(0, this.doorOpen - dt);
+    if (this.stepIn > 0) {
+      this.stepIn -= dt;
+      if (this.stepIn <= 0) {
+        this.stepIn = 0;
+        this.inside = this.stepInto;
+        this.stepInto = null;
+      }
+    }
+    if (this.hero.input.left || this.hero.input.right) {
+      this.goingIn = null;
+      this.exitPlace(true);
+    }
+
     // Hero
     this.hero.update(dt, -Infinity, Infinity, {
       step: () => {
@@ -456,7 +537,9 @@ export class WorldEngine {
         this.dust(this.hero.x, 5);
         this.callbacks.sfx('step');
       },
-      arrived: () => undefined
+      arrived: () => {
+        if (this.goingIn && Math.abs(this.hero.x - LOCATIONS[this.goingIn].x) < 1) this.goIn(this.goingIn);
+      }
     });
     if (!this.stepsAwarded && this.hero.playerDistance > 24) {
       this.stepsAwarded = true;
@@ -622,8 +705,8 @@ export class WorldEngine {
     if (Math.random() < flameRate * dt * 2) {
       for (let i = 0; i < 2; i++) {
         this.particles.emit({
-          x: fireX + (Math.random() - 0.5) * 9,
-          y: -4,
+          x: fireX + (Math.random() - 0.5) * 8,
+          y: -6,
           vx: (Math.random() - 0.5) * 4,
           vy: -16 - Math.random() * 16,
           life: 0.35 + Math.random() * 0.45,
@@ -637,16 +720,16 @@ export class WorldEngine {
       }
     }
     if (Math.random() < dt * 3) {
-      this.particles.emit({ x: fireX + (Math.random() - 0.5) * 6, y: -8, vx: (Math.random() - 0.5) * 8, vy: -30, life: 1.4, color: '#ffd36b', glow: true, behind: true, sway: 10, shape: 'spark' });
+      this.particles.emit({ x: fireX + (Math.random() - 0.5) * 6, y: -11, vx: (Math.random() - 0.5) * 8, vy: -30, life: 1.4, color: '#ffd36b', glow: true, behind: true, sway: 10, shape: 'spark' });
     }
     if (Math.random() < dt * 5) {
-      this.particles.emit({ x: fireX, y: -14, vx: this.mood.wind * 6, vy: -10, life: 2.4, color: SMOKE[0], ramp: SMOKE, size: 2, behind: true, sway: 4 });
+      this.particles.emit({ x: fireX, y: -17, vx: this.mood.wind * 6, vy: -10, life: 2.4, color: SMOKE[0], ramp: SMOKE, size: 2, behind: true, sway: 4 });
     }
-    // Chimney smoke
-    if (Math.random() < dt * 4) {
+    // Chimney smoke while the hero is inside the cabin
+    if (this.inside === 'about' && Math.random() < dt * (this.reduced ? 2 : 4)) {
       this.particles.emit({
-        x: LOCATIONS.about.x + 13 + (Math.random() - 0.5) * 2,
-        y: -48,
+        x: LOCATIONS.about.x - 25 + (Math.random() - 0.5) * 2,
+        y: -70,
         vx: 3 + this.mood.wind * 10,
         vy: -9,
         life: 3,
@@ -741,7 +824,7 @@ export class WorldEngine {
     actors.clearRect(0, 0, W, H);
     this.drawCritters(actors, camX, groundY);
     this.npcTop = this.drawCharacter(actors, this.npc.body, camX, groundY);
-    this.drawCharacter(actors, this.hero, camX, groundY);
+    if (!this.inside) this.drawCharacter(actors, this.hero, camX, groundY);
     this.particles.draw(actors, camX, groundY, false);
     const actorGlows = this.glows.length;
     const front = this.dissolve;
@@ -1072,6 +1155,7 @@ export class WorldEngine {
     this.scenery.forEach((item, index) => {
       if (item.plane !== plane) return;
       if (item.seasons && !item.seasons.includes(this.season)) return;
+      if (item.lang && item.lang !== this.lang) return;
       if (item.sprite === 'prop.flowers' && this.season === 'winter') return;
       const shake = this.shakes.get(index) ?? 0;
       const wobble = shake > 0 ? Math.round(Math.sin(shake * 40) * Math.min(1, shake * 3)) : 0;
@@ -1082,7 +1166,7 @@ export class WorldEngine {
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
       if (item.sprite === 'prop.lamp' && box.x < this.W && box.x + box.w > 0) {
-        this.lights.push({ x: box.x + 5, y: box.y + 6, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
+        this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
       }
     });
   }
@@ -1093,7 +1177,8 @@ export class WorldEngine {
       let frame = 0;
       if (id === 'cv') frame = this.chestOpen ? 1 : 0;
       if (id === 'contact') frame = this.mailFlag > 0 ? 1 : 0;
-      const box = this.sprite(ctx, loc.sprite, frame, loc.x, 0, camX, groundY, {
+      if (id === 'about') frame = this.doorOpen > 0 ? 1 : 0;
+      const box = this.sprite(ctx, loc.sprite, frame, loc.x, loc.dy ?? 0, camX, groundY, {
         hit: { kind: 'location', id },
         outline: this.hoverId === id
       });
@@ -1103,8 +1188,9 @@ export class WorldEngine {
         this.lights.push({ x: cx, y: box.y + 2, r: 78, color: CAMPFIRE_LIGHT, power: flicker });
       }
       if (id === 'about') {
-        this.lights.push({ x: box.x + 16, y: box.y + 32, r: 26, color: WINDOW_LIGHT, power: 0.6 });
-        this.lights.push({ x: box.x + 44, y: box.y + 32, r: 26, color: WINDOW_LIGHT, power: 0.6 });
+        this.lights.push({ x: box.x + 21, y: box.y + 48, r: 28, color: WINDOW_LIGHT, power: 0.6 });
+        this.lights.push({ x: box.x + 62, y: box.y + 50, r: 26, color: WINDOW_LIGHT, power: 0.6 });
+        this.lights.push({ x: box.x + 58, y: box.y + 24, r: 18, color: WINDOW_LIGHT, power: 0.45 });
       }
       // Quest marker over places not visited yet this session
       if (!this.visited.has(id) && id !== 'home') {
@@ -1390,6 +1476,11 @@ export class WorldEngine {
         break;
       case ' ':
         if (onPage) return;
+        if (this.inside || this.stepInto) {
+          // Inside a place, Space walks him back out instead of jumping.
+          if (down && !e.repeat) this.exitPlace(true);
+          break;
+        }
         if (down && !e.repeat && this.hero.jump()) this.callbacks.sfx('jump');
         break;
       case 'e':
@@ -1509,6 +1600,7 @@ export class WorldEngine {
     }
 
     // Anywhere else: walk there (in the hero's lap, so a tap past the seam walks across it).
+    this.exitPlace(true);
     const target = wx - this.loopShift;
     const distance = Math.abs(target - this.hero.x);
     this.hero.travelTo(target, distance > 90 ? RUN_SPEED : 56);

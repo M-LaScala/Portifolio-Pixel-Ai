@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { AtmosphereService } from '../../core/atmosphere/atmosphere.service';
 import { AudioService } from '../../core/audio/audio.service';
-import { HEADLINE_STATS, PROFILE, yearsOfExperience } from '../../core/content/profile.content';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { WorldService } from '../../game/world/world.service';
@@ -19,7 +18,7 @@ import { PixelIcon } from '../../shared/pixel-icon';
 import { typewriter } from '../../shared/typewriter';
 
 /**
- * The title screen: name plate, the controls hint and, while you talk to Matheus (the NPC by the
+ * The title screen: the controls hint and, while you talk to Matheus (the NPC by the
  * campfire), an RPG dialogue box. Closing the dialogue (X or Esc) leaves Matheus waiting with his balloon.
  */
 @Component({
@@ -34,10 +33,6 @@ export class Home {
   private readonly atmosphere = inject(AtmosphereService);
   private readonly audio = inject(AudioService);
   protected readonly world = inject(WorldService);
-
-  protected readonly profile = PROFILE;
-  protected readonly years = yearsOfExperience();
-  protected readonly stats = HEADLINE_STATS;
 
   protected readonly lineIndex = signal(0);
   /** The full introduction on the first chat of the session, a short greeting afterwards. */

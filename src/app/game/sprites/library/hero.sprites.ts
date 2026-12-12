@@ -1,3 +1,4 @@
+import { parseRows } from '../sprite-baker';
 import type { Palette, PixelSpriteDef } from '../sprite.model';
 
 /**
@@ -300,6 +301,28 @@ export const HERO_LOOK_DOWN: PixelSpriteDef = {
   ]
 };
 
+/**
+ * Walking while holding up / down: each walk frame gets the head of the matching look pose, so the
+ * legs keep moving while the hero looks at the sky or the river. The head (hair to neck, 9 rows) starts
+ * at the first drawn row, which already includes the walk's bob.
+ */
+function walkLooking(look: PixelSpriteDef, id: string): PixelSpriteDef {
+  const head = parseRows(look.frames[0]).slice(1, 10);
+  return {
+    ...HERO_WALK,
+    id,
+    frames: HERO_WALK.frames.map((frame) => {
+      const rows = parseRows(frame);
+      const top = rows.findIndex((row) => row.includes('o'));
+      rows.splice(top, head.length, ...head);
+      return rows.join('\n');
+    })
+  };
+}
+
+export const HERO_WALK_UP = walkLooking(HERO_LOOK_UP, 'hero.walk-up');
+export const HERO_WALK_DOWN = walkLooking(HERO_LOOK_DOWN, 'hero.walk-down');
+
 /** Winter outfit drawn on top of the hero: knit beanie and scarf. Frame 1 = body bobbed down 1px. */
 const WINTER_OUTFIT = `
       ......owo.......
@@ -383,4 +406,15 @@ export const HERO_LANTERN: PixelSpriteDef = {
   ]
 };
 
-export const HERO_SPRITES = [HERO_IDLE, HERO_WALK, HERO_JUMP, HERO_LOOK_UP, HERO_LOOK_DOWN, HERO_WINTER, HERO_UMBRELLA, HERO_LANTERN];
+export const HERO_SPRITES = [
+  HERO_IDLE,
+  HERO_WALK,
+  HERO_JUMP,
+  HERO_LOOK_UP,
+  HERO_LOOK_DOWN,
+  HERO_WALK_UP,
+  HERO_WALK_DOWN,
+  HERO_WINTER,
+  HERO_UMBRELLA,
+  HERO_LANTERN
+];

@@ -11,7 +11,8 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
   about: 'nav.about',
   career: 'nav.career',
   contact: 'nav.contact',
-  cv: 'nav.cv'
+  cv: 'nav.cv',
+  cave: 'world.cave'
 };
 
 /** Full-screen canvas with the living world, plus DOM name tags that follow the camera. */

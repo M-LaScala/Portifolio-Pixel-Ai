@@ -8,64 +8,64 @@ export const CAT: PixelSpriteDef = {
   group: 'critter',
   fps: 0,
   palette: {
-    o: '#2a1d1a',
-    c: '#e08a3a',
     C: '#f4b46a',
+    c: '#e08a3a',
     d: '#b8662a',
-    w: '#fff3e0',
     e: '#2a1d1a',
     g: '#7ac24a',
     n: '#f08ac0',
-    p: '#f08ac0'
+    o: '#2a1d1a',
+    p: '#f08ac0',
+    w: '#fff3e0'
   },
   frames: [
     `
-      ..........o..o...
-      .........ocooco..
-      .........occcpo..
-      ........ocCddco..
-      .....oooocCCego..
-      .o..occcccccccno.
-      oCooCdCdccwcwwo..
-      ocoCCdCdCwwwoo...
-      ococdCdCcwwwo....
-      ococccccccwco....
-      .occcccccccco....
-      ..oooccccwcwo....
-      .....ooooooo.....
-      .................
+      ................o...o....
+      ...............opo.opo...
+      ..............ocpcccpcco.
+      .............oCCcdcdcccco
+      .......oooooooCcgeccgecco
+      ......oCCCCCCoCccwnnwccdo
+      .....oCCdCCdCocccwwwwcddo
+      ....oCdCCdCcccoowwwwwdo..
+      ....ocdccdcccccccwwwwdo..
+      ....ocdccdcccccccwwwwdo..
+      .oo.occdccdcccccccwwwdo..
+      oCCCcdccccccccccccwwwwo..
+      oddd.oddddddddddddooooo..
+      .ooo..ooooooooooooo......
     `,
     `
-      ..........o..o...
-      .........ocooco..
-      .........occcpo..
-      ........ocCddco..
-      ..o..oooocCCego..
-      .oCoocccccccccno.
-      ocooCdCdccwcwwo..
-      ocoCCdCdCwwwoo...
-      ococdCdCcwwwo....
-      .occccccccwco....
-      ..occccccccco....
-      ...ooccccwcwo....
-      .....ooooooo.....
-      .................
+      ................o...o....
+      ...............opo.opo...
+      .oo...........ocpcccpcco.
+      oCo..........oCCcdcdcccco
+      oco....oooooooCcgeccgecco
+      oco...oCCCCCCoCccwnnwccdo
+      oco..oCCdCCdCocccwwwwcddo
+      .ocooCdCCdCcccoowwwwwdo..
+      .oc.ocdccdcccccccwwwwdo..
+      ..ococdccdcccccccwwwwdo..
+      ....occdccdcccccccwwwdo..
+      ....odccccccccccccwwwwo..
+      .....oddddddddddddooooo..
+      ......ooooooooooooo......
     `,
     `
-      ..........o..o...
-      .........ocooco..
-      .........occcpo..
-      ........ocCddco..
-      .....oooocCCddo..
-      .o..occcccccccno.
-      oCooCdCdccwcwwo..
-      ocoCCdCdCwwwoo...
-      ococdCdCcwwwo....
-      ococccccccwco....
-      .occcccccccco....
-      ..oooccccwcwo....
-      .....ooooooo.....
-      .................
+      ................o...o....
+      ...............opo.opo...
+      ..............ocpcccpcco.
+      .............oCCcdcdcccco
+      .......oooooooCcooccoocco
+      ......oCCCCCCoCccwnnwccdo
+      .....oCCdCCdCocccwwwwcddo
+      ....oCdCCdCcccoowwwwwdo..
+      ....ocdccdcccccccwwwwdo..
+      ....ocdccdcccccccwwwwdo..
+      .oo.occdccdcccccccwwwdo..
+      oCCCcdccccccccccccwwwwo..
+      oddd.oddddddddddddooooo..
+      .ooo..ooooooooooooo......
     `
   ]
 };
@@ -75,23 +75,37 @@ export const SPARROW: PixelSpriteDef = {
   id: 'critter.sparrow',
   group: 'critter',
   fps: 0,
-  palette: { o: '#2a1d1a', b: '#8a5a36', B: '#e8d2b0', W: '#5a3a24', e: '#1d1626', y: '#e0a62a', l: '#5a3a24' },
+  palette: {
+    B: '#e8d2b0',
+    b: '#8a5a36',
+    c: '#6e4426',
+    e: '#1d1626',
+    l: '#6e4426',
+    o: '#2a1d1a',
+    S: '#c4904e',
+    W: '#4a2e1c',
+    y: '#e0a62a'
+  },
   frames: [
     `
-      ....ooo..
-      ...obbbey
-      .oobbbbo.
-      oWWWBBBo.
-      .oooBBo..
-      ....l.l..
+      .....ooo..
+      ....occco.
+      ....oBeByy
+      .ooobbBBo.
+      oWSWbBBBo.
+      .oWSWBBBo.
+      ..oooooo..
+      ....l.l...
     `,
     `
-      ....ooo..
-      ...obbbey
-      .oobbbbo.
-      oWWWBBBo.
-      .oooBBo..
-      .....ll..
+      ..........
+      oo........
+      oWoooooo..
+      .oWSbbbcco
+      ..oWSBBBeo
+      ...oBBBBoy
+      ....ooooo.
+      ....l.l...
     `
   ]
 };
@@ -101,37 +115,53 @@ export const PIGEON: PixelSpriteDef = {
   id: 'critter.pigeon',
   group: 'critter',
   fps: 0,
-  palette: { o: '#2a1d1a', g: '#a4a4ba', G: '#6a6a84', N: '#4a8a7a', e: '#1d1626', y: '#e0a62a', l: '#c4605a' },
+  palette: {
+    e: '#1d1626',
+    G: '#6a6a84',
+    g: '#a4a4ba',
+    l: '#c4605a',
+    N: '#4a8a7a',
+    o: '#2a1d1a',
+    P: '#7a5a9a',
+    w: '#d4d4e4',
+    y: '#e0a62a'
+  },
   frames: [
     `
-      .......ooo.
-      ......ogeoy
-      ......oNNo.
-      .oooooggggo
-      oGGGgggggo.
-      .oGGGgggo..
-      ..ooooooo..
-      ....l.l....
+      .............
+      .........ooo.
+      ........ogeoy
+      ........oNNo.
+      .oooooooNNPo.
+      oGGGwwwwgggo.
+      .oGGGgGgggggo
+      ..oGGGGggggGo
+      ...ooooooooo.
+      .......l.l...
     `,
     `
-      ...oo......
-      ..oGGo.ooo.
-      ...oGGogeoy
-      ....oGoNNo.
-      .ooooggggo.
-      oGGggggggo.
-      .ooooooooo.
-      ...........
+      ..oooo.......
+      .owwwGo......
+      ..owgGGo.ooo.
+      ...ogGGoogeoy
+      .oooooGGoNNo.
+      oGGggggggPPo.
+      .oooGgggggGo.
+      ....ooooooo..
+      .............
+      .............
     `,
     `
-      ...........
-      .......ooo.
-      ......ogeoy
-      .oooo.oNNo.
-      oGGggggggo.
-      .oGGGoooo..
-      ..oGGo.....
-      ...oo......
+      .............
+      .............
+      .........ooo.
+      ........ogeoy
+      .ooooooooNNo.
+      oGGggggggPPo.
+      .oooGggGgggo.
+      ...oGgGGoooo.
+      ....oGGo.....
+      .....oo......
     `
   ]
 };
@@ -140,19 +170,21 @@ export const BUTTERFLY: PixelSpriteDef = {
   id: 'critter.butterfly',
   group: 'critter',
   fps: 8,
-  palette: { a: '#f6a23a', A: '#ffd36b', o: '#2a1d1a' },
+  palette: { A: '#ffe08a', a: '#f6a23a', d: '#c8661e', o: '#2a1d1a' },
   frames: [
     `
-      aa.aa
-      aAoAa
-      .aoa.
-      ..o..
+      ..o.o..
+      aAAoAAa
+      daAoAad
+      .ddodd.
+      ...o...
     `,
     `
-      .a.a.
-      .AoA.
-      ..o..
-      ..o..
+      ..o.o..
+      .AAoAA.
+      .aAoAa.
+      ..dod..
+      ...o...
     `
   ]
 };
@@ -160,20 +192,30 @@ export const BUTTERFLY: PixelSpriteDef = {
 export const BUTTERFLY_BLUE: PixelSpriteDef = {
   ...BUTTERFLY,
   id: 'critter.butterfly-blue',
-  palette: { a: '#4f7fe0', A: '#9ac0ff', o: '#2a1d1a' }
+  palette: { ...BUTTERFLY.palette, A: '#b8d4ff', a: '#4f7fe0', d: '#2f55b0' }
 };
 
 export const FISH: PixelSpriteDef = {
   id: 'critter.fish',
   group: 'critter',
-  palette: { o: '#2a1d1a', f: '#e8762a', F: '#ffa64a', w: '#fff3e0', e: '#1d1626' },
+  palette: {
+    d: '#b4501c',
+    e: '#1d1626',
+    F: '#ffa64a',
+    f: '#e8762a',
+    H: '#ffd08a',
+    o: '#2a1d1a',
+    w: '#fff3e0'
+  },
   frames: [
     `
-      ..oooo...
-      oofFFffo.
-      ofFFFfeFo
-      oofwwwfo.
-      ..oooo...
+      .....oooo...
+      oo..oHHFFoo.
+      ofooHFFFFFeo
+      .offFFFFFFFo
+      odooffffffwo
+      oo..owwwwoo.
+      .....oooo...
     `
   ]
 };
@@ -205,30 +247,39 @@ export const GEM: PixelSpriteDef = {
   group: 'prop',
   fps: 3,
   palette: {
-    o: '#1d1626',
     a: { color: '#5ad6e8', glow: true },
     b: { color: '#b8f4ff', glow: true },
     c: { color: '#2a8aa8', glow: true },
+    d: { color: '#1a5a78', glow: true },
+    o: '#1d1626',
     w: { color: '#ffffff', glow: true }
   },
   frames: [
     `
-      ..ooo..
-      .obbao.
-      obwbaco
-      oabaaco
-      .oacco.
-      ..oco..
-      ...o...
+      ................
+      ....ooooooo.....
+      ...obwbbbaao....
+      ..obbbbbaaaco...
+      .occcccccddddo..
+      ..obaaacccddo...
+      ...obaaccddo....
+      ....obacddo.....
+      .....obcdo......
+      ......odo.......
+      .......o........
     `,
     `
-      ..ooo..
-      .obbao.
-      obbbaco
-      oabwaco
-      .oacco.
-      ..oco..
-      ...o...
+      ..............w.
+      ....ooooooo..www
+      ...obbbbbaao..w.
+      ..obwbbbaaaco...
+      .occcccccddddo..
+      ..obaaacccddo...
+      ...obaaccddo....
+      ....obacddo.....
+      .....obcdo......
+      ......odo.......
+      .......o........
     `
   ]
 };
@@ -236,33 +287,66 @@ export const GEM: PixelSpriteDef = {
 export const FLOWERS: PixelSpriteDef = {
   id: 'prop.flowers',
   group: 'prop',
-  palette: { a: '@flowerA', b: '@flowerB', c: '@flowerC', g: '@grass1', G: '@grass2', y: '#ffd36b' },
+  palette: {
+    A: '@flowerA2',
+    a: '@flowerA',
+    B: '@flowerB2',
+    b: '@flowerB',
+    C: '@flowerC2',
+    c: '@flowerC',
+    G: '@grass2',
+    g: '@grass1',
+    k: '@grass0',
+    y: '#ffe27a'
+  },
   frames: [
     `
-      .a.....b..
-      aya...byb.
-      .a..c..b..
-      .g.cyc.g..
-      .G..c..G.g
-      GgG.g.GgGG
+      .a.a..........
+      aaaaA.....b.B.
+      .ayA......bbBB
+      aAAAA.....bbBB
+      .A.A..c....bB.
+      ..g..cyC...g..
+      ..gG..C...Gg..
+      .Gg...g..Gg...
+      Gkg..Gg..gk.G.
+      .kgG.gkG.gkGg.
+      GkgkGgkgGkgkgG
     `
   ],
   seasonal: {
-    autumn: { palette: { a: '#c86a3a', b: '#9a4a3a', c: '#d8a04a' } }
+    autumn: { palette: { a: '#c86a3a', A: '#94462a', b: '#9a4a3a', B: '#6e3028', c: '#d8a04a', C: '#a46e2e' } }
   }
 };
 
 export const MUSHROOMS: PixelSpriteDef = {
   id: 'prop.mushrooms',
   group: 'prop',
-  palette: { o: '#2a1d1a', r: '#c43a3a', R: '#e0574a', w: '#fff3e0', s: '#e8d8c0' },
+  palette: {
+    d: '#8a2430',
+    G: '#5a9e36',
+    g: '#3a7a30',
+    k: '#7a4a3a',
+    o: '#2a1d1a',
+    R: '#e0574a',
+    r: '#c43a3a',
+    S: '#c4ae8c',
+    s: '#e2cca8',
+    w: '#fff3e0'
+  },
   frames: [
     `
-      .ooo......
-      oRwRo.ooo.
-      orrrooRwRo
-      .oso.orrro
-      .oso..oso.
+      ...oooo.........
+      .ooRwRRoo.......
+      oRRRRRwrro......
+      oRwRRRRrdo......
+      orrrrrrddo..oooo
+      .ookkkkoo..oRwRo
+      ...osSo...oRRrdo
+      ...osSoooo.ookko
+      ...osSoRwo.osSo.
+      ...osSooso.osSo.
+      .gGooooooogooooG
     `
   ]
 };

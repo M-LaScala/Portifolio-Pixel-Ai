@@ -22,6 +22,8 @@ export interface SeasonTokens {
   roof0: string; roof1: string; roof2: string;
   snow0: string; snow1: string;
   flowerA: string; flowerB: string; flowerC: string;
+  /** Shaded side of each flower colour. */
+  flowerA2: string; flowerB2: string; flowerC2: string;
   /** Distant layers (painted before haze is applied). */
   mountain0: string; mountain1: string; mountain2: string; mountain3: string;
   rock0: string; rock1: string; rock2: string; rock3: string;
@@ -50,6 +52,7 @@ export const SEASON_TOKENS: Record<Season, SeasonTokens> = {
     pine0: '#1f4a3a', pine1: '#2f6448', pine2: '#43825a', pine3: '#6aa772',
     dirt0: '#3d2618', dirt1: '#5e3c24', dirt2: '#7f5632', dirt3: '#a07246',
     flowerA: '#f6d24a', flowerB: '#f08ac0', flowerC: '#ffffff',
+    flowerA2: '#c89a2a', flowerB2: '#b8588e', flowerC2: '#c8c8dc',
     mountain0: '#4c5a86', mountain1: '#5f6e9c', mountain2: '#7c8cb6', mountain3: '#a9b8d6',
     hill0: '#3d6e52', hill1: '#4f8460', hill2: '#679c6c', hill3: '#8cba80',
     water0: '#2d5f7a', water1: '#3f7e98', water2: '#8fc6d8'
@@ -63,6 +66,7 @@ export const SEASON_TOKENS: Record<Season, SeasonTokens> = {
     pine0: '#1a3f30', pine1: '#285a40', pine2: '#3a7650', pine3: '#5f9a64',
     dirt0: '#3d2618', dirt1: '#5e3c24', dirt2: '#82582f', dirt3: '#a67a44',
     flowerA: '#ffb838', flowerB: '#e0505a', flowerC: '#8ab4ff',
+    flowerA2: '#d4782a', flowerB2: '#a83448', flowerC2: '#5a74d0',
     mountain0: '#465a88', mountain1: '#5a70a0', mountain2: '#7890bc', mountain3: '#a4bcdc',
     hill0: '#345f3c', hill1: '#44784a', hill2: '#5a925a', hill3: '#7eb070',
     water0: '#235a78', water1: '#337a98', water2: '#8ed0e4'
@@ -76,6 +80,7 @@ export const SEASON_TOKENS: Record<Season, SeasonTokens> = {
     pine0: '#1c3a30', pine1: '#2a5242', pine2: '#3c6a50', pine3: '#5a8662',
     dirt0: '#3a2416', dirt1: '#5a3a22', dirt2: '#7a5230', dirt3: '#9a6c42',
     flowerA: '#e8a03a', flowerB: '#b4485a', flowerC: '#f0d8a0',
+    flowerA2: '#b4682a', flowerB2: '#7e2c40', flowerC2: '#b89c6a',
     mountain0: '#5a5680', mountain1: '#6e6894', mountain2: '#8a84ac', mountain3: '#b2aac8',
     hill0: '#6a5a32', hill1: '#86703a', hill2: '#a48a44', hill3: '#c4a85c',
     water0: '#2e4f6a', water1: '#3f6a86', water2: '#9ab8c8'
@@ -89,6 +94,7 @@ export const SEASON_TOKENS: Record<Season, SeasonTokens> = {
     pine0: '#163230', pine1: '#224642', pine2: '#325a52', pine3: '#4a7668',
     dirt0: '#3a2a24', dirt1: '#584236', dirt2: '#765a48', dirt3: '#94765e',
     flowerA: '#e8eef6', flowerB: '#c43a3a', flowerC: '#ffffff',
+    flowerA2: '#aab4c8', flowerB2: '#8a2424', flowerC2: '#c8c8dc',
     mountain0: '#5c6a8e', mountain1: '#7484a6', mountain2: '#98a8c4', mountain3: '#dfe8f4',
     hill0: '#8a9cb0', hill1: '#a6b6c8', hill2: '#c4d2de', hill3: '#e6eef4',
     water0: '#4a6a84', water1: '#6a8ca4', water2: '#cfe4f0'

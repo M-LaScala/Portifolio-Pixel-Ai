@@ -45,3 +45,6 @@ Thumbs.db
 
 # Referências de design locais (ficam no disco, fora do repositório)
 /Referencias/
+
+# Redesenho das sprites (specs, prévias e referências): fica só no disco
+/sprites-src/
