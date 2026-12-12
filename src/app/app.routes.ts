@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: '', ...page('home', 'pages.home'), loadComponent: () => import('./pages/home/home').then((m) => m.Home) },
   { path: 'about', ...page('about', 'pages.about'), loadComponent: () => import('./pages/about/about').then((m) => m.About) },
   { path: 'career', ...page('career', 'pages.career'), loadComponent: () => import('./pages/career/career').then((m) => m.Career) },
+  { path: 'projects', ...page('projects', 'pages.projects'), loadComponent: () => import('./pages/projects/projects').then((m) => m.Projects) },
   { path: 'contact', ...page('contact', 'pages.contact'), loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact) },
   { path: 'cv', ...page('cv', 'pages.cv'), loadComponent: () => import('./pages/cv/cv').then((m) => m.Cv) },
   { path: 'cave', ...page('cave', 'pages.cave'), loadComponent: () => import('./pages/cave/cave').then((m) => m.Cave) },

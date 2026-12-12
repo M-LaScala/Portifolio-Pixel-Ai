@@ -15,7 +15,8 @@ export const pt = {
     skip: 'Pular para o conteúdo',
     home: 'Início',
     about: 'Sobre',
-    career: 'Carreira',
+    career: 'Jornada',
+    projects: 'Projetos',
     contact: 'Contato',
     cv: 'Currículo',
     shortcut: 'Atalho: tecla {{key}}'
@@ -23,7 +24,8 @@ export const pt = {
   pages: {
     home: 'Início',
     about: 'Sobre mim',
-    career: 'Carreira',
+    career: 'Jornada',
+    projects: 'Projetos',
     contact: 'Contato',
     cv: 'Currículo',
     notFound: 'Página não encontrada',
@@ -47,7 +49,8 @@ export const pt = {
     year: 'Ano {{year}}',
     settings: 'Configurações',
     settingsNew: 'Configurações (conquista nova)',
-    language: 'Mudar idioma'
+    language: 'Mudar idioma',
+    contact: 'Escrever uma carta (contato)'
   },
   settings: {
     title: 'Configurações',
@@ -123,11 +126,12 @@ export const pt = {
     dialogue: [
       'Olá, viajante! Eu sou o Matheus, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
       'O almanaque de hoje marca {{forecast}}. Volte outro dia: o mundo muda a cada visita.',
-      'A cabana guarda minha história, o quadro de missões conta minha carreira e o baú... bem, o baú guarda meu currículo.'
+      'A casa guarda minha ficha, a estátua da praça conta minha jornada e o quadro de missões mostra meus projetos.',
+      'E o baú... bem, o baú guarda meu currículo. Se quiser falar comigo, a caixa de correio fica no portão da casa.'
     ],
     dialogueNext: 'Próxima fala',
     lostHint: 'Se estiver perdido, utilize a navegação abaixo para se guiar.',
-    dialogueAgain: 'De volta, viajante? Escolha um caminho: minha jornada, meu currículo ou uma carta.',
+    dialogueAgain: 'De volta, viajante? Escolha um caminho: minha jornada, meus projetos ou meu currículo.',
     talk: 'Conversar com o Matheus',
     closeDialogue: 'Encerrar conversa',
     stats: {
@@ -155,17 +159,29 @@ export const pt = {
     since: 'Na estrada desde {{date}}',
     bio: 'História',
     specialties: 'Especialidades',
+    inventory: 'Inventário',
+    equipped: 'Equipados',
+    equippedHint: 'A build principal: o que eu uso todo dia. Abaixo, o resto da mochila.',
+    categories: {
+      backend: 'Back-end',
+      frontend: 'Front-end',
+      databases: 'Bancos de dados',
+      devops: 'DevOps & deploy',
+      architecture: 'Arquitetura & boas práticas',
+      methods: 'Metodologias & ferramentas'
+    },
     education: 'Academia',
     certifications: 'Conquistas reais',
     languages: 'Idiomas',
     credits: 'Feito com Angular e pixel art procedural.'
   },
   career: {
-    title: 'Diário de missões',
-    tabs: {
-      quests: 'Missões',
-      inventory: 'Inventário'
-    },
+    title: 'Monumento da jornada',
+    since: 'Desenvolvedor desde {{date}}',
+    epigraph: 'Erguida a cada missão cumprida, um degrau por vez.',
+    journey: 'Degraus da jornada',
+    journeyHint: 'Do topo do pedestal até a base: da missão atual à primeira.',
+    step: 'Degrau {{n}}',
     status: {
       active: 'Em andamento',
       done: 'Concluída'
@@ -179,22 +195,24 @@ export const pt = {
       onsite: 'Presencial'
     },
     emptyQuest: 'Missão recém-iniciada — o diário desta jornada está sendo escrito agora mesmo.',
-    equipped: 'Equipados',
-    equippedHint: 'A build principal: o que eu uso todo dia.',
     stats: {
       years: 'anos de XP',
       companies: 'empresas',
       goLives: 'go-lives',
       deliveries: 'entregas'
-    },
-    categories: {
-      backend: 'Back-end',
-      frontend: 'Front-end',
-      databases: 'Bancos de dados',
-      devops: 'DevOps & deploy',
-      architecture: 'Arquitetura & boas práticas',
-      methods: 'Metodologias & ferramentas'
     }
+  },
+  projects: {
+    title: 'Quadro de missões',
+    lead: 'Missões paralelas que aceitei por conta própria, pregadas no quadro do vilarejo.',
+    status: {
+      active: 'Em andamento',
+      done: 'Concluída'
+    },
+    stack: 'Ferramentas usadas',
+    code: 'Código',
+    demo: 'Ver ao vivo',
+    more: 'Novas missões chegam ao quadro em breve.'
   },
   contact: {
     title: 'Correio do vilarejo',

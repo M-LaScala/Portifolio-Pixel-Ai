@@ -7,7 +7,7 @@ import { mulberry32, pick, range } from '../engine/random';
  * negative y goes up). Move a landmark or add a tree here and the world updates — no other code needed.
  */
 
-export type LocationId = 'home' | 'about' | 'career' | 'contact' | 'cv' | 'cave';
+export type LocationId = 'home' | 'about' | 'contact' | 'career' | 'projects' | 'cv' | 'cave';
 
 export interface LocationDef {
   id: LocationId;
@@ -51,17 +51,19 @@ export function loopScreenX(x: number, camX: number, w: number, depth = 1): numb
 export const LOCATIONS: Record<LocationId, LocationDef> = {
   home: { id: 'home', route: '', sprite: 'landmark.campfire', x: 190, standX: 166, reach: 34 },
   about: { id: 'about', route: 'about', sprite: 'landmark.cabin', x: 392, standX: 366, reach: 38, enter: true },
-  career: { id: 'career', route: 'career', sprite: 'landmark.board', x: 604, standX: 576, reach: 34 },
-  contact: { id: 'contact', route: 'contact', sprite: 'landmark.mailbox', x: 792, standX: 772, reach: 30 },
+  // The mailbox stands by the cabin's garden gate: a way to write, not a chapter of the story.
+  contact: { id: 'contact', route: 'contact', sprite: 'landmark.mailbox', x: 486, standX: 470, reach: 22 },
+  career: { id: 'career', route: 'career', sprite: 'landmark.statue', x: 618, standX: 592, reach: 34 },
+  projects: { id: 'projects', route: 'projects', sprite: 'landmark.board', x: 792, standX: 764, reach: 34 },
   cv: { id: 'cv', route: 'cv', sprite: 'landmark.chest', x: 994, standX: 970, reach: 34 },
   // Not in the hotbar: a place to find by walking (home of a future mini game).
   cave: { id: 'cave', route: 'cave', sprite: 'landmark.cave', x: 1090, standX: 1072, reach: 30, enter: true, dy: 2 }
 };
 
-/** The places in the hotbar (and the ones the "explorer" achievement asks for). */
-export const MAIN_LOCATIONS: readonly LocationId[] = ['home', 'about', 'career', 'contact', 'cv'];
+/** The chapters of the story, in the hotbar (and the ones the "explorer" achievement asks for). */
+export const MAIN_LOCATIONS: readonly LocationId[] = ['home', 'about', 'career', 'projects', 'cv'];
 /** Every place in the world, west to east. */
-export const LOCATION_ORDER: readonly LocationId[] = [...MAIN_LOCATIONS, 'cave'];
+export const LOCATION_ORDER: readonly LocationId[] = ['home', 'about', 'contact', 'career', 'projects', 'cv', 'cave'];
 
 /** Depth planes: `back` sits behind landmarks with slight parallax, `front` passes in front of the hero. */
 export type Plane = 'back' | 'main' | 'front';
@@ -105,25 +107,24 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: 'prop.sign', x: 286, plane: 'main' },
   { sprite: 'tree.oak.0', x: 318, plane: 'main', shake: true },
   { sprite: 'prop.leafpile', x: 300, plane: 'main', seasons: FALLISH },
-  // Cabin (about)
+  // Cabin (about), its garden fence and the mailbox (contact) by the gate
   { sprite: 'tree.bush.1', x: 352, plane: 'main', shake: true, seasons: ['spring', 'summer', 'autumn'] },
-  { sprite: 'prop.fence', x: 438, plane: 'main' },
-  { sprite: 'prop.fence', x: 456, plane: 'main' },
-  { sprite: 'prop.pumpkin', x: 448, plane: 'main', seasons: FALLISH },
-  { sprite: 'prop.sunflower', x: 474, plane: 'main', seasons: ['summer'] },
-  { sprite: 'prop.sunflower', x: 482, plane: 'main', seasons: ['summer'] },
-  { sprite: 'tree.blossom.0', x: 514, plane: 'main', shake: true },
-  { sprite: 'prop.flowers', x: 540, plane: 'main', seasons: WARM, flip: true },
-  // Quest board (career)
-  { sprite: 'tree.bush.2', x: 556, plane: 'main', shake: true },
-  { sprite: 'prop.pebbles', x: 630, plane: 'front' },
-  { sprite: 'tree.pine.1', x: 664, plane: 'main', shake: true },
-  { sprite: 'prop.lamp', x: 700, plane: 'main' },
-  { sprite: 'tree.oak.1', x: 734, plane: 'main', shake: true },
-  { sprite: 'prop.leafpile', x: 748, plane: 'main', seasons: FALLISH, flip: true },
-  // Mailbox (contact)
-  { sprite: 'prop.flowers', x: 812, plane: 'main', seasons: WARM },
-  { sprite: 'tree.bush.0', x: 836, plane: 'main', shake: true, flip: true },
+  { sprite: 'prop.fence', x: 440, plane: 'main' },
+  { sprite: 'prop.fence', x: 458, plane: 'main' },
+  { sprite: 'prop.pumpkin', x: 450, plane: 'main', seasons: FALLISH },
+  { sprite: 'prop.sunflower', x: 506, plane: 'main', seasons: ['summer'] },
+  { sprite: 'prop.sunflower', x: 514, plane: 'main', seasons: ['summer'] },
+  { sprite: 'prop.flowers', x: 524, plane: 'main', seasons: WARM, flip: true },
+  // Statue (career): a little square with a blossom tree, a lamp and pebbles
+  { sprite: 'tree.blossom.0', x: 548, plane: 'main', shake: true },
+  { sprite: 'prop.lamp', x: 660, plane: 'main' },
+  { sprite: 'prop.pebbles', x: 640, plane: 'front' },
+  { sprite: 'tree.pine.1', x: 690, plane: 'main', shake: true },
+  { sprite: 'prop.leafpile', x: 706, plane: 'main', seasons: FALLISH, flip: true },
+  // Quest board (projects)
+  { sprite: 'tree.oak.1', x: 730, plane: 'main', shake: true },
+  { sprite: 'prop.flowers', x: 826, plane: 'main', seasons: WARM },
+  { sprite: 'tree.bush.0', x: 846, plane: 'main', shake: true, flip: true },
   { sprite: 'tree.pine.2', x: 884, plane: 'main', shake: true },
   { sprite: 'prop.boulder.0', x: 922, plane: 'front', dy: 2 },
   { sprite: 'prop.mushrooms', x: 940, plane: 'main', seasons: ['autumn'] },
@@ -135,7 +136,7 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: 'tree.bush.2', x: 1300, plane: 'main', shake: true },
   // Foreground tufts that pass in front of the hero (the rocks above sit in front of it too)
   { sprite: 'tree.bush.1', x: 66, plane: 'front' },
-  { sprite: 'tree.bush.0', x: 690, plane: 'front', flip: true },
+  { sprite: 'tree.bush.0', x: 712, plane: 'front', flip: true },
   { sprite: 'tree.bush.1', x: 1180, plane: 'front' }
 ];
 

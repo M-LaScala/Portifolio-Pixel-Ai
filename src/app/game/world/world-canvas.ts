@@ -10,6 +10,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
   home: 'nav.home',
   about: 'nav.about',
   career: 'nav.career',
+  projects: 'nav.projects',
   contact: 'nav.contact',
   cv: 'nav.cv',
   cave: 'world.cave'
