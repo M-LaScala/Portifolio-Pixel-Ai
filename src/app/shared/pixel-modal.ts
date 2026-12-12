@@ -23,6 +23,7 @@ let nextId = 0;
     <section
       #dialog
       class="modal px-frame px-frame--wood"
+      [class.modal--fixed]="fixed()"
       role="dialog"
       aria-modal="true"
       [attr.aria-labelledby]="titleId"
@@ -83,6 +84,19 @@ let nextId = 0;
       padding: 14px 16px 18px;
       overscroll-behavior: contain;
     }
+    /* Same size whatever is inside (tabbed panels): the content lays itself out in the body's column
+       and scrolls its own part. */
+    .modal--fixed {
+      height: min(86vh, 640px);
+    }
+    .modal--fixed .modal__body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: 10px;
+    }
     @keyframes fade {
       from {
         opacity: 0;
@@ -93,6 +107,8 @@ let nextId = 0;
 export class PixelModal implements OnDestroy {
   readonly title = input.required<string>();
   readonly icon = input('scroll');
+  /** Keep one height whatever the content; the content scrolls its own part. */
+  readonly fixed = input(false);
   readonly closed = output<void>();
 
   protected readonly titleId = `modal-title-${++nextId}`;

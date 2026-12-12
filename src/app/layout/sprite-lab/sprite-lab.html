@@ -1,0 +1,56 @@
+<div class="lab">
+  <div class="toolbar">
+    <div class="seasons" role="group" [attr.aria-label]="'lab.season' | t">
+      @for (s of seasons; track s) {
+        <button type="button" class="season" [class.is-on]="season() === s" [attr.aria-pressed]="season() === s" (click)="season.set(s)">
+          <app-icon [name]="seasonIcon[s]" [scale]="2" />
+          {{ i18n.dict().atmosphere.season[s] }}
+        </button>
+      }
+    </div>
+    <label class="zoom">
+      {{ 'lab.zoom' | t }} {{ zoom() }}x
+      <input type="range" min="1" max="6" [value]="zoom()" (input)="zoom.set(+$any($event.target).value)" />
+    </label>
+  </div>
+
+  <details class="palette">
+    <summary>{{ 'lab.palette' | t }}</summary>
+    <ul>
+      @for (entry of tokens(); track entry[0]) {
+        <li [title]="entry[1]">
+          <span class="swatch" [style.background]="entry[1]"></span>
+          <code>&#64;{{ entry[0] }}</code>
+        </li>
+      }
+    </ul>
+  </details>
+
+  @for (g of groups(); track g.group) {
+    <section>
+      <h3 class="px-heading">{{ i18n.dict().lab.group[g.group] }} ({{ g.sprites.length }})</h3>
+      <ul class="grid">
+        @for (s of g.sprites; track s.id) {
+          <li class="card">
+            <div class="card__art">
+              @for (src of s.frames; track $index) {
+                <img [src]="src" [width]="s.w * zoom()" [height]="s.h * zoom()" alt="" />
+              }
+            </div>
+            <code class="card__id">{{ s.id }}</code>
+            <p class="card__meta">
+              {{ s.w }}×{{ s.h }} · {{ 'lab.frames' | t: { n: s.frames.length } }}
+              @if (s.source === 'override') {
+                <span class="px-chip px-chip--gold">{{ 'lab.override' | t }}</span>
+              }
+            </p>
+            <a class="px-btn px-btn--paper px-btn--sm" href="#" (click)="exportPng(s.id, $event)">
+              <app-icon name="download" [scale]="1" />
+              {{ 'lab.export' | t }}
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

@@ -27,7 +27,6 @@ export const pt = {
     contact: 'Contato',
     cv: 'Currículo',
     notFound: 'Página não encontrada',
-    lab: 'Sprite Lab',
     cave: 'Caverna'
   },
   common: {
@@ -69,8 +68,7 @@ export const pt = {
     access: 'Acessibilidade',
     motion: 'Movimento reduzido',
     motionHint: 'Menos animação, câmera sem deslizar e viagens instantâneas. Segue a configuração do seu sistema até você mudar aqui.',
-    spritesLead: 'Todo o visual do jogo é desenhado em código, pixel a pixel: são {{n}} sprites. No Sprite Lab você vê cada uma em todas as estações, com zoom e a paleta de cores.',
-    openLab: 'Abrir o Sprite Lab'
+    spritesLead: 'Todo o visual do jogo é desenhado em código, pixel a pixel: são {{n}} sprites. Veja cada uma em todas as estações, com zoom, e exporte em PNG.'
   },
   atmosphere: {
     time: {
@@ -275,8 +273,6 @@ export const pt = {
     }
   },
   lab: {
-    title: 'Sprite Lab',
-    lead: 'Todos os sprites do mundo, renderizados com a paleta de cada estação. Exporte em PNG, redesenhe no seu editor favorito e registre o arquivo em public/assets/sprites/overrides.json.',
     season: 'Estação',
     zoom: 'Zoom',
     export: 'PNG',

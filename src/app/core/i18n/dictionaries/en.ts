@@ -24,7 +24,6 @@ export const en: Dictionary = {
     contact: 'Contact',
     cv: 'Resume',
     notFound: 'Page not found',
-    lab: 'Sprite Lab',
     cave: 'Cave'
   },
   common: {
@@ -66,8 +65,7 @@ export const en: Dictionary = {
     access: 'Accessibility',
     motion: 'Reduced motion',
     motionHint: 'Less animation, a camera that does not glide and instant travel. Follows your system setting until you change it here.',
-    spritesLead: 'Every visual in the game is drawn in code, pixel by pixel: {{n}} sprites in all. The Sprite Lab shows each one in every season, with zoom and the colour palette.',
-    openLab: 'Open the Sprite Lab'
+    spritesLead: 'Every visual in the game is drawn in code, pixel by pixel: {{n}} sprites in all. See each one in every season, zoom in and export it as PNG.'
   },
   atmosphere: {
     time: {
@@ -271,8 +269,6 @@ export const en: Dictionary = {
     }
   },
   lab: {
-    title: 'Sprite Lab',
-    lead: 'Every sprite in the world, rendered with each season palette. Export a PNG, redraw it in your favourite editor and register the file in public/assets/sprites/overrides.json.',
     season: 'Season',
     zoom: 'Zoom',
     export: 'PNG',
