@@ -79,8 +79,10 @@ export const PROFILE = {
     { pt: 'Automação comercial e logística (WMS)', en: 'Commercial and logistics automation (WMS)' }
   ] satisfies Localized[],
   languages: [
-    { name: { pt: 'Português', en: 'Portuguese' }, level: { pt: 'Nativo', en: 'Native' }, value: 100 },
-    { name: { pt: 'Inglês', en: 'English' }, level: { pt: 'Fluente · Cambridge B2', en: 'Fluent · Cambridge B2' }, value: 85 }
+    // `cefr` is the level on the European scale (A1–C2); a language without it is native.
+    { name: { pt: 'Português', en: 'Portuguese' }, cefr: null, proof: null },
+    { name: { pt: 'Inglês', en: 'English' }, cefr: 'B2', proof: 'Cambridge Linguaskill' },
+    { name: { pt: 'Espanhol', en: 'Spanish' }, cefr: 'A2', proof: null }
   ],
   cv: {
     pt: { file: 'cv/matheus-la-scala-cv-pt.pdf', downloadName: 'Curriculo - Matheus La Scala - PT.pdf', sizeKb: 87 },
