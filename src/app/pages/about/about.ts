@@ -35,6 +35,8 @@ export class About {
   protected readonly xp = Math.round(levelProgress() * 100);
   protected readonly specialtyIcons = SPECIALTY_ICONS;
   protected readonly equipped = EQUIPPED;
+  /** The European language scale, lowest to highest. */
+  protected readonly cefrSteps: readonly string[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   protected readonly categories = Object.keys(SKILLS) as SkillCategory[];
   protected readonly skills = SKILLS;
   protected readonly categoryIcon = SKILL_CATEGORY_ICON;

@@ -6,7 +6,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "build:gh": "ng build --base-href /Portifolio-Pixel-Ai/ && node tools/gh-pages-postbuild.mjs",
+    "build:gh": "ng build --base-href / && node tools/gh-pages-postbuild.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

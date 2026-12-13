@@ -3,9 +3,9 @@
 <h1 class="sr-only" id="main-content" tabindex="-1">{{ 'home.title' | t }}</h1>
 
 @if (world.talking()) {
-<section #dialogue class="dialogue px-frame px-frame--wood" aria-labelledby="speaker">
+<section #dialogue class="dialogue" aria-labelledby="speaker">
   <div class="dialogue__portrait" aria-hidden="true">
-    <app-icon name="npc.idle" [scale]="3" />
+    <span class="dialogue__scene"><app-icon name="npc.idle" [scale]="3" /></span>
   </div>
   <div class="dialogue__speech">
     <div class="dialogue__head">

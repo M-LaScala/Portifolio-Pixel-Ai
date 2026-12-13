@@ -173,6 +173,8 @@ export const pt = {
     education: 'Academia',
     certifications: 'Conquistas reais',
     languages: 'Idiomas',
+    native: 'Nativo',
+    cefr: 'Nível {{level}} na escala europeia, que vai de A1 a C2',
     credits: 'Feito com Angular e pixel art procedural.'
   },
   career: {

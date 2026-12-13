@@ -169,6 +169,8 @@ export const en: Dictionary = {
     education: 'Academy',
     certifications: 'Real-life achievements',
     languages: 'Languages',
+    native: 'Native',
+    cefr: 'Level {{level}} on the European scale, from A1 to C2',
     credits: 'Built with Angular and procedural pixel art.'
   },
   career: {

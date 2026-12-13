@@ -105,11 +105,26 @@
     <section>
       <h3 class="px-heading">{{ 'about.languages' | t }}</h3>
       <ul class="langs">
-        @for (lang of profile.languages; track lang.value) {
+        @for (lang of profile.languages; track $index) {
           <li>
             <span class="langs__name">{{ i18n.pick(lang.name) }}</span>
-            <div class="px-bar px-bar--blue"><span [style.width.%]="lang.value"></span></div>
-            <small>{{ i18n.pick(lang.level) }}</small>
+            @if (lang.cefr) {
+              <span class="cefr" role="img" [attr.aria-label]="'about.cefr' | t: { level: lang.cefr }">
+                @for (step of cefrSteps; track step; let i = $index) {
+                  <span
+                    class="cefr__step"
+                    [class.is-reached]="i <= cefrSteps.indexOf(lang.cefr)"
+                    [class.is-current]="step === lang.cefr"
+                    aria-hidden="true"
+                  >{{ step }}</span>
+                }
+              </span>
+              @if (lang.proof) {
+                <small>{{ lang.proof }}</small>
+              }
+            } @else {
+              <span class="native"><app-icon name="star" [scale]="1" />{{ 'about.native' | t }}</span>
+            }
           </li>
         }
       </ul>
