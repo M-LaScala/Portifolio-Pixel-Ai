@@ -1,3 +1,4 @@
+import { ART } from '../sprites/catalog';
 /**
  * The player character's movement and animation state. Rendering lives in the engine; this class
  * only decides where the hero is and which frame to show.
@@ -45,10 +46,10 @@ export class Hero {
   private stepTime = 0;
   private moveDir: 1 | -1 = 1;
 
-  /** `skin` is the sprite prefix: 'hero' for the player, 'npc' for Matheus (same body, same frames). */
+  /** `skin` is the sprite prefix (see ART.characters in sprites/catalog.ts): the player or Matheus, same body and frames. */
   constructor(
     x: number,
-    readonly skin: 'hero' | 'npc' = 'hero'
+    readonly skin: string = ART.characters.player
   ) {
     this.x = x;
   }

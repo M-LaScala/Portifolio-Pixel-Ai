@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { AtmosphereService } from '../core/atmosphere/atmosphere.service';
 import { SpriteRegistry } from '../game/sprites/sprite-registry.service';
+import { iconSprite } from '../game/sprites/catalog';
 
 /**
  * Renders any sprite from the library as a crisp <img> (icons, the hero, the chest...).
@@ -35,7 +36,8 @@ export class PixelIcon {
   readonly frame = input(0);
   readonly alt = input('');
 
-  private readonly id = computed(() => (this.name().includes('.') ? this.name() : `icon.${this.name()}`));
+  /** Icon names go through the art catalog, so an icon can be swapped everywhere at once. */
+  private readonly id = computed(() => iconSprite(this.name()));
 
   protected readonly src = computed(() => {
     this.sprites.version();

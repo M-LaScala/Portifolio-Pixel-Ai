@@ -35,20 +35,36 @@ diretos como `/career` funcionem no Pages.
 | Pasta | O que tem |
 | --- | --- |
 | `src/app/core/atmosphere` | Sorteio de estação/hora/clima (nunca repete a visita anterior), combinações válidas |
-| `src/app/core/content/profile.content.ts` | **Todo o conteúdo do currículo** (experiências, skills, certificações, números) |
-| `src/app/core/i18n/dictionaries` | Textos `pt.ts` e `en.ts` (o `en.ts` é tipado a partir do `pt.ts`; chave faltando = erro de compilação) |
+| `src/app/core/content/identity.content.ts` | **Informações globais**: nome, cargo, e-mail e links. Mudou aqui, muda no site todo |
+| `src/app/core/content/profile.content.ts` | **Todo o conteúdo do currículo** por seção (sobre, jornada, formação, projetos, skills, números) |
+| `src/app/core/i18n/dictionaries` | Textos `pt.ts` e `en.ts`, separados por seção (o `en.ts` é tipado a partir do `pt.ts`; chave faltando = erro de compilação) |
 | `src/app/game/engine` | Utilidades: cores, ruído, `PixelImage` |
 | `src/app/game/sprites` | Sprites, paletas por estação, registro e overrides em PNG |
 | `src/app/game/world` | Motor do mundo: céu, terreno, partículas, herói, criaturas, iluminação, reflexo no lago |
 | `src/app/layout` | HUD, hotbar, janela das páginas, almanaque, conquistas, tela de boot |
 | `src/app/pages` | Uma pasta por página |
 
+### Onde mudar um texto
+
+- **Nome, cargo, e-mail, links:** só em `identity.content.ts`. Nos textos, use `{{name}}`, `{{firstName}}`,
+  `{{lastName}}`, `{{role}}` ou `{{headline}}` em vez de escrever o valor; eles são trocados sozinhos.
+  Única exceção: o `<title>` e as meta tags do `src/index.html`, lidos pelos buscadores antes do site carregar.
+- **Experiências, projetos, formação, skills, idiomas:** `profile.content.ts`, já em PT e EN lado a lado.
+- **Textos da interface de cada tela** (início, sobre, jornada, projetos, contato, currículo, conquistas...):
+  a seção de mesmo nome em `pt.ts` e em `en.ts`.
+
 Posições dos lugares e do cenário ficam em `src/app/game/world/layout.ts`; cores de céu, névoa e luz
 por hora e clima ficam em `src/app/game/world/mood.ts`.
 
 ## Editando ou redesenhando sprites
 
-Há três caminhos, do mais rápido ao mais livre:
+**Catálogo:** `src/app/game/sprites/catalog.ts` diz qual sprite cada parte do jogo usa: o jogador, o
+Matheus, os acessórios de clima, cada lugar do mapa, os bichos, os objetos, as árvores e os ícones da
+interface. Todo o código pede os desenhos por ele, então trocar uma entrada ali troca aquele desenho no
+site inteiro (por exemplo `places.about: 'landmark.cabin'` ou `icons.close: 'icon.close'`). A lista com
+todos os ids e a prévia de cada um fica no site, em **Configurações → Sprites**.
+
+Para redesenhar um sprite, há três caminhos, do mais rápido ao mais livre:
 
 1. **Editar o mapa de pixels no código.** Os sprites desenhados à mão (herói, cabana, quadro de
    missões, correio, baú, gato, pássaros, ícones...) ficam em `src/app/game/sprites/library/*.sprites.ts`
@@ -57,7 +73,7 @@ Há três caminhos, do mais rápido ao mais livre:
      pixel que brilha à noite · `.` transparente.
    - Mudar uma cor `@token` em `palettes.ts` recolore tudo que a usa nas quatro estações.
 2. **Trocar por um PNG desenhado no seu editor (Aseprite, Piskel, LibreSprite...).**
-   - Abra `/sprite-lab` no site, escolha a estação e clique no botão **PNG** do sprite.
+   - No site, abra **Configurações → Sprites**, escolha a estação e clique no botão **PNG** do sprite.
    - Redesenhe, salve em `public/assets/sprites/` e registre em `public/assets/sprites/overrides.json`:
 
      ```json

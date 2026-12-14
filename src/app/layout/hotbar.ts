@@ -37,7 +37,7 @@ const SLOTS: Slot[] = [
     <nav class="hotbar" [attr.aria-label]="'nav.main' | t">
       <ul>
         @for (slot of slots; track slot.id) {
-          @let active = world.location() === slot.id;
+          @let active = world.current() === slot.id;
           <li>
             <a
               class="slot"

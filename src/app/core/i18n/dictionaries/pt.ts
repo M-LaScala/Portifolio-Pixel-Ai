@@ -5,10 +5,10 @@
  */
 export const pt = {
   meta: {
-    siteName: 'Matheus La Scala',
-    titleSuffix: 'Desenvolvedor Back-end',
+    siteName: '{{name}}',
+    titleSuffix: '{{role}}',
     description:
-      'Portfólio de Matheus La Scala, desenvolvedor back-end C#/.NET e Oracle PL/SQL — um mundo em pixel art que muda a cada visita.'
+      'Portfólio de {{name}}, desenvolvedor back-end C#/.NET e Oracle PL/SQL — um mundo em pixel art que muda a cada visita.'
   },
   nav: {
     main: 'Navegação principal',
@@ -40,7 +40,9 @@ export const pt = {
     monthsShort: '{{n}} m',
     and: 'e',
     expandPanel: 'Expandir painel',
-    collapsePanel: 'Recolher painel'
+    collapsePanel: 'Recolher painel',
+    cancel: 'Cancelar',
+    confirm: 'Confirmar'
   },
   hud: {
     home: 'Ir para o início',
@@ -111,9 +113,9 @@ export const pt = {
     startTouch: 'Toque para começar'
   },
   world: {
-    enter: 'Entrar',
+    interact: 'Interagir',
     cave: 'Caverna',
-    label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para entrar nas construções.',
+    label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para interagir com os lugares.',
     /** Painted on the billboard at the west end of the map (pixel font: letters, accents and spaces only). */
     billboard: {
       lines: ['Portfólio interativo', 'em pixel art'],
@@ -121,10 +123,10 @@ export const pt = {
     }
   },
   home: {
-    title: 'Matheus La Scala · Portfólio interativo em pixel art',
-    speaker: 'Matheus',
+    title: '{{name}} · Portfólio interativo em pixel art',
+    speaker: '{{firstName}}',
     dialogue: [
-      'Olá, viajante! Eu sou o Matheus, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
+      'Olá, viajante! Eu sou o {{firstName}}, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
       'O almanaque de hoje marca {{forecast}}. Volte outro dia: o mundo muda a cada visita.',
       'A casa guarda minha ficha, a estátua da praça conta minha jornada e o quadro de missões mostra meus projetos.',
       'E o baú... bem, o baú guarda meu currículo. Se quiser falar comigo, a caixa de correio fica no portão da casa.'
@@ -132,7 +134,7 @@ export const pt = {
     dialogueNext: 'Próxima fala',
     lostHint: 'Se estiver perdido, utilize a navegação abaixo para se guiar.',
     dialogueAgain: 'De volta, viajante? Escolha um caminho: minha jornada, meus projetos ou meu currículo.',
-    talk: 'Conversar com o Matheus',
+    talk: 'Conversar com o {{firstName}}',
     closeDialogue: 'Encerrar conversa',
     stats: {
       years: 'anos de XP'
@@ -143,9 +145,9 @@ export const pt = {
       run: 'Correr',
       jump: 'Pular',
       look: 'Olhar',
-      interact: 'Entrar',
+      interact: 'Interagir',
       travel: 'Viajar',
-      touch: 'Toque no chão para andar e nas construções para entrar.'
+      touch: 'Toque no chão para andar e nos lugares para interagir.'
     }
   },
   about: {
@@ -264,9 +266,9 @@ export const pt = {
     leave: 'Sair da caverna'
   },
   notFound: {
-    title: 'Você caiu numa caverna!',
-    text: 'Essa trilha não leva a lugar nenhum. Bora voltar para a superfície?',
-    back: 'Voltar ao início'
+    title: 'Você se perdeu na floresta!',
+    text: 'Essa trilha some entre as árvores. Siga o mapa de volta até a fogueira.',
+    back: 'Seguir a trilha até o início'
   },
   achievements: {
     title: 'Conquistas',
@@ -275,6 +277,8 @@ export const pt = {
     secret: 'Conquista secreta',
     progress: '{{n}} de {{total}} desbloqueadas',
     reset: 'Zerar progresso',
+    resetTitle: 'Zerar progresso',
+    resetConfirm: 'Deseja mesmo zerar o progresso? Essa ação não pode ser desfeita.',
     items: {
       'first-steps': { title: 'Primeiros passos', desc: 'Ande pelo mundo.' },
       explorer: { title: 'Explorador', desc: 'Visite todas as áreas do mapa.' },
@@ -287,7 +291,6 @@ export const pt = {
       loot: { title: 'Saque lendário', desc: 'Pegue o currículo no baú.' },
       stargazer: { title: 'Desejo concedido', desc: 'Faça surgir uma estrela cadente no céu noturno.' },
       messenger: { title: 'Pombo-correio', desc: 'Envie uma carta.' },
-      'campfire-chat': { title: 'Conversa ao pé da fogueira', desc: 'Converse com o Matheus.' },
       'flat-earth': { title: 'Terra plana', desc: 'Passe da borda do mundo e volte pelo outro lado.' },
       konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
     }

@@ -41,13 +41,23 @@ export class WorldService {
   readonly chestOpen = signal(false);
   readonly keyboard = signal(true);
   readonly reducedMotion = signal(this.initialMotion());
-  /** "Press E" prompt: you are next to a place you are not already visiting. */
+  /** "Press E" prompt: you are next to a place you are not already visiting, or by the fire with
+      Matheus waiting to talk. */
   readonly prompt = computed(() => {
     const near = this.nearby();
-    return near && near !== this.location() ? near : null;
+    if (!near) return null;
+    if (near === 'home') return this.talking() ? null : near;
+    return near !== this.location() ? near : null;
   });
   /** A conversation with Matheus is open (the dialogue box on the home screen). */
   readonly talking = signal(false);
+  /** The place the hotbar marks as "here". Closing a window goes back to "/" with the hero left where
+      they stand, so Home only counts while talking to Matheus or standing by the fire. */
+  readonly current = computed<LocationId | null>(() => {
+    const id = this.location();
+    if (id !== 'home') return id;
+    return this.talking() || this.nearby() === 'home' ? 'home' : null;
+  });
   /** 'intro' = the full introduction (first chat of the session), 'again' = a short greeting. */
   readonly talkMode = signal<'intro' | 'again'>('intro');
   /** The visitor has walked around on their own this session: the controls hint can go. */
@@ -67,7 +77,7 @@ export class WorldService {
       if (!stay) this.travel(id, first);
       if (id !== 'home') this.endTalk();
       // Arriving at the fire starts a chat; on page load only the session's first visit does.
-      else if (!stay && (!first || !this.talked)) this.openTalk(!first);
+      else if (!stay && (!first || !this.talked)) this.openTalk();
       first = false;
     });
 
@@ -186,7 +196,7 @@ export class WorldService {
       // Already on that page (the router would ignore the same URL): walk back there — to the fire to
       // talk, or into the cabin if the hero walked out while its window stayed open.
       this.travel(id, false);
-      if (id === 'home') this.openTalk(true);
+      if (id === 'home') this.openTalk();
       return;
     }
     void this.router.navigateByUrl('/' + LOCATIONS[id].route);
@@ -196,11 +206,11 @@ export class WorldService {
   talk(): void {
     this.audio.play('click');
     if (this.location() === 'home') {
-      this.openTalk(true);
+      this.openTalk();
       return;
     }
     void this.router.navigateByUrl('/', { state: STAY }).then((ok) => {
-      if (ok) this.openTalk(true);
+      if (ok) this.openTalk();
     });
   }
 
@@ -217,11 +227,10 @@ export class WorldService {
     void this.router.navigateByUrl('/', { state: STAY });
   }
 
-  private openTalk(byVisitor: boolean): void {
+  private openTalk(): void {
     if (this.talking()) return;
     this.talkMode.set(this.talked ? 'again' : 'intro');
     this.talking.set(true);
-    if (byVisitor) this.achievements.unlock('campfire-chat');
   }
 
   private markExplored(): void {

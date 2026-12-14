@@ -13,7 +13,7 @@ import { PixelIcon } from '../shared/pixel-icon';
   template: `
     <div class="stack" role="status" aria-live="polite">
       @for (toast of achievements.toasts(); track toast.key) {
-        <button type="button" class="toast px-frame px-frame--gold" (click)="open(toast.key)">
+        <button type="button" class="toast px-panel" (click)="open(toast.key)">
           <span class="badge"><app-icon [name]="toast.def.icon" [scale]="3" /></span>
           <span class="text">
             <small>{{ 'achievements.unlocked' | t }}</small>
@@ -39,8 +39,10 @@ import { PixelIcon } from '../shared/pixel-icon';
       align-items: center;
       gap: 12px;
       min-width: 260px;
-      padding: 6px 14px 6px 8px;
-      color: var(--slate-text);
+      padding: 8px 16px 8px 8px;
+      border: 0;
+      font: inherit;
+      cursor: pointer;
       text-align: left;
       pointer-events: auto;
       animation:
@@ -52,8 +54,10 @@ import { PixelIcon } from '../shared/pixel-icon';
       place-items: center;
       width: 46px;
       height: 46px;
-      background: #2a2340;
-      box-shadow: inset 0 0 0 2px var(--gold-dark);
+      background: var(--slate-solid);
+      box-shadow:
+        inset 0 0 0 2px var(--ink),
+        inset 0 0 0 4px var(--gold-dark);
     }
     .text {
       display: grid;
@@ -62,7 +66,7 @@ import { PixelIcon } from '../shared/pixel-icon';
     small {
       font-family: var(--font-display);
       font-size: var(--fs-caps);
-      color: var(--gold);
+      color: var(--berry-dark);
       text-transform: uppercase;
     }
     strong {

@@ -22,7 +22,7 @@ let nextId = 0;
     <div class="modal__backdrop" (click)="closed.emit()"></div>
     <section
       #dialog
-      class="modal px-frame px-frame--wood"
+      class="modal px-panel"
       [class.modal--fixed]="fixed()"
       role="dialog"
       aria-modal="true"
@@ -69,8 +69,12 @@ let nextId = 0;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px 8px 14px;
-      border-bottom: var(--px) solid var(--parchment-3);
+      padding: 10px 12px 10px 14px;
+      background: var(--parchment-2);
+      box-shadow:
+        inset var(--px) var(--px) 0 0 var(--ink-soft),
+        inset calc(var(--px) * -1) 0 0 0 var(--ink-soft),
+        inset 0 calc(var(--px) * -1) 0 0 var(--parchment-3);
     }
     .modal__title {
       flex: 1;
@@ -133,6 +137,7 @@ export class PixelModal implements OnDestroy {
       return;
     }
     if (event.key !== 'Tab') return;
+    event.stopPropagation();
     const items = this.focusables();
     if (!items.length) return;
     const first = items[0];

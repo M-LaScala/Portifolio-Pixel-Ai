@@ -1,4 +1,5 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
+import { IDENTITY } from '../content/identity.content';
 import { localStore } from '../platform/storage';
 import { en } from './dictionaries/en';
 import { Dictionary, pt } from './dictionaries/pt';
@@ -28,6 +29,8 @@ export class I18nService {
   readonly lang = signal<Lang>(this.initialLang());
   readonly dict = computed(() => DICTIONARIES[this.lang()]);
   readonly locale = computed(() => LOCALE_BY_LANG[this.lang()]);
+  /** `{{name}}`, `{{role}}`... available in every text (see identity.content.ts). */
+  readonly globals = computed<TranslationVars>(() => globalsFor(this.lang()));
 
   constructor() {
     effect(() => {
@@ -36,7 +39,7 @@ export class I18nService {
       document.documentElement.lang = LOCALE_BY_LANG[lang];
       document
         .querySelector('meta[name="description"]')
-        ?.setAttribute('content', DICTIONARIES[lang].meta.description);
+        ?.setAttribute('content', interpolate(DICTIONARIES[lang].meta.description, globalsFor(lang)));
     });
   }
 
@@ -53,7 +56,7 @@ export class I18nService {
       .split('.')
       .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], this.dict());
     const text = typeof raw === 'string' ? raw : key;
-    return vars ? interpolate(text, vars) : text;
+    return interpolate(text, vars ? { ...this.globals(), ...vars } : this.globals());
   }
 
   /** Picks the active language from a `{ pt, en }` content object. */
@@ -61,8 +64,8 @@ export class I18nService {
     return value[this.lang()];
   }
 
-  format(text: string, vars: TranslationVars): string {
-    return interpolate(text, vars);
+  format(text: string, vars: TranslationVars = {}): string {
+    return interpolate(text, { ...this.globals(), ...vars });
   }
 
   /** Formats a `YYYY-MM` string as a short localized month + year (e.g. "set. 2022" / "Sep 2022"). */
@@ -80,6 +83,16 @@ export class I18nService {
     const preferred = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase();
     return preferred.startsWith('pt') ? 'pt' : 'en';
   }
+}
+
+function globalsFor(lang: Lang): TranslationVars {
+  return {
+    name: IDENTITY.name,
+    firstName: IDENTITY.firstName,
+    lastName: IDENTITY.lastName,
+    role: IDENTITY.role[lang],
+    headline: IDENTITY.headline[lang]
+  };
 }
 
 function interpolate(text: string, vars: TranslationVars): string {

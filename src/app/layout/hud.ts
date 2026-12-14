@@ -4,6 +4,7 @@ import { AchievementsService } from '../core/achievements/achievements.service';
 import { AudioService } from '../core/audio/audio.service';
 import { SEASON_ICON, TIME_ICON, WEATHER_ICON } from '../core/atmosphere/atmosphere-icons';
 import { AtmosphereService } from '../core/atmosphere/atmosphere.service';
+import { IDENTITY } from '../core/content/identity.content';
 import { yearsOfExperience } from '../core/content/profile.content';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
@@ -21,7 +22,7 @@ import { PixelIcon } from '../shared/pixel-icon';
       <a class="brand" routerLink="/" [attr.aria-label]="'hud.home' | t" (click)="goHome($event)">
         <span class="brand__face"><app-icon name="matheus" [scale]="2" /></span>
         <span class="brand__text">
-          <strong>Matheus La Scala</strong>
+          <strong>{{ identity.name }}</strong>
           <small>{{ 'meta.titleSuffix' | t }}</small>
         </span>
       </a>
@@ -57,6 +58,7 @@ import { PixelIcon } from '../shared/pixel-icon';
   styleUrl: './hud.css'
 })
 export class Hud {
+  protected readonly identity = IDENTITY;
   protected readonly ui = inject(UiService);
   protected readonly atmosphere = inject(AtmosphereService);
   protected readonly achievements = inject(AchievementsService);

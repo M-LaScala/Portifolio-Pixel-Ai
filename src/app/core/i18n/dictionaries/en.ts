@@ -2,10 +2,10 @@ import { Dictionary } from './pt';
 
 export const en: Dictionary = {
   meta: {
-    siteName: 'Matheus La Scala',
-    titleSuffix: 'Back-end Developer',
+    siteName: '{{name}}',
+    titleSuffix: '{{role}}',
     description:
-      'Portfolio of Matheus La Scala, back-end developer (C#/.NET, Oracle PL/SQL) — a pixel-art world that changes on every visit.'
+      'Portfolio of {{name}}, back-end developer (C#/.NET, Oracle PL/SQL) — a pixel-art world that changes on every visit.'
   },
   nav: {
     main: 'Main navigation',
@@ -37,7 +37,9 @@ export const en: Dictionary = {
     monthsShort: '{{n}} mo',
     and: 'and',
     expandPanel: 'Expand panel',
-    collapsePanel: 'Collapse panel'
+    collapsePanel: 'Collapse panel',
+    cancel: 'Cancel',
+    confirm: 'Confirm'
   },
   hud: {
     home: 'Go to home',
@@ -108,19 +110,19 @@ export const en: Dictionary = {
     startTouch: 'Tap to start'
   },
   world: {
-    enter: 'Enter',
+    interact: 'Interact',
     cave: 'Cave',
-    label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to enter buildings.',
+    label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to interact with places.',
     billboard: {
       lines: ['Interactive pixel art', 'portfolio'],
       credit: 'made by'
     }
   },
   home: {
-    title: 'Matheus La Scala · Interactive pixel art portfolio',
-    speaker: 'Matheus',
+    title: '{{name}} · Interactive pixel art portfolio',
+    speaker: '{{firstName}}',
     dialogue: [
-      "Hi, traveler! I'm Matheus, a back-end developer specialized in C#/.NET, REST APIs and Oracle PL/SQL.",
+      "Hi, traveler! I'm {{firstName}}, a back-end developer specialized in C#/.NET, REST APIs and Oracle PL/SQL.",
       "Today's almanac says {{forecast}}. Come back another day: the world changes on every visit.",
       'The house holds my character sheet, the statue in the square tells my journey and the quest board shows my projects.',
       'And the chest... well, the chest holds my resume. If you want to reach me, the mailbox is by the garden gate.'
@@ -128,7 +130,7 @@ export const en: Dictionary = {
     dialogueNext: 'Next line',
     lostHint: 'If you get lost, use the navigation below to find your way.',
     dialogueAgain: 'Back again, traveler? Pick a path: my journey, my projects or my resume.',
-    talk: 'Talk to Matheus',
+    talk: 'Talk to {{firstName}}',
     closeDialogue: 'End conversation',
     stats: {
       years: 'years of XP'
@@ -139,9 +141,9 @@ export const en: Dictionary = {
       run: 'Run',
       jump: 'Jump',
       look: 'Look',
-      interact: 'Enter',
+      interact: 'Interact',
       travel: 'Travel',
-      touch: 'Tap the ground to walk and the buildings to enter.'
+      touch: 'Tap the ground to walk and the places to interact.'
     }
   },
   about: {
@@ -260,9 +262,9 @@ export const en: Dictionary = {
     leave: 'Leave the cave'
   },
   notFound: {
-    title: 'You fell into a cave!',
-    text: "This trail doesn't lead anywhere. Shall we head back to the surface?",
-    back: 'Back to home'
+    title: 'You got lost in the forest!',
+    text: 'This trail fades into the trees. Follow the map back to the campfire.',
+    back: 'Follow the trail home'
   },
   achievements: {
     title: 'Achievements',
@@ -271,6 +273,8 @@ export const en: Dictionary = {
     secret: 'Secret achievement',
     progress: '{{n}} of {{total}} unlocked',
     reset: 'Reset progress',
+    resetTitle: 'Reset progress',
+    resetConfirm: 'Do you really want to reset your progress? This cannot be undone.',
     items: {
       'first-steps': { title: 'First steps', desc: 'Walk around the world.' },
       explorer: { title: 'Explorer', desc: 'Visit every area of the map.' },
@@ -283,7 +287,6 @@ export const en: Dictionary = {
       loot: { title: 'Legendary loot', desc: 'Grab the resume from the chest.' },
       stargazer: { title: 'Wish granted', desc: 'Summon a shooting star in the night sky.' },
       messenger: { title: 'Carrier pigeon', desc: 'Send a letter.' },
-      'campfire-chat': { title: 'Fireside chat', desc: 'Talk to Matheus.' },
       'flat-earth': { title: 'Flat Earth', desc: 'Walk off the edge of the world and come back around.' },
       konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
     }
