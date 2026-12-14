@@ -5,10 +5,10 @@
  */
 export const pt = {
   meta: {
-    siteName: 'Matheus La Scala',
-    titleSuffix: 'Desenvolvedor Back-end',
+    siteName: '{{name}}',
+    titleSuffix: '{{role}}',
     description:
-      'Portfólio de Matheus La Scala, desenvolvedor back-end C#/.NET e Oracle PL/SQL — um mundo em pixel art que muda a cada visita.'
+      'Portfólio de {{name}}, desenvolvedor back-end C#/.NET e Oracle PL/SQL — um mundo em pixel art que muda a cada visita.'
   },
   nav: {
     main: 'Navegação principal',
@@ -123,10 +123,10 @@ export const pt = {
     }
   },
   home: {
-    title: 'Matheus La Scala · Portfólio interativo em pixel art',
-    speaker: 'Matheus',
+    title: '{{name}} · Portfólio interativo em pixel art',
+    speaker: '{{firstName}}',
     dialogue: [
-      'Olá, viajante! Eu sou o Matheus, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
+      'Olá, viajante! Eu sou o {{firstName}}, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
       'O almanaque de hoje marca {{forecast}}. Volte outro dia: o mundo muda a cada visita.',
       'A casa guarda minha ficha, a estátua da praça conta minha jornada e o quadro de missões mostra meus projetos.',
       'E o baú... bem, o baú guarda meu currículo. Se quiser falar comigo, a caixa de correio fica no portão da casa.'
@@ -134,7 +134,7 @@ export const pt = {
     dialogueNext: 'Próxima fala',
     lostHint: 'Se estiver perdido, utilize a navegação abaixo para se guiar.',
     dialogueAgain: 'De volta, viajante? Escolha um caminho: minha jornada, meus projetos ou meu currículo.',
-    talk: 'Conversar com o Matheus',
+    talk: 'Conversar com o {{firstName}}',
     closeDialogue: 'Encerrar conversa',
     stats: {
       years: 'anos de XP'

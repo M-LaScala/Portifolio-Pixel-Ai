@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { IDENTITY } from '../core/content/identity.content';
 import { AudioService } from '../core/audio/audio.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { UiService } from '../core/ui/ui.service';
@@ -20,10 +21,10 @@ const GEN_TICKS = 5;
   template: `
     <div #dialog class="boot" role="dialog" aria-modal="true" aria-labelledby="boot-title" tabindex="-1">
       <h1 class="boot__title" id="boot-title">
-        <span>Matheus</span>
-        <span>La Scala</span>
+        <span>{{ identity.firstName }}</span>
+        <span>{{ identity.lastName }}</span>
       </h1>
-      <p class="boot__role">{{ 'meta.titleSuffix' | t }} · C# / .NET</p>
+      <p class="boot__role">{{ 'meta.titleSuffix' | t }} · {{ identity.stackShort }}</p>
 
       <!-- One slot: "Generating world..." and its bar while it builds, then only the start prompt. -->
       <div class="boot__status">
@@ -44,6 +45,7 @@ const GEN_TICKS = 5;
   styleUrl: './boot-screen.css'
 })
 export class BootScreen {
+  protected readonly identity = IDENTITY;
   private readonly ui = inject(UiService);
   private readonly audio = inject(AudioService);
   private readonly world = inject(WorldService);

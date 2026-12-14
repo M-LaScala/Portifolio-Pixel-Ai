@@ -1,7 +1,10 @@
 import { Localized } from '../i18n/lang';
+import { IDENTITY } from './identity.content';
 
 /**
- * Everything the portfolio says about Matheus lives in this file.
+ * Everything the portfolio says about Matheus lives in this file, by section: profile (About),
+ * quests (Journey), training and certifications, projects, skills and the headline numbers.
+ * The name, role, e-mail and links shared by the whole site live in `identity.content.ts`.
  * Source: "Currículo - Matheus La Scala - PT.pdf" (most recent version), translated to English.
  * Dates use `YYYY-MM`; `end: null` means "current".
  */
@@ -53,21 +56,10 @@ export interface Certification {
 }
 
 export const PROFILE = {
-  name: 'Matheus La Scala',
-  firstName: 'Matheus',
-  role: { pt: 'Desenvolvedor Back-end', en: 'Back-end Developer' } satisfies Localized,
-  headline: {
-    pt: 'C# / .NET · APIs REST · Oracle PL/SQL',
-    en: 'C# / .NET · REST APIs · Oracle PL/SQL'
-  } satisfies Localized,
+  ...IDENTITY,
   location: { pt: 'Santos, São Paulo — Brasil', en: 'Santos, São Paulo — Brazil' } satisfies Localized,
   /** First day as a developer: drives the "level" and "years of XP" counters. */
   careerStart: '2020-12',
-  email: 'matheus.lascala02@gmail.com',
-  links: {
-    linkedin: 'https://www.linkedin.com/in/matheuslascala/',
-    github: 'https://github.com/M-LaScala'
-  },
   summary: {
     pt: 'Atuo como desenvolvedor de software desde dezembro de 2020, com especialização em C#/.NET, APIs REST e Oracle PL/SQL, trabalhando principalmente com desenvolvimento back-end e integrações entre sistemas e bancos de dados. Tenho experiência prática em projetos complexos que envolvem automações comerciais, operações logísticas (WMS AG/AD) e sistemas corporativos de grande porte.',
     en: 'I have been working as a software developer since December 2020, specializing in C#/.NET, REST APIs and Oracle PL/SQL, focusing on back-end development and integrations between systems and databases. I have hands-on experience in complex projects involving commercial automation, logistics operations (WMS AG/AD) and large-scale corporate systems.'

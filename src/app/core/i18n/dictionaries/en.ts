@@ -2,10 +2,10 @@ import { Dictionary } from './pt';
 
 export const en: Dictionary = {
   meta: {
-    siteName: 'Matheus La Scala',
-    titleSuffix: 'Back-end Developer',
+    siteName: '{{name}}',
+    titleSuffix: '{{role}}',
     description:
-      'Portfolio of Matheus La Scala, back-end developer (C#/.NET, Oracle PL/SQL) — a pixel-art world that changes on every visit.'
+      'Portfolio of {{name}}, back-end developer (C#/.NET, Oracle PL/SQL) — a pixel-art world that changes on every visit.'
   },
   nav: {
     main: 'Main navigation',
@@ -119,10 +119,10 @@ export const en: Dictionary = {
     }
   },
   home: {
-    title: 'Matheus La Scala · Interactive pixel art portfolio',
-    speaker: 'Matheus',
+    title: '{{name}} · Interactive pixel art portfolio',
+    speaker: '{{firstName}}',
     dialogue: [
-      "Hi, traveler! I'm Matheus, a back-end developer specialized in C#/.NET, REST APIs and Oracle PL/SQL.",
+      "Hi, traveler! I'm {{firstName}}, a back-end developer specialized in C#/.NET, REST APIs and Oracle PL/SQL.",
       "Today's almanac says {{forecast}}. Come back another day: the world changes on every visit.",
       'The house holds my character sheet, the statue in the square tells my journey and the quest board shows my projects.',
       'And the chest... well, the chest holds my resume. If you want to reach me, the mailbox is by the garden gate.'
@@ -130,7 +130,7 @@ export const en: Dictionary = {
     dialogueNext: 'Next line',
     lostHint: 'If you get lost, use the navigation below to find your way.',
     dialogueAgain: 'Back again, traveler? Pick a path: my journey, my projects or my resume.',
-    talk: 'Talk to Matheus',
+    talk: 'Talk to {{firstName}}',
     closeDialogue: 'End conversation',
     stats: {
       years: 'years of XP'
