@@ -36,7 +36,7 @@
 
 @if (!controlsGone()) {
 <aside
-  class="controls px-frame px-frame--slate"
+  class="controls"
   [class.is-leaving]="world.explored()"
   [attr.aria-label]="'home.controls.title' | t"
   (animationend)="controlsAnimationEnd($event)"
