@@ -58,7 +58,13 @@ por hora e clima ficam em `src/app/game/world/mood.ts`.
 
 ## Editando ou redesenhando sprites
 
-Há três caminhos, do mais rápido ao mais livre:
+**Catálogo:** `src/app/game/sprites/catalog.ts` diz qual sprite cada parte do jogo usa: o jogador, o
+Matheus, os acessórios de clima, cada lugar do mapa, os bichos, os objetos, as árvores e os ícones da
+interface. Todo o código pede os desenhos por ele, então trocar uma entrada ali troca aquele desenho no
+site inteiro (por exemplo `places.about: 'landmark.cabin'` ou `icons.close: 'icon.close'`). A lista com
+todos os ids e a prévia de cada um fica no site, em **Configurações → Sprites**.
+
+Para redesenhar um sprite, há três caminhos, do mais rápido ao mais livre:
 
 1. **Editar o mapa de pixels no código.** Os sprites desenhados à mão (herói, cabana, quadro de
    missões, correio, baú, gato, pássaros, ícones...) ficam em `src/app/game/sprites/library/*.sprites.ts`
@@ -67,7 +73,7 @@ Há três caminhos, do mais rápido ao mais livre:
      pixel que brilha à noite · `.` transparente.
    - Mudar uma cor `@token` em `palettes.ts` recolore tudo que a usa nas quatro estações.
 2. **Trocar por um PNG desenhado no seu editor (Aseprite, Piskel, LibreSprite...).**
-   - Abra `/sprite-lab` no site, escolha a estação e clique no botão **PNG** do sprite.
+   - No site, abra **Configurações → Sprites**, escolha a estação e clique no botão **PNG** do sprite.
    - Redesenhe, salve em `public/assets/sprites/` e registre em `public/assets/sprites/overrides.json`:
 
      ```json

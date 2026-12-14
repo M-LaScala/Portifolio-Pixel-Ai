@@ -1,6 +1,7 @@
 import { clamp } from '../engine/random';
 import { Hero, HeroEvents, WALK_SPEED } from './hero';
 import { LOCATIONS, WORLD_WIDTH } from './layout';
+import { ART } from '../sprites/catalog';
 
 /** Where Matheus hangs out: just past the campfire, facing it (and the player, who arrives from the left). */
 export const NPC_HOME_X = LOCATIONS.home.x + 34;
@@ -28,7 +29,7 @@ const QUIET: HeroEvents = { step: () => undefined, land: () => undefined, arrive
  * With reduced motion he simply stays by the fire.
  */
 export class Npc {
-  readonly body = new Hero(NPC_HOME_X, 'npc');
+  readonly body = new Hero(NPC_HOME_X, ART.characters.matheus);
   /** Seconds to stay put before deciding where to go next. */
   private wait = 9;
   private talking = false;

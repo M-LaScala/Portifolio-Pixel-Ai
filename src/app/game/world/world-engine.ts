@@ -27,6 +27,7 @@ import { Mood, lerpMood, moodFor } from './mood';
 import { ParticleSystem, WeatherSystem } from './particles';
 import { SkyRenderer } from './sky';
 import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, buildBackdrop, buildClouds, buildGround } from './terrain';
+import { ART } from '../sprites/catalog';
 
 export interface EngineCallbacks {
   navigate(id: LocationId): void;
@@ -1102,7 +1103,7 @@ export class WorldEngine {
     if (this.fish.active) {
       const f = this.fish;
       const t = f.t / 0.9;
-      const sprite = this.sprites.get('critter.fish', this.season);
+      const sprite = this.sprites.get(ART.critters.fish, this.season);
       const x = Math.round(loopScreenX(f.x + f.dir * t * 12, camX, W));
       const y = Math.round(waterTop - Math.sin(t * Math.PI) * 14 - 2);
       this.blit(ctx, sprite.frames[0], x - (sprite.w >> 1), y - (sprite.h >> 1), sprite.w, f.dir < 0);
@@ -1165,7 +1166,7 @@ export class WorldEngine {
       if (item.plane !== plane) return;
       if (item.seasons && !item.seasons.includes(this.season)) return;
       if (item.lang && item.lang !== this.lang) return;
-      if (item.sprite === 'prop.flowers' && this.season === 'winter') return;
+      if (item.sprite === ART.props.flowers && this.season === 'winter') return;
       const shake = this.shakes.get(index) ?? 0;
       const wobble = shake > 0 ? Math.round(Math.sin(shake * 40) * Math.min(1, shake * 3)) : 0;
       const box = this.sprite(ctx, item.sprite, 0, item.x + wobble, item.dy ?? 0, camX, groundY, {
@@ -1174,7 +1175,7 @@ export class WorldEngine {
         hit: item.shake && plane === 'main' ? { kind: 'tree', index } : undefined,
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
-      if (item.sprite === 'prop.lamp' && box.x < this.W && box.x + box.w > 0) {
+      if (item.sprite === ART.props.lamp && box.x < this.W && box.x + box.w > 0) {
         this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
       }
     });
@@ -1204,7 +1205,7 @@ export class WorldEngine {
       // Quest marker over places not visited yet this session
       if (!this.visited.has(id) && id !== 'home') {
         const bob = Math.round(Math.sin(this.time * 3 + loc.x) * 1.5);
-        this.sprite(ctx, 'prop.marker', 0, loc.x, -box.h - 6 + bob, camX, groundY, { glow: 1.2 });
+        this.sprite(ctx, ART.props.marker, 0, loc.x, -box.h - 6 + bob, camX, groundY, { glow: 1.2 });
       }
     }
   }
@@ -1213,7 +1214,7 @@ export class WorldEngine {
     if (this.gem.found && this.gem.pop > 1.2) return;
     const lift = this.gem.found ? -Math.sin(Math.min(1, this.gem.pop) * Math.PI * 0.5) * 16 : 0;
     ctx.globalAlpha = this.gem.found ? Math.max(0, 1 - (this.gem.pop - 0.8) * 2.5) : 0.85;
-    this.sprite(ctx, 'prop.gem', Math.floor(this.time * 3), HIDDEN_GEM.x, HIDDEN_GEM.y + 3 + lift, camX, groundY, { glow: 0.8 });
+    this.sprite(ctx, ART.props.gem, Math.floor(this.time * 3), HIDDEN_GEM.x, HIDDEN_GEM.y + 3 + lift, camX, groundY, { glow: 0.8 });
     ctx.globalAlpha = 1;
   }
 
@@ -1222,7 +1223,7 @@ export class WorldEngine {
     // Cat on the cabin porch
     const catFrame = this.cat.blink > 0 ? 2 : this.cat.flick > 0 ? 1 : 0;
     const catHop = this.cat.purr > 0.6 ? -Math.round(Math.sin((this.cat.purr - 0.6) * 8) * 2) : 0;
-    this.sprite(ctx, 'critter.cat', catFrame, CAT_X, catHop, camX, groundY, {
+    this.sprite(ctx, ART.critters.cat, catFrame, CAT_X, catHop, camX, groundY, {
       flip: true,
       hit: { kind: 'cat' },
       outline: this.hoverHit?.kind === 'cat'
@@ -1247,7 +1248,7 @@ export class WorldEngine {
       }
       if (s.away > 0 || m.darkness > 0.6 || m.rain > 0.2) continue;
       const peck = Math.sin(this.time * 5 + s.homeX) > 0.6 ? 1 : 0;
-      this.sprite(ctx, 'critter.sparrow', peck, s.x, 0, camX, groundY, { flip: s.facing < 0, hit: { kind: 'sparrow' } });
+      this.sprite(ctx, ART.critters.sparrow, peck, s.x, 0, camX, groundY, { flip: s.facing < 0, hit: { kind: 'sparrow' } });
     }
 
     // Pigeon on the mailbox
@@ -1257,7 +1258,7 @@ export class WorldEngine {
       const x = perched ? LOCATIONS.contact.x : p.x;
       const y = perched ? -27 : p.y;
       const frame = perched ? 0 : 1 + (Math.floor(this.time * 12) % 2);
-      this.sprite(ctx, 'critter.pigeon', frame, x, y, camX, groundY, { hit: perched ? { kind: 'pigeon' } : undefined });
+      this.sprite(ctx, ART.critters.pigeon, frame, x, y, camX, groundY, { hit: perched ? { kind: 'pigeon' } : undefined });
       if (p.state === 'fly') {
         // The letter it carries
         const lx = Math.round(loopScreenX(x, camX, this.W) + 1);
@@ -1275,7 +1276,7 @@ export class WorldEngine {
         const t = this.time * (0.7 + i * 0.13) + i * 2;
         const x = bx + Math.sin(t) * 16 + Math.sin(t * 2.3) * 5;
         const y = -12 - Math.sin(t * 1.7) * 7 - Math.abs(Math.sin(t * 6)) * 2;
-        this.sprite(ctx, i % 2 ? 'critter.butterfly-blue' : 'critter.butterfly', Math.floor(this.time * 9 + i), x, y, camX, groundY, {
+        this.sprite(ctx, i % 2 ? ART.critters.butterflyBlue : ART.critters.butterfly, Math.floor(this.time * 9 + i), x, y, camX, groundY, {
           flip: Math.cos(t) < 0
         });
       });
@@ -1296,13 +1297,13 @@ export class WorldEngine {
     const handFront = flip ? left + box.w - 12 : left + 11;
     const handBack = flip ? left + box.w - 4 : left + 3;
     if (this.season === 'winter') {
-      const winter = this.sprites.get('hero.winter', this.season);
+      const winter = this.sprites.get(ART.accessories.winter, this.season);
       this.blit(ctx, winter.frames[0], left, top + head, winter.w, flip);
       highest = Math.min(highest, top + head);
     }
     const night = this.mood.darkness > 0.5;
     if (night) {
-      const lantern = this.sprites.get('hero.lantern', this.season);
+      const lantern = this.sprites.get(ART.accessories.lantern, this.season);
       const f = Math.floor(Math.abs(this.time) * 4) % lantern.frames.length;
       const lx = handBack - lantern.ax;
       const ly = top + 15 + head - lantern.ay;
@@ -1312,7 +1313,7 @@ export class WorldEngine {
       this.lights.push({ x: lx + 2, y: ly + 3, r: 38, color: [255, 210, 130], power: 0.75 });
     }
     if (this.mood.rain > 0.3) {
-      const umbrella = this.sprites.get('hero.umbrella', this.season);
+      const umbrella = this.sprites.get(ART.accessories.umbrella, this.season);
       const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
       const uy = top + 15 + head - umbrella.ay;
       this.blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
