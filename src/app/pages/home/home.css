@@ -16,42 +16,25 @@
   width: min(660px, calc(100vw - 24px));
   display: flex;
   gap: 18px;
-  /* A note on the same paper as the page windows, with a torn bottom edge. */
-  --tear: 6px;
-  padding: 14px 16px calc(12px + var(--tear)) 14px;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 27px, rgba(90, 61, 42, 0.07) 27px 28px),
-    #fff6dc;
+  padding: 14px 16px 12px 14px;
+  /* The same cream panel as the settings and the pop-ups (.px-panel). */
+  background: #fff6dc;
   box-shadow:
     inset 0 0 0 var(--px) var(--ink-soft),
-    calc(var(--px) * 3) calc(var(--px) * 3) 0 0 rgba(0, 0, 0, 0.35);
-  -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat,
-    conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / calc(var(--tear) * 2) var(--tear) repeat-x;
-  mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat,
-    conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / calc(var(--tear) * 2) var(--tear) repeat-x;
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 0 rgba(0, 0, 0, 0.35);
   animation: px-pop-in 0.35s steps(5) 0.1s both;
 }
 
-/* The portrait is a postage stamp: perforated edge, slightly askew. */
+/* The portrait: a small framed window onto the meadow. */
 .dialogue__portrait {
-  --perf: 4px;
   display: grid;
   flex: none;
   align-self: flex-start;
-  width: 76px;
-  height: 90px;
-  padding: 7px 7px 9px;
-  background: #fffaf0;
-  -webkit-mask:
-    radial-gradient(circle at center, #0000 calc(var(--perf) / 2 - 0.5px), #000 calc(var(--perf) / 2)) center / var(--perf) var(--perf) round,
-    linear-gradient(#000 0 0) center / calc(100% - var(--perf) * 2) calc(100% - var(--perf) * 2) no-repeat;
-  mask:
-    radial-gradient(circle at center, #0000 calc(var(--perf) / 2 - 0.5px), #000 calc(var(--perf) / 2)) center / var(--perf) var(--perf) round,
-    linear-gradient(#000 0 0) center / calc(100% - var(--perf) * 2) calc(100% - var(--perf) * 2) no-repeat;
-  filter: drop-shadow(2px 2px 0 rgba(43, 26, 18, 0.35));
-  transform: rotate(-3deg);
+  width: 72px;
+  height: 80px;
+  padding: 4px;
+  background: var(--parchment-2);
+  box-shadow: inset 0 0 0 var(--px) var(--ink-soft);
 }
 
 .dialogue__scene {
@@ -77,7 +60,6 @@
   margin-bottom: 4px;
 }
 
-/* Signed like a letter. */
 .dialogue__speaker {
   font-family: var(--font-body);
   font-size: 20px;
@@ -216,8 +198,8 @@
     padding: 8px 10px;
   }
   .dialogue__portrait {
-    width: 58px;
-    height: 70px;
+    width: 56px;
+    height: 64px;
   }
   .dialogue__portrait app-icon {
     transform: scale(0.75);
