@@ -23,7 +23,7 @@ import { PixelModal } from '../shared/pixel-modal';
         @let item = d().achievements.items[a.id];
         <li class="item" [class.is-locked]="!unlocked">
           <span class="badge">
-            <app-icon [name]="unlocked ? a.icon : 'icon.lock'" [scale]="3" />
+            <app-icon [name]="unlocked ? a.icon : 'lock'" [scale]="3" />
           </span>
           <span class="text">
             <strong>{{ unlocked || !a.secret ? item.title : ('achievements.secret' | t) }}</strong>
@@ -43,7 +43,7 @@ import { PixelModal } from '../shared/pixel-modal';
       </div>
     }
     @if (confirming()) {
-      <app-pixel-modal [title]="'achievements.resetTitle' | t" icon="icon.trophy" (closed)="confirming.set(false)">
+      <app-pixel-modal [title]="'achievements.resetTitle' | t" icon="trophy" (closed)="confirming.set(false)">
         <p class="confirm__text">{{ 'achievements.resetConfirm' | t }}</p>
         <div class="confirm__actions">
           <button type="button" class="px-btn px-btn--paper px-btn--sm" (click)="confirming.set(false)">

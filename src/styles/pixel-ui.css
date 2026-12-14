@@ -1,56 +1,6 @@
 /*
  * Pixel UI kit — global, framework-free building blocks shared by every page.
- *
- * Frames are 9-slice SVGs drawn on a 10x10 grid (4 grid units of border on each side).
- * `border-image-width` scales one grid unit to `--px`, so a frame always snaps to the UI pixel grid.
- * To redesign a frame, edit the rects inside the SVG: x/y are grid cells, fills are url-encoded colours.
  */
-
-:root {
-  /* Wooden frame: outline / light bevel (top-left) / dark bevel (bottom-right) / wood / inner outline. */
-  --frame-wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%232b1a12' d='M1 0h8v1H1zM0 1h1v8H0zM9 1h1v8H9zM1 9h8v1H1zM4 3h2v1H4zM3 4h1v2H3zM6 4h1v2H6zM4 6h2v1H4z'/%3E%3Cpath fill='%23c08a4c' d='M1 1h8v1H1zM1 2h1v7H1z'/%3E%3Cpath fill='%235c3a21' d='M2 8h7v1H2zM8 2h1v6H8z'/%3E%3Cpath fill='%238a5a32' d='M2 2h6v1H2zM2 3h1v5H2zM7 3h1v5H7zM2 7h6v1H2zM3 3h1v1H3zM6 3h1v1H6zM3 6h1v1H3zM6 6h1v1H6z'/%3E%3C/svg%3E");
-  /* Slate glass frame for HUD elements. */
-  --frame-slate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%230d0a14' d='M1 0h8v1H1zM0 1h1v8H0zM9 1h1v8H9zM1 9h8v1H1z'/%3E%3Cpath fill='%236a5f8a' d='M1 1h8v1H1zM1 2h1v7H1z'/%3E%3Cpath fill='%23241f33' d='M2 8h7v1H2zM8 2h1v6H8z'/%3E%3Cpath fill='%233a3350' d='M2 2h6v1H2zM2 3h1v5H2zM7 3h1v5H7zM2 7h6v1H2z'/%3E%3Cpath fill='%23120e1c' d='M3 3h4v4H3z'/%3E%3C/svg%3E");
-  /* Parchment card frame (thin, ink outline with notched corners). */
-  --frame-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%235a3d2a' d='M2 0h6v1H2zM0 2h1v6H0zM9 2h1v6H9zM2 9h6v1H2zM1 1h1v1H1zM8 1h1v1H8zM1 8h1v1H1zM8 8h1v1H8z'/%3E%3Cpath fill='%23fff3d6' d='M2 1h6v1H2zM1 2h1v6H1z'/%3E%3Cpath fill='%23d9b983' d='M2 8h6v1H2zM8 2h1v6H8z'/%3E%3Cpath fill='%23f3e2bf' d='M2 2h6v6H2z'/%3E%3C/svg%3E");
-  /* Gold frame for highlighted slots. */
-  --frame-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%232b1a12' d='M1 0h8v1H1zM0 1h1v8H0zM9 1h1v8H9zM1 9h8v1H1z'/%3E%3Cpath fill='%23fff0b0' d='M1 1h8v1H1zM1 2h1v7H1z'/%3E%3Cpath fill='%23c9952e' d='M2 8h7v1H2zM8 2h1v6H8z'/%3E%3Cpath fill='%23ffd36b' d='M2 2h6v1H2zM2 3h1v5H2zM7 3h1v5H7zM2 7h6v1H2z'/%3E%3Cpath fill='%232b1a12' d='M3 3h4v4H3z'/%3E%3C/svg%3E");
-}
-
-/* ---------- Frames ---------- */
-
-.px-frame {
-  border-style: solid;
-  border-width: calc(var(--px) * 4);
-  border-image-source: var(--frame-wood);
-  border-image-slice: 4;
-  border-image-repeat: stretch;
-  background-clip: padding-box;
-  image-rendering: pixelated;
-}
-
-.px-frame--wood {
-  border-image-source: var(--frame-wood);
-  background-color: var(--parchment);
-}
-
-.px-frame--slate {
-  border-image-source: var(--frame-slate);
-  background-color: var(--slate);
-  color: var(--slate-text);
-}
-
-.px-frame--paper {
-  border-image-source: var(--frame-paper);
-  border-image-slice: 3 fill;
-  border-width: calc(var(--px) * 3);
-  background: transparent;
-}
-
-.px-frame--gold {
-  border-image-source: var(--frame-gold);
-  background-color: var(--slate-solid);
-}
 
 /* ---------- Cream panel ----------
    The surface for chat, dialogs and pop-ups: the cream paper of the page windows with a clean
@@ -132,13 +82,6 @@
   transform: none;
 }
 
-.px-btn--wood {
-  --btn-face: var(--wood);
-  --btn-light: var(--wood-light);
-  --btn-dark: var(--wood-dark);
-  --btn-text: var(--parchment);
-}
-
 .px-btn--leaf {
   --btn-face: var(--leaf);
   --btn-light: #8fd178;
@@ -151,13 +94,6 @@
   --btn-light: var(--dotnet-light);
   --btn-dark: #3d2690;
   --btn-text: #fff;
-}
-
-.px-btn--slate {
-  --btn-face: #2a2340;
-  --btn-light: var(--slate-light);
-  --btn-dark: #120e1c;
-  --btn-text: var(--slate-text);
 }
 
 .px-btn--paper {
@@ -241,20 +177,6 @@
 
 /* ---------- Text helpers ---------- */
 
-.px-display {
-  font-family: var(--font-display);
-  line-height: 1.5;
-  letter-spacing: 0.02em;
-}
-
-.px-kicker {
-  font-family: var(--font-display);
-  font-size: var(--fs-caps);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
 .px-kbd {
   display: inline-flex;
   align-items: center;
@@ -284,26 +206,9 @@
   white-space: nowrap;
 }
 
-.px-chip--dark {
-  color: var(--slate-text);
-  background: #2a2340;
-  box-shadow: inset 0 0 0 2px var(--slate-light);
-}
-
 .px-chip--gold {
   background: var(--gold);
   box-shadow: inset 0 0 0 2px var(--ink);
-}
-
-.px-divider {
-  height: var(--px);
-  margin: 18px 0;
-  border: 0;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ink-faint) 0 calc(var(--px) * 3),
-    transparent calc(var(--px) * 3) calc(var(--px) * 5)
-  );
 }
 
 /* ---------- Section heading with pixel ribbon ---------- */
@@ -351,16 +256,6 @@
     var(--bar-color-2, #8fd178) calc(var(--px) * 3) calc(var(--px) * 4)
   );
   box-shadow: inset 0 var(--px) 0 rgba(255, 255, 255, 0.35);
-}
-
-.px-bar--blue {
-  --bar-color: var(--sky);
-  --bar-color-2: #9fd0f5;
-}
-
-.px-bar--gold {
-  --bar-color: var(--gold);
-  --bar-color-2: var(--gold-light);
 }
 
 /* ---------- Forms ---------- */

@@ -27,7 +27,7 @@ jobs:
       - run: npm test -- --watch=false
       # Served from the custom domain (public/CNAME), so the site lives at the root.
       - name: Build
-        run: npx ng build --base-href / && node tools/gh-pages-postbuild.mjs
+        run: npm run build:gh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/portifolio-pixel/browser

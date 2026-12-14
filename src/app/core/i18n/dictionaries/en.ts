@@ -30,12 +30,10 @@ export const en: Dictionary = {
   },
   common: {
     close: 'Close',
-    back: 'Back',
     newTab: '(opens in a new tab)',
     present: 'Present',
     yearsShort: '{{n}} yr',
     monthsShort: '{{n}} mo',
-    and: 'and',
     expandPanel: 'Expand panel',
     collapsePanel: 'Collapse panel',
     cancel: 'Cancel',
@@ -267,9 +265,7 @@ export const en: Dictionary = {
     back: 'Follow the trail home'
   },
   achievements: {
-    title: 'Achievements',
     unlocked: 'Achievement unlocked!',
-    locked: 'Locked',
     secret: 'Secret achievement',
     progress: '{{n}} of {{total}} unlocked',
     reset: 'Reset progress',

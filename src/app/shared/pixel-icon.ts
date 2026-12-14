@@ -5,7 +5,7 @@ import { iconSprite } from '../game/sprites/catalog';
 
 /**
  * Renders any sprite from the library as a crisp <img> (icons, the hero, the chest...).
- * `name` is a sprite id; ids without a dot are treated as icons (`'chest'` → `'icon.chest'`).
+ * `name` is a sprite id, or an icon name from the art catalog (`'chest'` → `ART.icons.chest`).
  */
 @Component({
   selector: 'app-icon',

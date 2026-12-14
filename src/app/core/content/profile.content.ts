@@ -253,12 +253,12 @@ export const SKILLS: Record<SkillCategory, SkillName[]> = {
 };
 
 export const SKILL_CATEGORY_ICON: Record<SkillCategory, string> = {
-  backend: 'icon.gear',
-  frontend: 'icon.monitor',
-  databases: 'icon.database',
-  devops: 'icon.rocket',
-  architecture: 'icon.blueprint',
-  methods: 'icon.compass'
+  backend: 'gear',
+  frontend: 'monitor',
+  databases: 'database',
+  devops: 'rocket',
+  architecture: 'blueprint',
+  methods: 'compass'
 };
 
 export const HEADLINE_STATS = {

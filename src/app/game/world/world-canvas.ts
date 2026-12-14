@@ -22,7 +22,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <canvas #canvas class="world__canvas" aria-hidden="true"></canvas>
+    <canvas #canvas class="world__canvas" role="img" [attr.aria-label]="'world.label' | t"></canvas>
     <div class="world__tags" aria-hidden="true">
       @for (tag of tags; track tag.id) {
         <span

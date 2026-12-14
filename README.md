@@ -17,7 +17,7 @@ npm install
 npm start          # http://localhost:4200
 npm test           # testes unitários (Vitest)
 npm run build      # build de produção em dist/portifolio-pixel/browser
-npm run build:gh   # build com base-href do GitHub Pages + 404.html + .nojekyll
+npm run build:gh   # build do GitHub Pages (domínio próprio, na raiz) + 404.html + .nojekyll
 ```
 
 > Usa Angular 21 porque o Angular 22 exige Node ≥ 24.15. Ao atualizar o Node, dá para migrar com
@@ -26,9 +26,9 @@ npm run build:gh   # build com base-href do GitHub Pages + 404.html + .nojekyll
 ## Publicando no GitHub Pages
 
 O workflow `.github/workflows/deploy.yml` roda testes e build e publica a cada push na `main`.
-No repositório: **Settings → Pages → Source: GitHub Actions**. O `base-href` usa o nome do repositório
-automaticamente (`/Portifolio-Pixel-Ai/`). O `404.html` é uma cópia do `index.html`, para que links
-diretos como `/career` funcionem no Pages.
+No repositório: **Settings → Pages → Source: GitHub Actions**. O site usa o domínio próprio
+`www.matheuslascala.com.br` (arquivo `public/CNAME`), então é publicado na raiz (`base-href` `/`).
+O `404.html` é uma cópia do `index.html`, para que links diretos como `/career` funcionem no Pages.
 
 ## Como o mundo funciona
 
@@ -98,6 +98,7 @@ O herói é um avatar genérico; redesenhe `hero.*` para ficar com a sua cara.
 
 ## Atalhos dentro do site
 
-`A`/`D` ou setas andam · `Shift` corre · `W`/`Espaço` pula · `E` entra no lugar · `1`–`5` viajam pela
-hotbar · clique ou toque em árvores, no lago, no gato e no céu à noite. Há 12 conquistas e um código
+`A`/`D` ou setas andam · `Shift` corre · `Espaço` pula · `W`/`S` olham para cima e para baixo ·
+`E` interage · `Esc` fecha janelas e diálogos · `1`–`5` viajam pela
+hotbar · clique ou toque em árvores, no lago, no gato e no céu à noite. Há 13 conquistas e um código
 secreto clássico para descobrir.

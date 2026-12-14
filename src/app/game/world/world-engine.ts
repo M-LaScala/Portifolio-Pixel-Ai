@@ -2,14 +2,15 @@ import type { AchievementId } from '../../core/achievements/achievements.service
 import type { Atmosphere, Season } from '../../core/atmosphere/atmosphere.model';
 import type { Ambience, Sfx } from '../../core/audio/audio.service';
 import type { Lang } from '../../core/i18n/lang';
-import { RGB, css, hex, mix, multiply } from '../engine/color';
-import type { PixelImage } from '../engine/pixel-image';
-import { bayer, clamp, hash2, mulberry32 } from '../engine/random';
+import { RGB, css, mix } from '../engine/color';
+import { bayer, clamp, mulberry32 } from '../engine/random';
 import { SEASON_TOKENS } from '../sprites/palettes';
 import { outline } from '../sprites/sprite-baker';
 import type { SpriteRegistry } from '../sprites/sprite-registry.service';
-import type { BakedSprite } from '../sprites/sprite.model';
+import { CAT_X, Critters } from './critters';
+import { DrawSprite, GlowDraw, Hit, Light, SpriteBox, SpriteOptions, blit, canvas2d } from './draw';
 import { Hero, RUN_SPEED } from './hero';
+import { WorldInput } from './input';
 import { Npc } from './npc';
 import {
   HIDDEN_GEM,
@@ -28,6 +29,7 @@ import { ParticleSystem, WeatherSystem } from './particles';
 import { SkyRenderer } from './sky';
 import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, buildBackdrop, buildClouds, buildGround } from './terrain';
 import { ART } from '../sprites/catalog';
+import { Lake } from './water';
 
 export interface EngineCallbacks {
   navigate(id: LocationId): void;
@@ -47,62 +49,9 @@ export interface ViewInsets {
   bottom: number;
 }
 
-type HitKind = 'location' | 'cat' | 'tree' | 'pigeon' | 'sparrow';
-
-interface Hit {
-  kind: HitKind;
-  id?: LocationId;
-  index?: number;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  img: PixelImage;
-  flip: boolean;
-}
-
-interface Light {
-  x: number;
-  y: number;
-  r: number;
-  color: RGB;
-  power: number;
-}
-
-interface GlowDraw {
-  canvas: HTMLCanvasElement;
-  x: number;
-  y: number;
-  w: number;
-  flip: boolean;
-  power: number;
-}
-
-interface Ripple {
-  x: number;
-  depth: number;
-  r: number;
-  max: number;
-  life: number;
-}
-
-interface Sparrow {
-  homeX: number;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  flying: boolean;
-  facing: 1 | -1;
-  hop: number;
-  away: number;
-}
-
 const FLAME = ['#fff6c8', '#ffd36b', '#ff9a3a', '#e0503a', '#8a3a3a'] as const;
 const SMOKE = ['#8a8494', '#77727f', '#625e6a', '#4f4b56'] as const;
-const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
 const OUTLINE_COLOR = '#ffd84a';
-const CAT_X = 430;
 const CAMPFIRE_LIGHT: RGB = [255, 170, 90];
 const LAMP_LIGHT: RGB = [255, 214, 140];
 const WINDOW_LIGHT: RGB = [255, 196, 110];
@@ -110,15 +59,6 @@ const WINDOW_LIGHT: RGB = [255, 196, 110];
 const LOOK_DELAY = 0.25;
 /** How far the view pans when looking up / down, as a share of the screen height. */
 const LOOK_PAN = 0.12;
-
-function canvas2d(w = 1, h = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d')!;
-  ctx.imageSmoothingEnabled = false;
-  return [c, ctx];
-}
 
 /**
  * The living diorama behind the portfolio. Runs its own requestAnimationFrame loop (outside of
@@ -139,8 +79,6 @@ export class WorldEngine {
   private readonly clouds: CanvasRenderingContext2D;
   private readonly dissolve: CanvasRenderingContext2D;
   private readonly dissolveFrom: CanvasRenderingContext2D;
-  /** Snapshot of the frame the lake mirrors (copying the canvas onto itself row by row is very slow). */
-  private readonly reflection: CanvasRenderingContext2D;
   private readonly bayerMasks: HTMLCanvasElement[] = [];
 
   // Viewport (internal pixels)
@@ -195,13 +133,8 @@ export class WorldEngine {
   private readonly particles = new ParticleSystem(700);
   private readonly weather = new WeatherSystem();
   private readonly sky = new SkyRenderer();
-  private ripples: Ripple[] = [];
-  private readonly sparrows: Sparrow[] = [612, 628, 646].map((x, i) => ({
-    homeX: x, x, y: 0, vx: 0, vy: 0, flying: false, facing: i % 2 ? 1 : -1, hop: Math.random() * 3, away: 0
-  }));
-  private pigeon = { state: 'perch' as 'perch' | 'fly' | 'away' | 'land', x: 0, y: 0, t: 0 };
-  private fish = { active: false, x: 0, t: 0, dir: 1 as 1 | -1, next: 5 };
-  private cat = { flick: 0, blink: 0, purr: 0, next: 2 };
+  private readonly critters = new Critters();
+  private readonly lake = new Lake();
   private gem = { found: false, pop: 0 };
   private chestOpen = false;
   private mailFlag = 0;
@@ -227,10 +160,9 @@ export class WorldEngine {
   private last = 0;
   private running = false;
   private reduced = false;
-  private keysOn = true;
-  private konami: string[] = [];
-  private pointerStart: { x: number; y: number; id: number } | null = null;
-  private readonly cleanup: (() => void)[] = [];
+  private readonly input: WorldInput;
+  /** The sprite drawer handed to the critters (bound once, not every frame). */
+  private readonly drawSprite: DrawSprite = (...args) => this.sprite(...args);
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -243,7 +175,6 @@ export class WorldEngine {
     this.world = canvas2d()[1];
     this.actors = canvas2d()[1];
     this.mask = canvas2d()[1];
-    this.reflection = canvas2d()[1];
     this.light = canvas2d()[1];
     this.clouds = canvas2d()[1];
     this.dissolve = canvas2d()[1];
@@ -265,7 +196,25 @@ export class WorldEngine {
     this.buildSeason();
     this.resize();
     this.camX = this.cameraTarget();
-    this.bindInput();
+    this.input = new WorldInput(canvas, {
+      hero: this.hero.input,
+      inside: () => !!(this.inside || this.stepInto),
+      leave: () => this.exitPlace(true),
+      jump: () => {
+        if (this.hero.jump()) this.callbacks.sfx('jump');
+      },
+      interact: () => this.interact(),
+      konami: () => {
+        this.celebrate();
+        this.callbacks.achievement('konami');
+        this.callbacks.sfx('star');
+      },
+      hover: (e) => {
+        const at = e ? this.toWorld(e) : null;
+        this.setHover(at ? this.hitTest(at.x, at.y) : null);
+      },
+      tap: (e) => this.onTap(e)
+    });
   }
 
   // ───────────────────────────── Public API ─────────────────────────────
@@ -293,7 +242,7 @@ export class WorldEngine {
 
   destroy(): void {
     this.stop();
-    this.cleanup.forEach((fn) => fn());
+    this.input.destroy();
   }
 
   setReducedMotion(reduced: boolean): void {
@@ -305,7 +254,7 @@ export class WorldEngine {
   }
 
   setKeyboardEnabled(enabled: boolean): void {
-    this.keysOn = enabled;
+    this.input.enabled = enabled;
     if (!enabled) Object.assign(this.hero.input, { left: false, right: false, run: false });
   }
 
@@ -325,9 +274,7 @@ export class WorldEngine {
   /** The pigeon takes off with a letter and the mailbox flag goes up. */
   sendLetter(): void {
     this.mailFlag = 8;
-    if (this.pigeon.state === 'perch' || this.pigeon.state === 'land') {
-      this.pigeon = { state: 'fly', x: LOCATIONS.contact.x, y: -27, t: 0 };
-    }
+    this.critters.sendLetter();
   }
 
   celebrate(): void {
@@ -449,12 +396,13 @@ export class WorldEngine {
     this.canvas.height = this.H;
     this.canvas.style.width = `${this.W * scale}px`;
     this.canvas.style.height = `${this.H * scale}px`;
-    for (const ctx of [this.world, this.actors, this.mask, this.light, this.clouds, this.dissolve, this.reflection]) {
+    for (const ctx of [this.world, this.actors, this.mask, this.light, this.clouds, this.dissolve]) {
       ctx.canvas.width = this.W;
       ctx.canvas.height = this.H;
       ctx.imageSmoothingEnabled = false;
     }
     this.ctx.imageSmoothingEnabled = false;
+    this.lake.resize(this.W, this.H);
     this.groundY = this.groundTarget();
   }
 
@@ -572,18 +520,24 @@ export class WorldEngine {
       this.callbacks.nearby(near);
     }
 
-    this.updateCritters(dt);
+    this.critters.update(dt, {
+      heroX: this.hero.x,
+      heroMoving: this.hero.moving,
+      mood: this.mood,
+      camX: this.camX,
+      W: this.W,
+      groundY: this.groundY,
+      ripple: (x, depth, max) => this.lake.ripple(x, depth, max),
+      splash: () => this.callbacks.sfx('splash')
+    });
+    this.updateEffects(dt);
     this.updateAmbientParticles(dt);
     this.particles.update(dt, this.mood.wind);
     this.weather.update(dt, this.mood, this.W, this.H, this.groundY, Math.round(this.camX), this.reduced, (x, water) =>
       this.rainSplash(x, water)
     );
     this.sky.update(dt);
-    for (const r of this.ripples) {
-      r.r += dt * 14;
-      r.life -= dt * 0.9;
-    }
-    this.ripples = this.ripples.filter((r) => r.life > 0 && r.r < r.max);
+    this.lake.update(dt);
     for (const [i, t] of this.shakes) {
       if (t - dt <= 0) this.shakes.delete(i);
       else this.shakes.set(i, t - dt);
@@ -620,89 +574,8 @@ export class WorldEngine {
     }
   }
 
-  private updateCritters(dt: number): void {
-    // Cat
-    const cat = this.cat;
-    cat.next -= dt;
-    cat.flick = Math.max(0, cat.flick - dt);
-    cat.blink = Math.max(0, cat.blink - dt);
-    cat.purr = Math.max(0, cat.purr - dt);
-    if (cat.next <= 0) {
-      if (Math.random() < 0.5) cat.flick = 0.35;
-      else cat.blink = 0.18;
-      cat.next = 1.5 + Math.random() * 4;
-    }
-
-    // Sparrows: peck around, flee when the hero comes close, come back later.
-    const hidden = this.mood.darkness > 0.6 || this.mood.rain > 0.2;
-    for (const s of this.sparrows) {
-      if (s.flying) {
-        s.vy -= 30 * dt;
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        if (s.y < -260) {
-          s.flying = false;
-          s.away = 8 + Math.random() * 8;
-        }
-        continue;
-      }
-      if (s.away > 0) {
-        s.away -= dt;
-        if (s.away <= 0 && Math.abs(this.hero.x - s.homeX) < 60) s.away = 2;
-        if (s.away <= 0) {
-          s.x = s.homeX;
-          s.y = 0;
-        }
-        continue;
-      }
-      if (hidden) continue;
-      if (Math.abs(this.hero.x - s.x) < 22 && this.hero.moving) this.scare(s);
-      s.hop -= dt;
-      if (s.hop <= 0) {
-        s.hop = 0.6 + Math.random() * 2.2;
-        if (Math.random() < 0.4) s.facing = s.facing === 1 ? -1 : 1;
-        s.x = clamp(s.x + s.facing * (2 + Math.random() * 4), s.homeX - 16, s.homeX + 16);
-      }
-    }
-
-    // Pigeon
-    const p = this.pigeon;
-    p.t += dt;
-    if (p.state === 'fly') {
-      p.x += 70 * dt;
-      p.y -= (34 + p.t * 20) * dt;
-      if (p.y < -this.groundY - 20) this.pigeon = { state: 'away', x: 0, y: 0, t: 0 };
-    } else if (p.state === 'away' && p.t > 9) {
-      this.pigeon = { state: 'land', x: LOCATIONS.contact.x - 90, y: -120, t: 0 };
-    } else if (p.state === 'land') {
-      const tx = LOCATIONS.contact.x;
-      const ty = -27;
-      p.x += (tx - p.x) * Math.min(1, dt * 2.2);
-      p.y += (ty - p.y) * Math.min(1, dt * 2.2);
-      if (Math.abs(p.x - tx) < 0.6 && Math.abs(p.y - ty) < 0.6) this.pigeon = { state: 'perch', x: tx, y: ty, t: 0 };
-    }
-
-    // Fish jumping out of the lake (not in winter: it is frozen)
-    const f = this.fish;
-    if (f.active) {
-      f.t += dt;
-      if (f.t >= 0.9) {
-        f.active = false;
-        this.ripple(f.x + f.dir * 12, 3, 12);
-        this.callbacks.sfx('splash');
-      }
-    } else if (this.mood.frozen < 0.5) {
-      f.next -= dt;
-      if (f.next <= 0) {
-        f.next = 7 + Math.random() * 12;
-        f.active = true;
-        f.t = 0;
-        f.dir = Math.random() < 0.5 ? 1 : -1;
-        f.x = this.camX + this.W * (0.2 + Math.random() * 0.5);
-        this.ripple(f.x, 3, 10);
-      }
-    }
-
+  /** Campfire flames and smoke, chimney smoke, treasure sparkles and the hidden crystal's hint. */
+  private updateEffects(dt: number): void {
     // Campfire flames, embers and smoke
     const fireX = LOCATIONS.home.x;
     const flameRate = (this.mood.rain > 0.5 ? 26 : 40) * (this.reduced ? 0.5 : 1);
@@ -826,7 +699,7 @@ export class WorldEngine {
     const worldGlows = this.glows.length;
     const actors = this.actors;
     actors.clearRect(0, 0, W, H);
-    this.drawCritters(actors, camX, groundY);
+    this.critters.draw(actors, this.drawSprite, camX, groundY, W, this.time, m, this.hoverHit?.kind === 'cat');
     this.npcTop = this.drawCharacter(actors, this.npc.body, camX, groundY);
     if (!this.inside) this.drawCharacter(actors, this.hero, camX, groundY);
     this.particles.draw(actors, camX, groundY, false);
@@ -850,7 +723,8 @@ export class WorldEngine {
     this.weather.drawFireflies(ctx, m.fireflies, camX, W, groundY);
 
     // 4. Lake
-    this.drawWater(ctx, m, camX, waterTop);
+    this.lake.draw(ctx, this.canvas, m, camX, waterTop, W, H, this.time);
+    this.critters.drawFish(ctx, this.sprites.get(ART.critters.fish, this.season), camX, waterTop, W);
 
     // 5. Weather, fog, flashes
     this.weather.drawRain(ctx, m);
@@ -989,7 +863,7 @@ export class WorldEngine {
     for (let i = from; i < to; i++) {
       const g = this.glows[i];
       ctx.globalAlpha = Math.min(1, m.darkness * 1.3 * g.power);
-      this.blit(ctx, g.canvas, g.x, g.y, g.w, g.flip);
+      blit(ctx, g.canvas, g.x, g.y, g.w, g.flip);
     }
     ctx.globalAlpha = 1;
   }
@@ -1013,116 +887,7 @@ export class WorldEngine {
     ctx.globalAlpha = 1;
   }
 
-  private drawWater(ctx: CanvasRenderingContext2D, m: Mood, camX: number, waterTop: number): void {
-    const { W, H } = this;
-    const depth = H - waterTop;
-    if (depth <= 0) return;
-    const frozen = m.frozen > 0.5;
-    const rough = 0.6 + Math.abs(m.wind) * 1.2 + m.rain * 0.8;
-    ctx.fillStyle = css(multiply(m.water, m.ambient));
-    ctx.fillRect(0, waterTop, W, depth);
-    // Mirror the scene row by row, with a sine wobble that grows with depth. The rows are read from one
-    // snapshot: reading each row from the canvas being drawn on makes the browser copy the whole canvas
-    // every time, which made the lake take most of the frame on tall (phone) screens.
-    const squash = Math.min(0.9, (waterTop - 1) / depth);
-    const mirror = this.reflection;
-    mirror.globalCompositeOperation = 'copy';
-    mirror.drawImage(this.canvas, 0, 0);
-    mirror.globalCompositeOperation = 'source-over';
-    for (let i = 0; i < depth; i++) {
-      const sy = waterTop - 1 - Math.floor(i * squash);
-      if (sy < 0) break;
-      const wave = frozen
-        ? 0
-        : Math.round(Math.sin(i * 0.55 + this.time * 2.4 + Math.sin(i * 0.13 + this.time) * 1.5) * Math.min(3, rough * (0.3 + i / 40)));
-      ctx.drawImage(mirror.canvas, 0, sy, W, 1, wave, waterTop + i, W, 1);
-    }
-    // Tint and depth fade
-    const tint = multiply(frozen ? hex('#d6e8f4') : m.water, m.ambient);
-    ctx.globalAlpha = frozen ? 0.5 : 0.34;
-    ctx.fillStyle = css(tint);
-    ctx.fillRect(0, waterTop, W, depth);
-    for (let i = 0; i < 4; i++) {
-      ctx.globalAlpha = 0.07 * (i + 1);
-      ctx.fillStyle = '#0a0e1c';
-      ctx.fillRect(0, waterTop + Math.round(depth * (0.45 + i * 0.14)), W, depth);
-    }
-    ctx.globalAlpha = 1;
-
-    // Shoreline highlight
-    ctx.fillStyle = css(mix(m.skyLow, [255, 255, 255], 0.4));
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(0, waterTop, W, 1);
-
-    if (frozen) {
-      // Cracks and frost on the ice
-      ctx.fillStyle = '#ffffff';
-      for (let x = 0; x < W; x++) {
-        const wx = x + camX;
-        const h = hash2(Math.floor(wx / 3), 0, 81);
-        if (h < 0.05) {
-          const row = waterTop + 2 + Math.floor(hash2(wx, 1, 81) * (depth - 4));
-          ctx.globalAlpha = 0.45;
-          ctx.fillRect(x, row, 2 + Math.floor(h * 60), 1);
-        } else if (h > 0.97) {
-          ctx.globalAlpha = 0.6;
-          ctx.fillRect(x, waterTop + 1 + Math.floor(hash2(wx, 2, 81) * depth), 1, 1);
-        }
-      }
-    } else {
-      // Shimmering highlights
-      ctx.fillStyle = css(mix(m.skyLow, [255, 255, 255], 0.55));
-      for (let i = 0; i < 46; i++) {
-        const span = W + 40;
-        const baseX = hash2(i, 0, 91) * span * 3;
-        const x = Math.round((((baseX - camX) % span) + span) % span) - 20;
-        const row = waterTop + 2 + Math.floor(hash2(i, 1, 91) * (depth - 3));
-        const pulse = Math.sin(this.time * (1 + hash2(i, 2, 91) * 2) + i);
-        if (pulse < 0.35) continue;
-        ctx.globalAlpha = (pulse - 0.35) * 0.55;
-        ctx.fillRect(x, row, 2 + Math.floor(hash2(i, 3, 91) * 5), 1);
-      }
-    }
-    ctx.globalAlpha = 1;
-
-    // Ripples
-    ctx.fillStyle = '#e8f4ff';
-    for (const r of this.ripples) {
-      const cx = loopScreenX(r.x, camX, W);
-      const cy = waterTop + r.depth;
-      ctx.globalAlpha = Math.max(0, r.life) * 0.7;
-      const steps = Math.max(8, Math.round(r.r * 3));
-      for (let s = 0; s < steps; s++) {
-        const a = (s / steps) * Math.PI * 2;
-        ctx.fillRect(Math.round(cx + Math.cos(a) * r.r), Math.round(cy + Math.sin(a) * r.r * 0.3), 1, 1);
-      }
-    }
-    ctx.globalAlpha = 1;
-
-    // A jumping fish
-    if (this.fish.active) {
-      const f = this.fish;
-      const t = f.t / 0.9;
-      const sprite = this.sprites.get(ART.critters.fish, this.season);
-      const x = Math.round(loopScreenX(f.x + f.dir * t * 12, camX, W));
-      const y = Math.round(waterTop - Math.sin(t * Math.PI) * 14 - 2);
-      this.blit(ctx, sprite.frames[0], x - (sprite.w >> 1), y - (sprite.h >> 1), sprite.w, f.dir < 0);
-    }
-  }
-
   // ─────────────────────────── Drawing helpers ───────────────────────────
-
-  private blit(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: number, w: number, flip: boolean): void {
-    if (!flip) {
-      ctx.drawImage(c, x, y);
-      return;
-    }
-    ctx.save();
-    ctx.translate(x + w, y);
-    ctx.scale(-1, 1);
-    ctx.drawImage(c, 0, 0);
-    ctx.restore();
-  }
 
   /**
    * Draws a sprite with its anchor at world (x, y) — y relative to the ground line. Registers
@@ -1136,8 +901,8 @@ export class WorldEngine {
     y: number,
     camX: number,
     groundY: number,
-    opts: { flip?: boolean; parallax?: number; hit?: Omit<Hit, 'x' | 'y' | 'w' | 'h' | 'img' | 'flip'>; glow?: number; outline?: boolean } = {}
-  ): { x: number; y: number; w: number; h: number; s: BakedSprite } {
+    opts: SpriteOptions = {}
+  ): SpriteBox {
     const s = this.sprites.get(id, this.season);
     const f = ((frame % s.frames.length) + s.frames.length) % s.frames.length;
     const flip = !!opts.flip;
@@ -1150,9 +915,9 @@ export class WorldEngine {
         o = outline(s.images[f], OUTLINE_COLOR).toCanvas();
         this.outlines.set(s.frames[f], o);
       }
-      this.blit(ctx, o, sx - 1, sy - 1, s.w + 2, flip);
+      blit(ctx, o, sx - 1, sy - 1, s.w + 2, flip);
     }
-    this.blit(ctx, s.frames[f], sx, sy, s.w, flip);
+    blit(ctx, s.frames[f], sx, sy, s.w, flip);
     const glow = s.glow[f];
     if (glow) this.glows.push({ canvas: glow, x: sx, y: sy, w: s.w, flip, power: opts.glow ?? 1 });
     if (opts.hit) this.hits.push({ ...opts.hit, x: sx, y: sy, w: s.w, h: s.h, img: s.images[f], flip });
@@ -1218,71 +983,6 @@ export class WorldEngine {
     ctx.globalAlpha = 1;
   }
 
-  private drawCritters(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
-    const m = this.mood;
-    // Cat on the cabin porch
-    const catFrame = this.cat.blink > 0 ? 2 : this.cat.flick > 0 ? 1 : 0;
-    const catHop = this.cat.purr > 0.6 ? -Math.round(Math.sin((this.cat.purr - 0.6) * 8) * 2) : 0;
-    this.sprite(ctx, ART.critters.cat, catFrame, CAT_X, catHop, camX, groundY, {
-      flip: true,
-      hit: { kind: 'cat' },
-      outline: this.hoverHit?.kind === 'cat'
-    });
-
-    // Sparrows
-    for (const s of this.sparrows) {
-      if (s.flying) {
-        const flap = Math.floor(this.time * 14 + s.homeX) % 2;
-        const x = Math.round(loopScreenX(s.x, camX, this.W));
-        const y = Math.round(groundY + s.y);
-        ctx.fillStyle = '#2a1d1a';
-        ctx.fillRect(x - 1, y, 3, 1);
-        if (flap) {
-          ctx.fillRect(x - 2, y - 1, 1, 1);
-          ctx.fillRect(x + 2, y - 1, 1, 1);
-        } else {
-          ctx.fillRect(x - 2, y + 1, 1, 1);
-          ctx.fillRect(x + 2, y + 1, 1, 1);
-        }
-        continue;
-      }
-      if (s.away > 0 || m.darkness > 0.6 || m.rain > 0.2) continue;
-      const peck = Math.sin(this.time * 5 + s.homeX) > 0.6 ? 1 : 0;
-      this.sprite(ctx, ART.critters.sparrow, peck, s.x, 0, camX, groundY, { flip: s.facing < 0, hit: { kind: 'sparrow' } });
-    }
-
-    // Pigeon on the mailbox
-    const p = this.pigeon;
-    if (p.state !== 'away') {
-      const perched = p.state === 'perch';
-      const x = perched ? LOCATIONS.contact.x : p.x;
-      const y = perched ? -27 : p.y;
-      const frame = perched ? 0 : 1 + (Math.floor(this.time * 12) % 2);
-      this.sprite(ctx, ART.critters.pigeon, frame, x, y, camX, groundY, { hit: perched ? { kind: 'pigeon' } : undefined });
-      if (p.state === 'fly') {
-        // The letter it carries
-        const lx = Math.round(loopScreenX(x, camX, this.W) + 1);
-        const ly = Math.round(groundY + y + 1);
-        ctx.fillStyle = '#f4ecd6';
-        ctx.fillRect(lx, ly, 4, 3);
-        ctx.fillStyle = '#c43a3a';
-        ctx.fillRect(lx + 1, ly + 1, 2, 1);
-      }
-    }
-
-    // Butterflies near the flowers
-    if (m.butterflies > 0.5) {
-      [140, 540, 812].forEach((bx, i) => {
-        const t = this.time * (0.7 + i * 0.13) + i * 2;
-        const x = bx + Math.sin(t) * 16 + Math.sin(t * 2.3) * 5;
-        const y = -12 - Math.sin(t * 1.7) * 7 - Math.abs(Math.sin(t * 6)) * 2;
-        this.sprite(ctx, i % 2 ? ART.critters.butterflyBlue : ART.critters.butterfly, Math.floor(this.time * 9 + i), x, y, camX, groundY, {
-          flip: Math.cos(t) < 0
-        });
-      });
-    }
-  }
-
   /**
    * Draws the player or Matheus (same body) with the weather accessories: beanie and scarf in winter,
    * a lantern at night, an umbrella in the rain. Returns the screen y of the topmost pixel drawn.
@@ -1298,7 +998,7 @@ export class WorldEngine {
     const handBack = flip ? left + box.w - 4 : left + 3;
     if (this.season === 'winter') {
       const winter = this.sprites.get(ART.accessories.winter, this.season);
-      this.blit(ctx, winter.frames[0], left, top + head, winter.w, flip);
+      blit(ctx, winter.frames[0], left, top + head, winter.w, flip);
       highest = Math.min(highest, top + head);
     }
     const night = this.mood.darkness > 0.5;
@@ -1307,7 +1007,7 @@ export class WorldEngine {
       const f = Math.floor(Math.abs(this.time) * 4) % lantern.frames.length;
       const lx = handBack - lantern.ax;
       const ly = top + 15 + head - lantern.ay;
-      this.blit(ctx, lantern.frames[f], lx, ly, lantern.w, false);
+      blit(ctx, lantern.frames[f], lx, ly, lantern.w, false);
       const glow = lantern.glow[f];
       if (glow) this.glows.push({ canvas: glow, x: lx, y: ly, w: lantern.w, flip: false, power: 1 });
       this.lights.push({ x: lx + 2, y: ly + 3, r: 38, color: [255, 210, 130], power: 0.75 });
@@ -1316,7 +1016,7 @@ export class WorldEngine {
       const umbrella = this.sprites.get(ART.accessories.umbrella, this.season);
       const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
       const uy = top + 15 + head - umbrella.ay;
-      this.blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
+      blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
       highest = Math.min(highest, uy);
     }
     return highest;
@@ -1358,23 +1058,12 @@ export class WorldEngine {
     }
   }
 
-  private ripple(x: number, depth: number, max = 10): void {
-    this.ripples.push({ x, depth, r: 1, max, life: 1 });
-  }
-
   private rainSplash(x: number, water: boolean): void {
     if (water) {
-      if (this.mood.frozen < 0.5 && this.ripples.length < 40) this.ripple(x, 2 + Math.random() * 30, 4);
+      if (this.mood.frozen < 0.5 && this.lake.rippleCount < 40) this.lake.ripple(x, 2 + Math.random() * 30, 4);
       return;
     }
     this.particles.emit({ x, y: -1, vx: (Math.random() - 0.5) * 16, vy: -14, gravity: 120, life: 0.22, color: '#c8d8f0' });
-  }
-
-  private scare(s: Sparrow): void {
-    if (s.flying) return;
-    s.flying = true;
-    s.vx = (s.x < this.hero.x ? -1 : 1) * (30 + Math.random() * 20);
-    s.vy = -40 - Math.random() * 20;
   }
 
   private shakeTree(index: number): void {
@@ -1407,100 +1096,6 @@ export class WorldEngine {
   }
 
   // ───────────────────────────── Input ─────────────────────────────
-
-  private bindInput(): void {
-    const on = <K extends keyof WindowEventMap>(target: Window | HTMLElement, type: K, fn: (e: WindowEventMap[K]) => void, opts?: AddEventListenerOptions) => {
-      target.addEventListener(type, fn as EventListener, opts);
-      this.cleanup.push(() => target.removeEventListener(type, fn as EventListener, opts));
-    };
-    on(window, 'keydown', (e) => this.onKey(e, true));
-    on(window, 'keyup', (e) => this.onKey(e, false));
-    on(window, 'blur', () => Object.assign(this.hero.input, { left: false, right: false, run: false, up: false, down: false }));
-    on(this.canvas, 'pointermove', (e) => this.onPointerMove(e));
-    on(this.canvas, 'pointerleave', () => this.setHover(null));
-    on(this.canvas, 'pointerdown', (e) => {
-      this.pointerStart = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    });
-    on(this.canvas, 'pointerup', (e) => {
-      const start = this.pointerStart;
-      this.pointerStart = null;
-      if (!start || start.id !== e.pointerId || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return;
-      this.onTap(e);
-    });
-  }
-
-  private ignoreKeys(e: KeyboardEvent): boolean {
-    if (!this.keysOn || e.ctrlKey || e.metaKey || e.altKey) return true;
-    const target = e.target as HTMLElement | null;
-    if (!target || target === document.body || target === this.canvas) return false;
-    if (target.closest('input, textarea, select, [contenteditable], [data-world-keys="off"]')) return true;
-    return false;
-  }
-
-  private onKey(e: KeyboardEvent, down: boolean): void {
-    const key = e.key.toLowerCase();
-    if (down) {
-      this.konami.push(key);
-      if (this.konami.length > KONAMI.length) this.konami.shift();
-      if (this.konami.join() === KONAMI.join()) {
-        this.konami = [];
-        this.celebrate();
-        this.callbacks.achievement('konami');
-        this.callbacks.sfx('star');
-      }
-    }
-    if (this.ignoreKeys(e)) return;
-    const input = this.hero.input;
-    const target = e.target as HTMLElement | null;
-    const onPage = !!target && target !== document.body && target !== this.canvas;
-    switch (key) {
-      case 'arrowleft':
-      case 'a':
-        if (onPage && key === 'arrowleft') return;
-        input.left = down;
-        break;
-      case 'arrowright':
-      case 'd':
-        if (onPage && key === 'arrowright') return;
-        input.right = down;
-        break;
-      case 'shift':
-        input.run = down;
-        return;
-      case 'arrowup':
-      case 'w':
-        // On a page the arrows scroll it; still let go of a look that started in the world.
-        if (onPage && key === 'arrowup') {
-          if (!down) input.up = false;
-          return;
-        }
-        input.up = down;
-        break;
-      case 'arrowdown':
-      case 's':
-        if (onPage && key === 'arrowdown') {
-          if (!down) input.down = false;
-          return;
-        }
-        input.down = down;
-        break;
-      case ' ':
-        if (onPage) return;
-        if (this.inside || this.stepInto) {
-          // Inside a place, Space walks him back out instead of jumping.
-          if (down && !e.repeat) this.exitPlace(true);
-          break;
-        }
-        if (down && !e.repeat && this.hero.jump()) this.callbacks.sfx('jump');
-        break;
-      case 'e':
-        if (down && !e.repeat) this.interact();
-        break;
-      default:
-        return;
-    }
-    e.preventDefault();
-  }
 
   private interact(): void {
     const id = this.nearbyId;
@@ -1536,12 +1131,6 @@ export class WorldEngine {
     this.canvas.style.cursor = hit ? 'pointer' : 'default';
   }
 
-  private onPointerMove(e: PointerEvent): void {
-    if (e.pointerType !== 'mouse') return;
-    const { x, y } = this.toWorld(e);
-    this.setHover(this.hitTest(x, y));
-  }
-
   private onTap(e: PointerEvent): void {
     const { x, y } = this.toWorld(e);
     const camX = Math.round(this.camX);
@@ -1556,7 +1145,7 @@ export class WorldEngine {
           if (hit.id) this.callbacks.navigate(hit.id);
           return;
         case 'cat':
-          this.cat.purr = 1.2;
+          this.critters.pet();
           for (let i = 0; i < 3; i++) {
             this.particles.emit({ x: CAT_X - 4 + i * 4, y: -14 - i * 3, vy: -12, life: 1.1 + i * 0.2, color: '#ff5a7a', shape: 'heart', sway: 4 });
           }
@@ -1567,7 +1156,7 @@ export class WorldEngine {
           if (hit.index !== undefined) this.shakeTree(hit.index);
           return;
         case 'sparrow':
-          this.sparrows.forEach((s) => this.scare(s));
+          this.critters.scareAll(this.hero.x);
           return;
         case 'pigeon':
           this.callbacks.navigate('contact');
@@ -1592,7 +1181,7 @@ export class WorldEngine {
         this.burst(wx, y - groundY, 6, ['#ffffff', '#d6e8f4']);
         this.callbacks.sfx('step');
       } else {
-        this.ripple(wx, y - waterTop, 16);
+        this.lake.ripple(wx, y - waterTop, 16);
         for (let i = 0; i < 6; i++) {
           this.particles.emit({ x: wx, y: y - groundY, vx: (Math.random() - 0.5) * 30, vy: -30 - Math.random() * 20, gravity: 160, life: 0.6, color: '#cfe8f8' });
         }
@@ -1615,9 +1204,5 @@ export class WorldEngine {
     const distance = Math.abs(target - this.hero.x);
     this.hero.travelTo(target, distance > 90 ? RUN_SPEED : 56);
     this.hero.playerDistance += distance;
-  }
-
-  get hoveredKind(): HitKind | null {
-    return this.hoverHit?.kind ?? null;
   }
 }

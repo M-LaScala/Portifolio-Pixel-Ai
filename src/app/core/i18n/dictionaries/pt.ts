@@ -33,12 +33,10 @@ export const pt = {
   },
   common: {
     close: 'Fechar',
-    back: 'Voltar',
     newTab: '(abre em nova aba)',
     present: 'Atual',
     yearsShort: '{{n}} a',
     monthsShort: '{{n}} m',
-    and: 'e',
     expandPanel: 'Expandir painel',
     collapsePanel: 'Recolher painel',
     cancel: 'Cancelar',
@@ -271,9 +269,7 @@ export const pt = {
     back: 'Seguir a trilha até o início'
   },
   achievements: {
-    title: 'Conquistas',
     unlocked: 'Conquista desbloqueada!',
-    locked: 'Bloqueada',
     secret: 'Conquista secreta',
     progress: '{{n}} de {{total}} desbloqueadas',
     reset: 'Zerar progresso',
