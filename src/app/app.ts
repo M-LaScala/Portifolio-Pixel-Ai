@@ -55,6 +55,19 @@ export class App {
     // The hero only listens to the keyboard when no overlay is covering the world.
     effect(() => this.world.keyboard.set(this.ui.booted() && this.ui.overlay() === null));
 
+    // A click leaves no focus behind on a button or link (HUD, hotbar, prompts, windows): otherwise
+    // Space would press it again instead of jumping, and a number key would show two hotbar slots
+    // selected. Keyboard users (Tab) keep their focus; modals keep theirs for the focus trap.
+    let pointer = false;
+    document.addEventListener('pointerdown', () => (pointer = true), true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') pointer = false;
+    }, true);
+    document.addEventListener('focusin', (e) => {
+      const el = e.target as HTMLElement | null;
+      if (pointer && el?.matches('button, a') && !el.closest('[role="dialog"]')) el.blur();
+    }, true);
+
     // Dev-only console helper, e.g. __portfolio.atmosphere.setSeason('winter')
     if (isDevMode()) {
       (window as unknown as Record<string, unknown>)['__portfolio'] = { atmosphere: inject(AtmosphereService), world: this.world };

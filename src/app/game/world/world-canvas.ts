@@ -28,7 +28,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
         <span
           class="world__tag"
           [class.is-hover]="world.hovered() === tag.id"
-          [class.is-here]="world.location() === tag.id"
+          [class.is-here]="world.current() === tag.id"
           [class.is-prompted]="world.prompt() === tag.id"
           [style.--x]="tag.x"
           [style.--h]="tag.h"
@@ -41,7 +41,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
       <!-- Pointer/touch shortcut only: keyboard users press E (and have the hotbar). -->
       <button type="button" class="world__prompt" tabindex="-1" aria-hidden="true" (click)="world.goTo(near)">
         <kbd class="px-kbd">E</kbd>
-        {{ 'world.enter' | t }} · {{ labelKey(near) | t }}
+        {{ 'world.interact' | t }} · {{ (near === 'home' ? 'home.speaker' : labelKey(near)) | t }}
       </button>
     }
     @if (ui.booted() && !world.talking()) {

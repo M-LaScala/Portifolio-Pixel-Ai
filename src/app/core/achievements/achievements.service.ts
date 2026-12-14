@@ -14,7 +14,6 @@ export type AchievementId =
   | 'loot'
   | 'stargazer'
   | 'messenger'
-  | 'campfire-chat'
   | 'flat-earth'
   | 'konami';
 
@@ -38,7 +37,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'loot', icon: 'icon.chest' },
   { id: 'stargazer', icon: 'icon.star', secret: true },
   { id: 'messenger', icon: 'icon.letter' },
-  { id: 'campfire-chat', icon: 'icon.campfire' },
   { id: 'flat-earth', icon: 'icon.flat-earth', secret: true },
   { id: 'konami', icon: 'icon.gamepad', secret: true }
 ];

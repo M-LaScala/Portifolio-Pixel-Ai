@@ -133,6 +133,7 @@ export class PixelModal implements OnDestroy {
       return;
     }
     if (event.key !== 'Tab') return;
+    event.stopPropagation();
     const items = this.focusables();
     if (!items.length) return;
     const first = items[0];

@@ -11,7 +11,7 @@ import { PixelIcon } from '../../shared/pixel-icon';
   template: `
     <app-game-window [title]="'pages.notFound' | t" icon="compass">
       <div class="lost">
-        <app-icon name="landmark.cave" [scale]="2" [seasonal]="true" />
+        <app-icon name="prop.sign" [scale]="4" />
         <p class="lost__code">404</p>
         <h2>{{ 'notFound.title' | t }}</h2>
         <p>{{ 'notFound.text' | t }}</p>

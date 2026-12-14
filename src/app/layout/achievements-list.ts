@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ACHIEVEMENTS, AchievementsService } from '../core/achievements/achievements.service';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { PixelIcon } from '../shared/pixel-icon';
+import { PixelModal } from '../shared/pixel-modal';
 
 /** Progress and the full list of achievements (the "Achievements" tab of the settings). */
 @Component({
   selector: 'app-achievements-list',
-  imports: [PixelIcon, TranslatePipe],
+  imports: [PixelIcon, PixelModal, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="progress">
@@ -35,9 +36,24 @@ import { PixelIcon } from '../shared/pixel-icon';
       }
     </ul>
     @if (achievements.count() > 0) {
-      <button type="button" class="px-btn px-btn--paper px-btn--sm reset" (click)="achievements.reset()">
-        {{ 'achievements.reset' | t }}
-      </button>
+      <div class="reset">
+        <button type="button" class="px-btn px-btn--paper px-btn--sm" (click)="confirming.set(true)">
+          {{ 'achievements.reset' | t }}
+        </button>
+      </div>
+    }
+    @if (confirming()) {
+      <app-pixel-modal [title]="'achievements.resetTitle' | t" icon="icon.trophy" (closed)="confirming.set(false)">
+        <p class="confirm__text">{{ 'achievements.resetConfirm' | t }}</p>
+        <div class="confirm__actions">
+          <button type="button" class="px-btn px-btn--paper px-btn--sm" (click)="confirming.set(false)">
+            {{ 'common.cancel' | t }}
+          </button>
+          <button type="button" class="px-btn px-btn--sm confirm__yes" (click)="resetAll()">
+            {{ 'common.confirm' | t }}
+          </button>
+        </div>
+      </app-pixel-modal>
     }
   `,
   styles: `
@@ -91,7 +107,23 @@ import { PixelIcon } from '../shared/pixel-icon';
       color: var(--ink-soft);
     }
     .reset {
+      display: flex;
+      justify-content: center;
       margin-top: 14px;
+    }
+    .confirm__text {
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .confirm__actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .confirm__yes {
+      background: var(--berry);
+      color: #fff6dc;
     }
   `
 })
@@ -100,6 +132,13 @@ export class AchievementsList {
   protected readonly d = inject(I18nService).dict;
   protected readonly list = ACHIEVEMENTS;
   protected readonly percent = computed(() => (this.achievements.count() / this.achievements.total) * 100);
+  /** The "reset progress?" confirmation is open. */
+  protected readonly confirming = signal(false);
+
+  protected resetAll(): void {
+    this.achievements.reset();
+    this.confirming.set(false);
+  }
 
   constructor() {
     // Looking at the list clears the "new" dot on the settings gear, also for one unlocked meanwhile.
