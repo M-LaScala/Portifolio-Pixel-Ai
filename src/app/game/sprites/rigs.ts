@@ -1,7 +1,7 @@
 /**
  * Where the weather accessories go on each walking character, and how their animations run. The
- * player (PixelLab body, 28x27) and Matheus (classic hand-drawn body, 16x24) differ, so each prefix
- * in ART.characters has its own rig. Points are [x, y] from the top-left of the frame, facing right.
+ * player and Matheus share the PixelLab body (28x27), so they share a rig; another body would get its
+ * own, keyed by its prefix in ART.characters. Points are [x, y] from the top-left of the frame, facing right.
  */
 export type Point = readonly [number, number];
 
@@ -37,25 +37,6 @@ export interface CharacterRig {
 
 const hands = (front: Point, back: Point): Hands => ({ front, back });
 
-/** The classic body keeps its hands in place; they only bob down with the frame. */
-const classicHands = (bob: number) => hands([11, 15 + bob], [3, 15 + bob]);
-
-const CLASSIC_RIG: CharacterRig = {
-  walkFrames: 4,
-  walkFps: 9,
-  head: { idle: [0, 1], walk: [1, 0, 1, 0], jump: 0, look: 0 },
-  hands: {
-    idle: [0, 1].map(classicHands),
-    walk: [1, 0, 1, 0].map(classicHands),
-    jump: classicHands(0),
-    look: classicHands(0)
-  },
-  winter: 'npc.winter',
-  umbrella: 'npc.umbrella',
-  lantern: 'npc.lantern',
-  beanie: [0, 0]
-};
-
 /** Measured on the PixelLab frames (hero.sprites.ts): the skin pixels of each hand. */
 const HERO_RIG: CharacterRig = {
   walkFrames: 8,
@@ -86,6 +67,7 @@ const HERO_RIG: CharacterRig = {
   beanie: [10, 1]
 };
 
-const RIGS: Record<string, CharacterRig> = { hero: HERO_RIG, npc: CLASSIC_RIG };
+/** Matheus is the hero's frames recoloured (characters.sprites.ts), so his hands and head are the hero's. */
+const RIGS: Record<string, CharacterRig> = { hero: HERO_RIG, npc: HERO_RIG };
 
-export const rigOf = (skin: string): CharacterRig => RIGS[skin] ?? CLASSIC_RIG;
+export const rigOf = (skin: string): CharacterRig => RIGS[skin] ?? HERO_RIG;

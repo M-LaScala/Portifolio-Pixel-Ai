@@ -23,12 +23,10 @@ export const ART = {
   },
   /** Worn over the characters by the weather and the time of day. */
   accessories: {
-    /** The player's (PixelLab). The player and Matheus each wear their own, named in sprites/rigs.ts. */
+    /** Worn by the player and Matheus (named in sprites/rigs.ts); the guard and the dev share the umbrella. */
     winter: 'hero.winter',
     umbrella: 'hero.umbrella',
     lantern: 'hero.lantern',
-    /** The villagers' umbrella: the hand-drawn one, sized for their classic bodies. */
-    villagerUmbrella: 'npc.umbrella',
     /** The player sitting on the bench (the bench is off the map for now). */
     sit: 'hero.sit'
   },

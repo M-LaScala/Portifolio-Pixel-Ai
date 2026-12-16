@@ -1,4 +1,5 @@
 import type { SpriteDef } from '../sprite.model';
+import { CHARACTER_SPRITES } from './characters.sprites';
 import { CRITTER_SPRITES } from './critters.sprites';
 import { FISH_SPRITES } from './fish.sprites';
 import { FLORA_SPRITES } from './flora.sprites';
@@ -13,6 +14,7 @@ import { VILLAGE_SPRITES } from './village.sprites';
 export const ALL_SPRITES: readonly SpriteDef[] = [
   ...HERO_SPRITES,
   ...NPC_SPRITES,
+  ...CHARACTER_SPRITES,
   ...LANDMARK_SPRITES,
   ...CRITTER_SPRITES,
   ...FLORA_SPRITES,
