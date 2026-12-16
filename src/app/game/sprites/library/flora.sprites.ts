@@ -1,9 +1,10 @@
-import { bush, oak, pine } from '../procedural/flora';
+import { artTree, bush, pine } from '../procedural/flora';
 import { boulder } from '../procedural/rocks';
 import type { ProceduralSpriteDef } from '../sprite.model';
 
 /**
- * Procedural sprites: the generator + seed below define each one. Change a seed to get a new
+ * Procedural sprites: the generator + seed below define each one (the oaks are PixelLab drawings
+ * recoloured per season, see artTree). Change a seed to get a new
  * tree shape, change w/h to resize it, or replace any of them with a hand-drawn PNG through
  * public/assets/sprites/overrides.json (export the current look from the Sprite Lab first).
  */
@@ -16,10 +17,11 @@ const proc = (id: string, group: ProceduralSpriteDef['group'], build: Procedural
 });
 
 export const FLORA_SPRITES: ProceduralSpriteDef[] = [
-  proc('tree.oak.0', 'tree', (season, t) => [oak(101, season, t, { w: 54, h: 78, leaf: 'leaf' })]),
-  proc('tree.oak.1', 'tree', (season, t) => [oak(202, season, t, { w: 46, h: 66, leaf: 'leafC' })]),
-  proc('tree.oak.2', 'tree', (season, t) => [oak(303, season, t, { w: 60, h: 86, leaf: 'leafB' })]),
-  proc('tree.blossom.0', 'tree', (season, t) => [oak(404, season, t, { w: 46, h: 62, leaf: 'leaf', blossom: true })]),
+  // The oaks share one PixelLab drawing (and its bare winter version), mirrored and with different leaves
+  proc('tree.oak.0', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leaf', seed: 101 })]),
+  proc('tree.oak.1', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leafC', flip: true, seed: 202 })]),
+  proc('tree.oak.2', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leafB', seed: 303 })]),
+  proc('tree.blossom.0', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leaf', flip: true, blossom: true, seed: 404 })]),
   proc('tree.pine.0', 'tree', (season, t) => [pine(505, season, t, { w: 30, h: 72 })]),
   proc('tree.pine.1', 'tree', (season, t) => [pine(606, season, t, { w: 26, h: 58 })]),
   proc('tree.pine.2', 'tree', (season, t) => [pine(707, season, t, { w: 36, h: 88 })]),
