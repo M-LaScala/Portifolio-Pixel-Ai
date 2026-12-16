@@ -1,0 +1,24 @@
+{
+ "name": "icon_cloud",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#f6fbff",
+  "w": "#c8d4e4"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  "............",
+  "....oooo....",
+  "..ooWWWWo...",
+  ".oWWWWWWWoo.",
+  "oWWWWWWWWWWo",
+  "owwwwwwwwwwo",
+  ".oooooooooo.",
+  "............",
+  "............",
+  "............",
+  "............"
+ ]
+}

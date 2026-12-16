@@ -1,0 +1,18 @@
+{
+ "name": "prop_leafpile__winter",
+ "legend": {
+  ".": "transparent",
+  "a": "#4a5e50",
+  "b": "#627866",
+  "c": "#627866",
+  "d": "#627866",
+  "e": "#34463c"
+ },
+ "ms": 167,
+ "rows": [
+  "....bc.d.....",
+  "..dabbcadb...",
+  ".bcadbbacdba.",
+  "eaabdcabadcbe"
+ ]
+}

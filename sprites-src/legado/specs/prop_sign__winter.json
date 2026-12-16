@@ -1,0 +1,43 @@
+{
+ "name": "prop_sign__winter",
+ "legend": {
+  ".": "transparent",
+  "C": "#7e7c94",
+  "c": "#585670",
+  "i": "#45291a",
+  "k": "#3a3848",
+  "L": "#c4904e",
+  "o": "#2a1d1a",
+  "v": "#45291a",
+  "W": "#9a6436",
+  "w": "#6e4426"
+ },
+ "ms": 167,
+ "rows": [
+  "........ooo.........",
+  ".......oWwvo........",
+  "..ooooooooooooooo...",
+  "..oLLLLLLLLLLLLLLo..",
+  "..oWWWWWWWWWWWWWWWo.",
+  "..oWWiiiiiiiiiWWWWWo",
+  "..oWWWWWWWWWWWWWWWo.",
+  "..ovvvvvvvvvvvvvvo..",
+  "..ooooooooooooooo...",
+  ".......oWwvo........",
+  "...ooooooooooooooo..",
+  "..oLLLLLLLLLLLLLLo..",
+  ".oWWWWWWWWWWWWWWWo..",
+  "oWWWWWiiiiiiiiiWWo..",
+  ".oWWWWWWWWWWWWWWWo..",
+  "..ovvvvvvvvvvvvvvo..",
+  "...ooooooooooooooo..",
+  ".......oWwvo........",
+  ".......oWwvo........",
+  ".......oWwvo........",
+  ".......oWwvo........",
+  "......ooWwvoo.......",
+  ".....oCCcCcckko.....",
+  "....oCcccCcckcko....",
+  "....oooooooooooo...."
+ ]
+}

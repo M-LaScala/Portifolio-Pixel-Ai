@@ -1,0 +1,117 @@
+{
+ "name": "critter_cat",
+ "legend": {
+  ".": "transparent",
+  "K": "#3a3346",
+  "k": "#5a5270",
+  "o": "#2a1d1a",
+  "p": "#e88a9a",
+  "w": "#f2efe6",
+  "y": "#a8d84a"
+ },
+ "ms": 167,
+ "frames": [
+  {
+   "name": "f0",
+   "rows": [
+    "...................",
+    "..o.........o..o...",
+    ".oKo.......oKooKo..",
+    ".oKo.......oKKKKKo.",
+    "..oKo......oKKyKwo.",
+    "..oKoooooooKKKKwpo.",
+    "..oKkkkkkkkKKwwwo..",
+    "..oKKKKKKKKKwwwo...",
+    "..oKKKKKKKKKKwwo...",
+    "...oKKoooooKKoo....",
+    "...oKwo...owKo.....",
+    "...oowo...owoo....."
+   ]
+  },
+  {
+   "name": "f1",
+   "rows": [
+    "...................",
+    "..o.........o..o...",
+    ".oKo.......oKooKo..",
+    ".oKo.......oKKKKKo.",
+    "..oKo......oKKyKwo.",
+    "..oKoooooooKKKKwpo.",
+    "..oKkkkkkkkKKwwwo..",
+    "..oKKKKKKKKKwwwo...",
+    "..oKKKKKKKKKKwwo...",
+    "...oKKoooooKKoo....",
+    "..oKwo.....oKwo....",
+    "..owoo.....owoo...."
+   ]
+  },
+  {
+   "name": "f2",
+   "rows": [
+    "...................",
+    "..........o..o.....",
+    ".........oKooKo....",
+    ".........oKKKKKo...",
+    ".........oKKyKwo...",
+    ".........oKKKwpo...",
+    "........oKKKwwo....",
+    ".......oKkKKwwo....",
+    "..oo..oKKKKKwwo....",
+    ".oKo.oKKKKKKwwo....",
+    ".oKKoKKKKKKwKwo....",
+    "..ooooooooowowo...."
+   ]
+  },
+  {
+   "name": "f3",
+   "rows": [
+    "...................",
+    "...................",
+    "...................",
+    "...................",
+    "...................",
+    "...........o..o....",
+    "..........oKooKo...",
+    "...ooooooooKKKKKo..",
+    "..oKkkkkkkKKKoKwo..",
+    ".oKKKKKKKKKKKKwpo..",
+    "oKKKKKKKKKKKwwwwo..",
+    ".oooooooooooowowo.."
+   ]
+  },
+  {
+   "name": "f4",
+   "rows": [
+    "...................",
+    "...................",
+    ".........o..o......",
+    "........oKooKo.....",
+    "........oKKKKKo....",
+    "........oKKoKwo....",
+    ".......oKKKKwpo....",
+    ".......oKKKwwpwo...",
+    "..oo..oKKKKwowwo...",
+    ".oKo.oKKKKKwo.oo...",
+    ".oKKoKKKKKKwo......",
+    "..oooooooowoo......"
+   ]
+  },
+  {
+   "name": "f5",
+   "rows": [
+    "...................",
+    "..o................",
+    ".oKo...............",
+    ".oKo...............",
+    "..oKoooooo.........",
+    "..oKkkkkkKoo.......",
+    "..oKKKKKKKKKoo.o..o",
+    "...oKKKKKKKKKKoKooK",
+    "...oKKoooKKKKKKKKKK",
+    "...oKKo..oooKKKyKwo",
+    "...oKwo.....oKwwwwp",
+    "...owoo....owwwoooo"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "name": "icon_flower",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "P": "#f08ac0",
+  "p": "#c86c94",
+  "y": "#ffd36b",
+  "g": "#5fae4e"
+ },
+ "ms": 167,
+ "rows": [
+  "....oooo....",
+  "...oPPPPo...",
+  ".ooopPPpooo.",
+  "oPPPoyyoPPPo",
+  "oPPPoyyoPPPo",
+  ".ooopPPpooo.",
+  "...oPPPPo...",
+  "....oooo....",
+  ".....gg.....",
+  "..gg.gg.....",
+  "...gggg.....",
+  ".....gg....."
+ ]
+}

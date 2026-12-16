@@ -1,0 +1,24 @@
+{
+ "name": "icon_copy",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#fff6e0",
+  "w": "#b9aed6"
+ },
+ "ms": 167,
+ "rows": [
+  "...ooooooo..",
+  "...oWWWWWo..",
+  "oooooooWWo..",
+  "oWWWWWoWWo..",
+  "oWwwwWoWWo..",
+  "oWWWWWoWWo..",
+  "oWwwwWoWWo..",
+  "oWWWWWooo...",
+  "oWwwWWo.....",
+  "oWWWWWo.....",
+  "ooooooo.....",
+  "............"
+ ]
+}

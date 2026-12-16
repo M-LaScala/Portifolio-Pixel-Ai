@@ -1,0 +1,30 @@
+{
+ "name": "prop_flowers__spring",
+ "legend": {
+  ".": "transparent",
+  "A": "#c89a2a",
+  "a": "#f6d24a",
+  "B": "#b8588e",
+  "b": "#f08ac0",
+  "C": "#c8c8dc",
+  "c": "#ffffff",
+  "G": "#63ab48",
+  "g": "#3f8a3e",
+  "k": "#2f6a3a",
+  "y": "#ffe27a"
+ },
+ "ms": 167,
+ "rows": [
+  ".a.a..........",
+  "aaaaA.....b.B.",
+  ".ayA......bbBB",
+  "aAAAA.....bbBB",
+  ".A.A..c....bB.",
+  "..g..cyC...g..",
+  "..gG..C...Gg..",
+  ".Gg...g..Gg...",
+  "Gkg..Gg..gk.G.",
+  ".kgG.gkG.gkGg.",
+  "GkgkGgkgGkgkgG"
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "name": "icon_notebook",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "N": "#3f8a6a",
+  "n": "#2e6a50",
+  "W": "#fff6e0",
+  "r": "#e0574a"
+ },
+ "ms": 167,
+ "rows": [
+  "....r.......",
+  ".ooororooo..",
+  ".oNNrNrNNoo.",
+  ".oNNNNNNNowo",
+  ".oNNWWWNNowo",
+  ".oNWWWWWWowo",
+  ".oNNWWWNNowo",
+  ".oNNNNNNNowo",
+  ".onnnnnnnowo",
+  ".oNNNNNNNoo.",
+  ".ooooooooo..",
+  "............"
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "name": "fish_tilapia",
+ "legend": {
+  ".": "transparent",
+  "B": "#d9e2c8",
+  "d": "#3e5446",
+  "e": "#1d1626",
+  "F": "#6b8a72",
+  "k": "#6d8574",
+  "M": "#8fa58a",
+  "o": "#2a1d1a",
+  "T": "#55705e",
+  "w": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "........oo......",
+  ".o.....oFFooo...",
+  "oFo...oFFFFFFo..",
+  "oFFo..oFkTkTkFo.",
+  "oFFFooTTkTkTkTTo",
+  "oFFFFTTTkTkdweTo",
+  ".ooFFMMMkMkdkMMo",
+  ".ooFFMMMkMkdkMMo",
+  "oFFFFBBBBBBdBBBo",
+  "oFFFooBBBBBBBBBo",
+  "oFFo..ooBBBBBoo.",
+  "oFo.....oFFoo...",
+  ".o.......oo....."
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "name": "icon_lock",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "y": "#c9952e",
+  "d": "#8a6420",
+  "g": "#b9aed6"
+ },
+ "ms": 167,
+ "rows": [
+  "...gggggg...",
+  "..gg....gg..",
+  "..g......g..",
+  "..g......g..",
+  "oooooooooooo",
+  "oyyyyyyyyyyo",
+  "oyyyyooyyyyo",
+  "oyyyyooyyyyo",
+  "oyyyyooyyyyo",
+  "oddddddddddo",
+  "oooooooooooo",
+  "............"
+ ]
+}

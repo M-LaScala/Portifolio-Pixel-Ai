@@ -1,0 +1,26 @@
+{
+ "name": "icon_rocket",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#e8eef6",
+  "b": "#4fa8e0",
+  "r": "#e0574a",
+  "y": "#ffb030"
+ },
+ "ms": 167,
+ "rows": [
+  ".....oo.....",
+  "....oWWo....",
+  "...oWWWWo...",
+  "...oWbbWo...",
+  "...oWbbWo...",
+  "...oWWWWo...",
+  "..ooWWWWoo..",
+  ".orrWWWWrro.",
+  ".oro.oo.oro.",
+  ".oo.oyyo.oo.",
+  ".....yy.....",
+  "......y....."
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "name": "prop_flowers__autumn",
+ "legend": {
+  ".": "transparent",
+  "A": "#94462a",
+  "a": "#c86a3a",
+  "B": "#6e3028",
+  "b": "#9a4a3a",
+  "C": "#a46e2e",
+  "c": "#d8a04a",
+  "G": "#94903c",
+  "g": "#6e6e2e",
+  "k": "#4f4f26",
+  "y": "#ffe27a"
+ },
+ "ms": 167,
+ "rows": [
+  ".a.a..........",
+  "aaaaA.....b.B.",
+  ".ayA......bbBB",
+  "aAAAA.....bbBB",
+  ".A.A..c....bB.",
+  "..g..cyC...g..",
+  "..gG..C...Gg..",
+  ".Gg...g..Gg...",
+  "Gkg..Gg..gk.G.",
+  ".kgG.gkG.gkGg.",
+  "GkgkGgkgGkgkgG"
+ ]
+}

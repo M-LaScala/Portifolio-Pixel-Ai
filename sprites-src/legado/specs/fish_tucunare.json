@@ -1,0 +1,31 @@
+{
+ "name": "fish_tucunare",
+ "legend": {
+  ".": "transparent",
+  "B": "#f6ecb0",
+  "d": "#4f6420",
+  "e": "#1d1626",
+  "F": "#d9562a",
+  "k": "#2e3a1a",
+  "M": "#d6c43a",
+  "o": "#2a1d1a",
+  "T": "#6e8a2a",
+  "w": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "........oo........",
+  ".o.....oFFooooo...",
+  "oFo...oFFFFFFFFo..",
+  "oFFo..oFkTTkTkToo.",
+  "oFFFoooTkTTkTkTTTo",
+  "oFFFFTTTkTTkdweTTo",
+  ".ooFFkMMkMMkdkMMMo",
+  ".ooFFMMMkMMkdkMMMo",
+  "oFFFFBBBBBBBdBBBBo",
+  "oFFFoooBBBBBBBBBBo",
+  "oFFo...oBBBBBBBoo.",
+  "oFo.....ooFFooo...",
+  ".o........oo......"
+ ]
+}

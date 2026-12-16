@@ -1,0 +1,26 @@
+{
+ "name": "fish_lambari",
+ "legend": {
+  ".": "transparent",
+  "B": "#eef3f6",
+  "d": "#5d6c7c",
+  "e": "#1d1626",
+  "F": "#f0b33a",
+  "k": "#2a2a34",
+  "M": "#c3ced8",
+  "o": "#2a1d1a",
+  "T": "#7d8ea0"
+ },
+ "ms": 167,
+ "rows": [
+  ".o.....ooo....",
+  "oFo...oFFFoo..",
+  "oFFoooTTTTTTo.",
+  "oFFFTTTTTdTeTo",
+  ".ooFMMMMMdkMMo",
+  "oFFFBBBBBdBBBo",
+  "oFFoooBBBBBBo.",
+  "oFo...ooFFoo..",
+  ".o......oo...."
+ ]
+}

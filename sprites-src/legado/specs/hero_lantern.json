@@ -1,0 +1,33 @@
+{
+ "name": "hero_lantern",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "m": "#6a5a4a",
+  "f": "#ffd36b",
+  "F": "#fff4c0"
+ },
+ "ms": 250,
+ "frames": [
+  {
+   "name": "f0",
+   "rows": [
+    "..o..",
+    ".ooo.",
+    "omFmo",
+    "omfmo",
+    ".ooo."
+   ]
+  },
+  {
+   "name": "f1",
+   "rows": [
+    "..o..",
+    ".ooo.",
+    "omfmo",
+    "omFmo",
+    ".ooo."
+   ]
+  }
+ ]
+}

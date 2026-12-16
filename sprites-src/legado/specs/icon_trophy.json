@@ -1,0 +1,25 @@
+{
+ "name": "icon_trophy",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "y": "#ffc93a",
+  "Y": "#fff0b0",
+  "d": "#8a5a2a"
+ },
+ "ms": 167,
+ "rows": [
+  ".oooooooooo.",
+  "ooYYyyyyyyoo",
+  "oyoYyyyyyoyo",
+  "oyoYyyyyyoyo",
+  ".ooYyyyyyoo.",
+  "...oYyyyo...",
+  "....oyyo....",
+  ".....yy.....",
+  "....oyyo....",
+  "...oddddo...",
+  "..oddddddo..",
+  "..oooooooo.."
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "name": "icon_gamepad",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "g": "#6a5f8a",
+  "W": "#fff6e0",
+  "r": "#e0574a",
+  "b": "#4fa8e0"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  "............",
+  "..oooooooo..",
+  ".oggggggggo.",
+  "oggWggggrggo",
+  "ogWWWggrgbgo",
+  "oggWggggbggo",
+  "oggggooggggo",
+  ".oggo..oggo.",
+  "..oo....oo..",
+  "............",
+  "............"
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "name": "icon_snow",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "w": "#dff4ff",
+  "W": "#ffffff"
+ },
+ "ms": 167,
+ "rows": [
+  ".....ww.....",
+  "...w.ww.w...",
+  "....wwww....",
+  ".w...ww...w.",
+  "..w..ww..w..",
+  "wwwwwWWwwwww",
+  "wwwwwWWwwwww",
+  "..w..ww..w..",
+  ".w...ww...w.",
+  "....wwww....",
+  "...w.ww.w...",
+  ".....ww....."
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "name": "landmark_mailbox__autumn",
+ "legend": {
+  ".": "transparent",
+  "C": "#7e7c94",
+  "c": "#585670",
+  "F": "#ffc93a",
+  "k": "#3a3848",
+  "L": "#c4904e",
+  "M": "#e0574a",
+  "m": "#c43a3a",
+  "n": "#8a2424",
+  "o": "#2a1d1a",
+  "v": "#45291a",
+  "W": "#9a6436",
+  "w": "#6e4426",
+  "Y": "#ffd36b"
+ },
+ "ms": 167,
+ "frames": [
+  {
+   "name": "f0",
+   "rows": [
+    ".................",
+    ".................",
+    ".................",
+    "...oooooooo......",
+    "..oMMnMMMMmo.....",
+    ".oMMMnMMMMmmo....",
+    ".oMYMnmmmkkmoooo.",
+    ".oMMMnmmmmmnwFFo.",
+    ".onnnnnnnnnnwoo..",
+    ".oooooooooooo....",
+    ".....oWvo........",
+    ".....oWvo........",
+    ".....oLvo........",
+    ".....oWvo........",
+    ".....oWvo........",
+    ".....oWvo........",
+    "....ooWvoo.......",
+    "...oCCcckko......",
+    "...oooooooo......"
+   ]
+  },
+  {
+   "name": "f1",
+   "rows": [
+    ".................",
+    ".............oooo",
+    "............owFFo",
+    "...oooooooo.owFFo",
+    "..oMMnMMMMmoowooo",
+    ".oMMMnMMMMmmowo..",
+    ".oMYMnmmmkkmowo..",
+    ".oMMMnmmmmmnowo..",
+    ".onnnnnnnnnnowo..",
+    ".oooooooooooo....",
+    ".....oWvo........",
+    ".....oWvo........",
+    ".....oLvo........",
+    ".....oWvo........",
+    ".....oWvo........",
+    ".....oWvo........",
+    "....ooWvoo.......",
+    "...oCCcckko......",
+    "...oooooooo......"
+   ]
+  }
+ ]
+}

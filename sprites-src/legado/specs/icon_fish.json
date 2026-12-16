@@ -1,0 +1,25 @@
+{
+ "name": "icon_fish",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "B": "#5fb0e0",
+  "b": "#3c7fb8",
+  "W": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  "............",
+  "............",
+  ".....oooo...",
+  "oo..oBBBBo..",
+  "oBooBBBBBWo.",
+  ".oBBBBBBBBBo",
+  "oBoobbbbbbo.",
+  "oo..obbbbo..",
+  ".....oooo...",
+  "............",
+  "............"
+ ]
+}

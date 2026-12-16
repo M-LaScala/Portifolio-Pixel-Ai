@@ -1,0 +1,24 @@
+{
+ "name": "icon_calendar",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "r": "#e0574a",
+  "W": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "..o....o....",
+  "oooooooooooo",
+  "orrrrrrrrrro",
+  "orrrrrrrrrro",
+  "oooooooooooo",
+  "oWWWWWWWWWWo",
+  "oWoWWoWWoWWo",
+  "oWWWWWWWWWWo",
+  "oWoWWoWWoWWo",
+  "oWWWWWWWWWWo",
+  "oooooooooooo",
+  "............"
+ ]
+}

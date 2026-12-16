@@ -1,0 +1,22 @@
+{
+ "name": "prop_marker",
+ "legend": {
+  ".": "transparent",
+  "o": "#2a1d1a",
+  "y": "#ffd36b",
+  "Y": "#fff6c8"
+ },
+ "ms": 167,
+ "rows": [
+  ".ooo.",
+  "oYyyo",
+  "oYyyo",
+  "oyyyo",
+  ".oyo.",
+  ".oyo.",
+  "..o..",
+  ".ooo.",
+  "oyyyo",
+  ".ooo."
+ ]
+}

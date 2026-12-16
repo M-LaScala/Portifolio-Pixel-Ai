@@ -1,0 +1,25 @@
+{
+ "name": "icon_monitor",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "b": "#3f7ec8",
+  "W": "#c8f0ff",
+  "g": "#b9aed6"
+ },
+ "ms": 167,
+ "rows": [
+  "oooooooooooo",
+  "obbbbbbbbbbo",
+  "obWbbbbbbbbo",
+  "obbWbbbbbbbo",
+  "obbbbbbbbbbo",
+  "obbbbbbbbbbo",
+  "oooooooooooo",
+  ".....gg.....",
+  "....gggg....",
+  "..gggggggg..",
+  "............",
+  "............"
+ ]
+}

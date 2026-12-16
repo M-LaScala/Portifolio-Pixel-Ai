@@ -1,0 +1,25 @@
+{
+ "name": "icon_drop",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "b": "#4fa8e0",
+  "B": "#2a6aa8",
+  "W": "#c8f0ff"
+ },
+ "ms": 167,
+ "rows": [
+  ".....oo.....",
+  "....obbo....",
+  "....obbo....",
+  "...obbbbo...",
+  "..obWbbbbo..",
+  "..obWbbbbo..",
+  ".obWbbbbbbo.",
+  ".obWbbbbbBo.",
+  ".obbbbbbBBo.",
+  "..obbbbBBo..",
+  "...oooooo...",
+  "............"
+ ]
+}

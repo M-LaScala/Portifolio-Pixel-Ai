@@ -1,0 +1,23 @@
+{
+ "name": "icon_external",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "....oooooooo",
+  "....oWWWWWWo",
+  ".....ooooWWo",
+  ".......oWWWo",
+  "......oWWooo",
+  ".....oWWo...",
+  "....oWWo....",
+  "...oWWo.....",
+  "..oWWo......",
+  ".oWWo.......",
+  ".ooo........",
+  "............"
+ ]
+}

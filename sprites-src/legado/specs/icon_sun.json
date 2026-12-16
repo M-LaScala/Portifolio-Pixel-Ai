@@ -1,0 +1,25 @@
+{
+ "name": "icon_sun",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "y": "#ffc93a",
+  "Y": "#fff6c8",
+  "d": "#e8962a"
+ },
+ "ms": 167,
+ "rows": [
+  ".....yy.....",
+  ".y...yy...y.",
+  "..y......y..",
+  "....oooo....",
+  "...oYYyyo...",
+  "yy.oYyyyo.yy",
+  "yy.oyyyyo.yy",
+  "...oyyydo...",
+  "....oooo....",
+  "..y......y..",
+  ".y...yy...y.",
+  ".....yy....."
+ ]
+}

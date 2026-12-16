@@ -1,0 +1,33 @@
+{
+ "name": "landmark_campfire__spring",
+ "legend": {
+  ".": "transparent",
+  "C": "#aeacc0",
+  "c": "#7e7c94",
+  "E": "#ffd23a",
+  "e": "#ff9a3a",
+  "k": "#585670",
+  "L": "#c4904e",
+  "o": "#2a1d1a",
+  "U": "#7f5632",
+  "u": "#5e3c24",
+  "W": "#9a6436",
+  "w": "#6e4426"
+ },
+ "ms": 167,
+ "rows": [
+  "...............oo...............",
+  "............o.oWWo.o............",
+  "...........oWoLooLoWo...........",
+  ".........oooowWooWwoooo.........",
+  ".....ooooCCeeWwoowWeeccoooo.....",
+  "....oCceoCcoWooWWooWockoecco....",
+  "....occkooWLo.owwo.oLWooccko....",
+  "..oooooooooooewEEweooooooooooo..",
+  ".oCCco.oCCeeoWooooWoeecco.oCCco.",
+  "oCCcckoCCccckoeeecoCCccckoCCccko",
+  "oCccckoccckkkoCcckoccckkkoCccckk",
+  "Uooooouoooooo.oooo.oooooouoooooU",
+  ".uUuUuu.uUuuUu.uuUuUu.UuUuuU.Uuu"
+ ]
+}

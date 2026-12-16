@@ -1,0 +1,29 @@
+{
+ "name": "prop_village-fence_b__winter",
+ "legend": {
+  ".": "transparent",
+  "L": "#c4904e",
+  "o": "#2a1d1a",
+  "W": "#9a6436",
+  "w": "#6e4426"
+ },
+ "ms": 167,
+ "rows": [
+  "..........oo............",
+  ".........oLWo........oo.",
+  "...oo....oLWo.......oLWo",
+  "..oLWo...oLWo..oo...oLWo",
+  "..oLWo...oLWo.oLWo..oLWo",
+  "oooLwoooooLWoooLWooooLwo",
+  "LLoLWoLLLoLWoLoLWoLLoLWo",
+  "oooLWoooooLWoooLWooooLWo",
+  "..oLWo...oLWo.oLwo..oLWo",
+  "..oLWo...oLwo.oLWo..oLWo",
+  "oooLWoooooLWoooLWooooLWo",
+  "LLoLWoLLLoLWoLoLWoLLoLWo",
+  "oooLWoooooLWoooLWooooLWo",
+  "..oLWo...oLWo.oLWo..oLWo",
+  "..oLwo...oLwo.oLwo..oLwo",
+  "..oooo...oooo.oooo..oooo"
+ ]
+}

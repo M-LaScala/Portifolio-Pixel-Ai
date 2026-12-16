@@ -1,0 +1,23 @@
+{
+ "name": "critter_fish",
+ "legend": {
+  ".": "transparent",
+  "d": "#b4501c",
+  "e": "#1d1626",
+  "F": "#ffa64a",
+  "f": "#e8762a",
+  "H": "#ffd08a",
+  "o": "#2a1d1a",
+  "w": "#fff3e0"
+ },
+ "ms": 167,
+ "rows": [
+  ".....oooo...",
+  "oo..oHHFFoo.",
+  "ofooHFFFFFeo",
+  ".offFFFFFFFo",
+  "odooffffffwo",
+  "oo..owwwwoo.",
+  ".....oooo..."
+ ]
+}

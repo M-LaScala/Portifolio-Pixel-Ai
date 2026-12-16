@@ -1,0 +1,25 @@
+{
+ "name": "icon_crown",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "y": "#ffc93a",
+  "Y": "#fff0b0",
+  "r": "#e0304a"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  "............",
+  ".o...oo...o.",
+  "oyo.oyyo.oyo",
+  "oyyoyyyyoyyo",
+  "oyyyyrryyyyo",
+  "oyyyyrryyyyo",
+  "oYYYYYYYYYYo",
+  "oyyyyyyyyyyo",
+  "oooooooooooo",
+  "............",
+  "............"
+ ]
+}

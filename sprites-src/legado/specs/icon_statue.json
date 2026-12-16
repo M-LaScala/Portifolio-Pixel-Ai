@@ -1,0 +1,37 @@
+{
+ "name": "icon_statue",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "h": "#b6e3c4",
+  "G": "#7cbfa0",
+  "g": "#52937e",
+  "d": "#3a6b62",
+  "D": "#284a4a",
+  "B": "#d49a4e",
+  "P": "#7a4e2a",
+  "p": "#b07a3e",
+  "S": "#dcd8c8",
+  "s": "#b8b3a2",
+  "t": "#8e8a7c"
+ },
+ "ms": 167,
+ "rows": [
+  ".......oooo.....",
+  "......oGGgdo....",
+  "......oGggdo....",
+  ".......oggo.....",
+  ".....ooGgdDoo...",
+  "..o.oGGggdddDo..",
+  ".oBooGGggdddDo..",
+  "oGGGGoGggdddDo..",
+  ".ohoooGggdddDo..",
+  ".ohooGGggddddDo.",
+  "oooooooooooooooo",
+  "oSSSSSSSSSSSSSto",
+  ".oSsspppppssto..",
+  ".oSssPPPPPssto..",
+  "oSsssssssssssto.",
+  "oooooooooooooooo"
+ ]
+}

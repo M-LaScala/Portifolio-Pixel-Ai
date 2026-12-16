@@ -1,0 +1,31 @@
+{
+ "name": "icon_campfire",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "y": "#e8572a",
+  "Y": "#ffb030",
+  "W": "#fff4b0",
+  "b": "#6e4426",
+  "B": "#9a6436"
+ },
+ "ms": 167,
+ "rows": [
+  "................",
+  ".......y........",
+  "......yY........",
+  "......yYy..y....",
+  ".....yYYy.yY....",
+  ".....yYWYyYy....",
+  "....yYWWWYYy....",
+  "....yYWWWWYy....",
+  ".....yYWWYy.....",
+  "...oooooooooo...",
+  "..obbBBbbBBbbo..",
+  "...oooooooooo...",
+  "..obbBBbbBBbbo..",
+  "...oooooooooo...",
+  "................",
+  "................"
+ ]
+}

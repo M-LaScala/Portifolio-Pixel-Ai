@@ -1,0 +1,44 @@
+{
+ "name": "critter_sparrow",
+ "legend": {
+  ".": "transparent",
+  "B": "#e8d2b0",
+  "b": "#8a5a36",
+  "c": "#6e4426",
+  "e": "#1d1626",
+  "l": "#6e4426",
+  "o": "#2a1d1a",
+  "S": "#c4904e",
+  "W": "#4a2e1c",
+  "y": "#e0a62a"
+ },
+ "ms": 167,
+ "frames": [
+  {
+   "name": "f0",
+   "rows": [
+    ".....ooo..",
+    "....occco.",
+    "....oBeByy",
+    ".ooobbBBo.",
+    "oWSWbBBBo.",
+    ".oWSWBBBo.",
+    "..oooooo..",
+    "....l.l..."
+   ]
+  },
+  {
+   "name": "f1",
+   "rows": [
+    "..........",
+    "oo........",
+    "oWoooooo..",
+    ".oWSbbbcco",
+    "..oWSBBBeo",
+    "...oBBBBoy",
+    "....ooooo.",
+    "....l.l..."
+   ]
+  }
+ ]
+}

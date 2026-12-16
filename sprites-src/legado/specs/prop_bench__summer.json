@@ -1,0 +1,31 @@
+{
+ "name": "prop_bench__summer",
+ "legend": {
+  ".": "transparent",
+  "I": "#3a3848",
+  "i": "#585670",
+  "L": "#c4904e",
+  "o": "#2a1d1a",
+  "W": "#9a6436",
+  "w": "#6e4426"
+ },
+ "ms": 167,
+ "rows": [
+  ".oooooooooooooooooooooooooooo.",
+  "oILLLLLLLLLLLLLLLLLLLLLLLLLLIo",
+  "oIWWWWWWWWWWWWWWWWWWWWWWWWWWIo",
+  "oIoooooooooooooooooooooooooIIo",
+  "oILLLLLLLLLLLLLLLLLLLLLLLLLLIo",
+  "oIwWWWWWWWWWWWWWWWWWWWWWWWWwIo",
+  "oIoooooooooooooooooooooooooIIo",
+  "ooooooooooooooooooooooooooooo.",
+  "oILLLLLLLLLLLLLLLLLLLLLLLLLLIo",
+  "oIWWWWWWWWWWWWWWWWWWWWWWWWWwIo",
+  "oowwwwwwwwwwwwwwwwwwwwwwwwwwoo",
+  ".ooooooooooooooooooooooooooo..",
+  ".oIio....................oIio.",
+  ".oIio....................oIio.",
+  ".oIIio..................oIIio.",
+  "ooooooo................ooooooo"
+ ]
+}

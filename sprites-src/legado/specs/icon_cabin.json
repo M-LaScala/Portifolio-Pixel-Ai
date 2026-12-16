@@ -1,0 +1,35 @@
+{
+ "name": "icon_cabin",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "r": "#58567a",
+  "R": "#7e7c9e",
+  "c": "#a83a2a",
+  "w": "#efe2b8",
+  "W": "#cdbf94",
+  "y": "#ffd36b",
+  "d": "#b0302a",
+  "D": "#ffd36b",
+  "s": "#7e7c94"
+ },
+ "ms": 167,
+ "rows": [
+  "................",
+  "..........ooo...",
+  "......oooooco...",
+  ".....oRrrroco...",
+  "....oRrrrrroo...",
+  "...oRrrrrrrro...",
+  "..oRrrrrrrrrro..",
+  ".oRrrrrrrrrrrro.",
+  ".oooooooooooooo.",
+  "..owwwoooowwwo..",
+  "..owyyoddoyywo..",
+  "..owyyoddoyywo..",
+  "..oWwwodDowwWo..",
+  "..oWwwoddowwWo..",
+  ".osssssssssssso.",
+  "................"
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "name": "icon_linkedin",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "b": "#2a6ab0",
+  "W": "#ffffff"
+ },
+ "ms": 167,
+ "rows": [
+  "oooooooooooo",
+  "obbbbbbbbbbo",
+  "obWWbbbbbbbo",
+  "obWWbbbbbbbo",
+  "obbbbbbbbbbo",
+  "obWWbWWWWbbo",
+  "obWWbWWbWWbo",
+  "obWWbWWbWWbo",
+  "obWWbWWbWWbo",
+  "obWWbWWbWWbo",
+  "obbbbbbbbbbo",
+  "oooooooooooo"
+ ]
+}

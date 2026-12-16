@@ -1,0 +1,30 @@
+{
+ "name": "fish_truta",
+ "legend": {
+  ".": "transparent",
+  "B": "#eef0d8",
+  "d": "#46542e",
+  "e": "#1d1626",
+  "F": "#7e8a5a",
+  "k": "#2e3420",
+  "M": "#a8b47a",
+  "o": "#2a1d1a",
+  "s": "#e88aa0",
+  "T": "#5e7040"
+ },
+ "ms": 167,
+ "rows": [
+  ".........oo......",
+  ".o......oFFooo...",
+  "oFo.....oFFFFFo..",
+  "oFFo..ooTTTTTToo.",
+  "oFFFooTkTkTTkTTTo",
+  ".oFFFTTTMMMMdeTTo",
+  "..ooFMssssssdssMo",
+  ".oFFFBBBMMMMdMBBo",
+  "oFFFooBBkBBkBBBBo",
+  "oFFo..ooBBBBBBoo.",
+  "oFo.....ooFFoo...",
+  ".o........oo....."
+ ]
+}

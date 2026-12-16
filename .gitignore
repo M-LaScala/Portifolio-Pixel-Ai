@@ -47,4 +47,8 @@ Thumbs.db
 /Referencias/
 
 # Redesenho das sprites (specs, prévias e referências): fica só no disco
-/sprites-src/
+/sprites-src/*
+# ...menos as artes legado, guardadas para poder voltar a elas
+!/sprites-src/legado/
+# ...e os quadros do PixelLab com o conversor que os leva para o jogo
+!/sprites-src/pixellab/

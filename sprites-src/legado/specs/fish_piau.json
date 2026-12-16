@@ -1,0 +1,28 @@
+{
+ "name": "fish_piau",
+ "legend": {
+  ".": "transparent",
+  "B": "#f4ecc0",
+  "d": "#6e602a",
+  "e": "#1d1626",
+  "F": "#c98a2e",
+  "k": "#2a2620",
+  "M": "#d8c46a",
+  "o": "#2a1d1a",
+  "T": "#8a7a3a"
+ },
+ "ms": 167,
+ "rows": [
+  ".........oo.....",
+  ".o......oFFoo...",
+  "oFo.....oFFFFo..",
+  "oFFoooooTTTTTTo.",
+  "oFFFFTTTTTTdTTTo",
+  ".ooFFMMMkMkdkeMo",
+  ".ooFFMMMMMMdMMMo",
+  "oFFFFBBBBBBBBBBo",
+  "oFFoooooBBBBBBo.",
+  "oFo.....oFFooo..",
+  ".o.......oo....."
+ ]
+}

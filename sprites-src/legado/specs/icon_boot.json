@@ -1,0 +1,25 @@
+{
+ "name": "icon_boot",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "b": "#9a6436",
+  "B": "#c4904e",
+  "d": "#45291a"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  "...oooo.....",
+  "...obbo.....",
+  "...obbo.....",
+  "...obbo.....",
+  "...obbo.....",
+  "...obbBoo...",
+  "...obbbbBoo.",
+  "..obbbbbbbBo",
+  "..obbbbbbbbo",
+  "..oddddddddo",
+  "..oooooooooo"
+ ]
+}

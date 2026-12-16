@@ -1,0 +1,29 @@
+{
+ "name": "prop_village-fence_a__autumn",
+ "legend": {
+  ".": "transparent",
+  "L": "#c4904e",
+  "o": "#2a1d1a",
+  "W": "#9a6436",
+  "w": "#6e4426"
+ },
+ "ms": 167,
+ "rows": [
+  ".............oo.........",
+  "..oo........oLWo........",
+  ".oLWo.......oLWo...oo...",
+  ".oLWo...oo..oLwo..oLWo..",
+  ".oLWo..oLWo.oLWo..oLWo..",
+  "ooLWooooLWoooLWooooLWooo",
+  "LoLWoLLoLWoLoLWoLLoLWoLL",
+  "ooLwooooLWoooLWooooLWooo",
+  ".oLWo..oLWo.oLWo..oLWo..",
+  ".oLWo..oLWo.oLWo..oLwo..",
+  "ooLWooooLWoooLWooooLWooo",
+  "LoLWoLLoLWoLoLWoLLoLWoLL",
+  "ooLWooooLWoooLwooooLWooo",
+  ".oLWo..oLwo.oLWo..oLWo..",
+  ".oLwo..oLwo.oLwo..oLwo..",
+  ".oooo..oooo.oooo..oooo.."
+ ]
+}

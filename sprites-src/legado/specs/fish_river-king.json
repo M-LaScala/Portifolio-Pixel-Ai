@@ -1,0 +1,39 @@
+{
+ "name": "fish_river-king",
+ "legend": {
+  ".": "transparent",
+  "B": "#fff4c8",
+  "C": "#ffd36b",
+  "d": "#a05a14",
+  "e": "#1d1626",
+  "F": "#ff6a3a",
+  "g": "#fff6c8",
+  "h": "#fff0a0",
+  "M": "#ffc93a",
+  "o": "#2a1d1a",
+  "r": "#e0304a",
+  "T": "#d08a1a",
+  "w": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "....g..........o.o.o....",
+  "..............oCoCoCo...",
+  ".g............oCCCCCo...",
+  "..............oCrCrCo...",
+  "............oooCCCCCo...",
+  ".o.......oooFFoooooo....",
+  "oFo.....oFFFFFFFFFFFoo..",
+  "oFFoo...oFFFTTTTTTTTFFo.",
+  "oFFFFo.ooTTTTTTTTTTTTTo.",
+  ".oFFFFoTTTTTTTTTTdTTTTTo",
+  "..ooFFFTThMMhMMhMdhweMTo",
+  "....ooFMMMMhMMhMMdMMMMMo",
+  "..ooFFFBBMhMMhMMhdMMMMBo",
+  ".oFFFFoBBBBBBBBBBdBBBBBo",
+  "oFFFFo.ooBBBBBBBBBBBBBo.",
+  "oFFoo....oooBBBBBBBBoo..",
+  "oFo.........ooFFoooo....",
+  ".o............oo........"
+ ]
+}

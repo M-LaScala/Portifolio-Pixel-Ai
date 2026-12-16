@@ -1,0 +1,25 @@
+{
+ "name": "icon_storm",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#f6fbff",
+  "w": "#b8c4d8",
+  "y": "#ffd36b"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  "....oooo....",
+  "..ooWWWWoo..",
+  ".oWWWwwwWWo.",
+  "oWWwwwwwwwWo",
+  "owwwwwwwwwwo",
+  ".oooooyoooo.",
+  "......yy....",
+  ".....yy.....",
+  "....yyyy....",
+  ".....yy.....",
+  "....y......."
+ ]
+}
