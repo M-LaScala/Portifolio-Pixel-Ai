@@ -4,6 +4,7 @@ import { hash2, mulberry32, periodicFbm, range } from '../engine/random';
 import type { SeasonTokens } from '../sprites/palettes';
 import { LOCATIONS, RIVER, WORLD_PAD, WORLD_WIDTH } from './layout';
 import { FOREST, MOUNTAINS } from './scenery-art';
+import { SKY_ART } from './sky-art';
 
 /**
  * Procedural scenery that is too big to hand-draw: the distant mountains, cliffs, hills and forest,
@@ -253,34 +254,29 @@ export function buildSnowCover(cover: number): GroundStrip {
 /** Size of every cloud frame: the shapes sit on its bottom edge, centred. */
 export const CLOUD_W = 84;
 export const CLOUD_H = 22;
-export const CLOUD_COUNT = 9;
+export const CLOUD_COUNT = 7;
 
 /** Puffy cloud shapes (white body, grey underside), one per frame. Tinted by the mood at draw time. */
+/**
+ * A drawing from sky-art.ts (PixelLab) as a PixelImage, optionally inside a bigger frame (`frame`,
+ * drawn centred at the bottom) and with its colours passed through `recolor`.
+ */
+export function skyArt(name: string, frame?: { w: number; h: number }, recolor: (c: string) => string = (c) => c): PixelImage {
+  const art = SKY_ART.find((a) => a.name === name)!;
+  const w = art.rows[0].length;
+  const h = art.rows.length;
+  const img = new PixelImage(frame?.w ?? w, frame?.h ?? h);
+  const ox = Math.floor((img.w - w) / 2);
+  const oy = img.h - h;
+  art.rows.forEach((row, y) => {
+    for (let x = 0; x < w; x++) if (row[x] !== '.') img.set(ox + x, oy + y, recolor(art.colors[SKY_KEYS.indexOf(row[x])]));
+  });
+  return img;
+}
+
+const SKY_KEYS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/** The PixelLab clouds, each centred on the bottom of a CLOUD_W x CLOUD_H frame (the engine tints them). */
 export function cloudImages(): PixelImage[] {
-  const random = mulberry32(91);
-  const clouds: PixelImage[] = [];
-  for (let c = 0; c < CLOUD_COUNT; c++) {
-    const w = Math.round(range(random, 34, 84));
-    const h = Math.round(range(random, 12, 22));
-    const img = new PixelImage(CLOUD_W, CLOUD_H);
-    const ox = Math.floor((CLOUD_W - w) / 2);
-    const oy = CLOUD_H - h;
-    const puffs = Array.from({ length: 3 + Math.floor(random() * 4) }, () => ({
-      x: range(random, w * 0.2, w * 0.8),
-      y: range(random, h * 0.35, h * 0.7),
-      r: range(random, h * 0.3, h * 0.55)
-    }));
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const inside =
-          puffs.some((p) => (x - p.x) ** 2 + ((y - p.y) * 1.3) ** 2 <= p.r * p.r) ||
-          (y > h * 0.62 && y < h - 1 && x > w * 0.08 && x < w * 0.92);
-        if (!inside) continue;
-        const under = y > h * 0.66 || (y > h * 0.55 && (x + y) % 2 === 0);
-        img.set(ox + x, oy + y, under ? '#c4cad6' : '#ffffff');
-      }
-    }
-    clouds.push(img);
-  }
-  return clouds;
+  return Array.from({ length: CLOUD_COUNT }, (_, c) => skyArt(`cloud.${c}`, { w: CLOUD_W, h: CLOUD_H }));
 }
