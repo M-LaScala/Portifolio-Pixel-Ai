@@ -1365,19 +1365,22 @@ export class WorldEngine {
     const top = box.y;
     const left = box.x;
     let highest = top + head + 1;
-    const handFront = flip ? left + box.w - 12 : left + 11;
-    const handBack = flip ? left + box.w - 4 : left + 3;
+    const rig = who.rig;
+    // Mirrored, a point at x lands at w - 1 - x.
+    const handFront = flip ? left + box.w - 1 - rig.handFront[0] : left + rig.handFront[0];
+    const handBack = flip ? left + box.w - 1 - rig.handBack[0] : left + rig.handBack[0];
     if (this.season === 'winter') {
-      const winter = this.sprites.get(ART.accessories.winter, this.season);
-      blit(ctx, winter.frames[0], left, top + head, winter.w, flip);
-      highest = Math.min(highest, top + head);
+      const winter = this.sprites.get(rig.winter, this.season);
+      const wx = flip ? left + box.w - rig.beanie[0] - winter.w : left + rig.beanie[0];
+      blit(ctx, winter.frames[0], wx, top + head + rig.beanie[1], winter.w, flip);
+      highest = Math.min(highest, top + head + rig.beanie[1]);
     }
     const night = this.mood.darkness > 0.5;
     if (night) {
       const lantern = this.sprites.get(ART.accessories.lantern, this.season);
       const f = Math.floor(Math.abs(this.time) * 4) % lantern.frames.length;
       const lx = handBack - lantern.ax;
-      const ly = top + 15 + head - lantern.ay;
+      const ly = top + rig.handBack[1] + head - lantern.ay;
       blit(ctx, lantern.frames[f], lx, ly, lantern.w, false);
       const glow = lantern.glow[f];
       if (glow) this.glows.push({ canvas: glow, x: lx, y: ly, w: lantern.w, flip: false, power: 1 });
@@ -1386,7 +1389,7 @@ export class WorldEngine {
     if (this.mood.rain > 0.3) {
       const umbrella = this.sprites.get(ART.accessories.umbrella, this.season);
       const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
-      const uy = top + 15 + head - umbrella.ay;
+      const uy = top + rig.handFront[1] + head - umbrella.ay;
       blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
       highest = Math.min(highest, uy);
     }

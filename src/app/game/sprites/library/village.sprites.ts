@@ -539,55 +539,6 @@ export const BENCH: PixelSpriteDef = {
   ]
 };
 
-/** The player sitting on the bench (side view). */
-export const HERO_SIT: PixelSpriteDef = {
-  id: 'hero.sit',
-  group: 'hero',
-  palette: {
-    b: '#2a2a35',
-    e: '#1d1626',
-    H: '#5e3c26',
-    h: '#3b2618',
-    J: '#557ab0',
-    j: '#3c5a8a',
-    k: '#263c62',
-    o: '#1d1626',
-    P: '#8065e6',
-    p: '#5b3cc4',
-    q: '#3a2590',
-    S: '#b5785a',
-    s: '#d9a07a',
-    w: '#f2efe6'
-  },
-  frames: [
-    `
-      ................
-      .....oooooo.....
-      ....ohhhhhhoo...
-      ...ohhHHHhhhho..
-      ...ohhhhhhhhhho.
-      ...ohhhhhhsssso.
-      ...ohhhhSsseso..
-      ...ohhhSsssssso.
-      ....ohhssssSo...
-      .....oosssso....
-      .....oqpppo.....
-      ....oqppPPpo....
-      ...oqppPPPppo...
-      ...oqppPppwpo...
-      ...oqpppPpppo...
-      ....oqqqqqqqqo..
-      ....ojjjjJJJJJo.
-      ....ojjjjjjjjjo.
-      .....ooooooojjo.
-      ..........ojjo..
-      ..........okjo..
-      ..........obbbo.
-      ..........ooooo.
-    `
-  ]
-};
-
 /** Fountain by the statue */
 export const FOUNTAIN: PixelSpriteDef = {
   id: 'prop.fountain',
@@ -1400,4 +1351,4 @@ export const STALL: PixelSpriteDef = {
   ]
 };
 
-export const VILLAGE_SPRITES = [GUILD, QUEST_BOARD, MAILBOX, VILLAGE_FENCE_A, VILLAGE_FENCE_B, VILLAGE_FENCE_C, VILLAGE_FENCE_POST, WATCHTOWER, BENCH, HERO_SIT, FOUNTAIN, BRIDGE, DIG_SPOT, CAT, GUARD, VENDOR, DEV, STALL];
+export const VILLAGE_SPRITES = [GUILD, QUEST_BOARD, MAILBOX, VILLAGE_FENCE_A, VILLAGE_FENCE_B, VILLAGE_FENCE_C, VILLAGE_FENCE_POST, WATCHTOWER, BENCH, FOUNTAIN, BRIDGE, DIG_SPOT, CAT, GUARD, VENDOR, DEV, STALL];

@@ -1,13 +1,13 @@
 import type { Palette, PixelSpriteDef } from '../sprite.model';
-import { HERO_IDLE, HERO_JUMP, HERO_WALK } from './hero.sprites';
+import { CLASSIC_IDLE, CLASSIC_JUMP, CLASSIC_WALK } from './hero-classic.sprites';
 import { ICON_SPRITES } from './icons.sprites';
 
 /**
  * Matheus, the NPC who waits by the campfire, dressed as a backpacker: olive jacket with the pack's
  * shoulder strap across the chest, khaki trousers, brown boots and a leather backpack with a red
- * bedroll on top. He is drawn from the player's own frames, so he has the same head, body,
+ * bedroll on top. He is drawn from the classic hero's frames (hero-classic.sprites.ts), so he has the same head, body,
  * animation and head bob, and every weather accessory (beanie and scarf, umbrella, lantern) lines
- * up on him too. Change the hero's shape and Matheus follows.
+ * up on him too.
  *
  * Extra legend: g/G/f jacket · K/L/M trousers · n boots · y/Y bedroll · a/A leather · z buckle.
  */
@@ -69,9 +69,9 @@ const matheus = (base: PixelSpriteDef, id: string, pack = PACK): PixelSpriteDef 
   frames: base.frames.map((frame) => asMatheus(frame, pack))
 });
 
-export const NPC_IDLE = matheus(HERO_IDLE, 'npc.idle');
-export const NPC_WALK = matheus(HERO_WALK, 'npc.walk');
-export const NPC_JUMP = matheus(HERO_JUMP, 'npc.jump');
+export const NPC_IDLE = matheus(CLASSIC_IDLE, 'npc.idle');
+export const NPC_WALK = matheus(CLASSIC_WALK, 'npc.walk');
+export const NPC_JUMP = matheus(CLASSIC_JUMP, 'npc.jump');
 
 /** 16x16 portrait for the HUD and the hotbar, derived from the hero's icon the same way. */
 const HERO_ICON = ICON_SPRITES.find((s) => s.id === 'icon.hero');

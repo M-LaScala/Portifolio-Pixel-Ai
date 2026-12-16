@@ -1,4 +1,5 @@
 import { ART } from '../sprites/catalog';
+import { rigOf, type CharacterRig } from '../sprites/rigs';
 /**
  * The player character's movement and animation state. Rendering lives in the engine; this class
  * only decides where the hero is and which frame to show.
@@ -9,9 +10,6 @@ export const RUN_SPEED = 112;
 const GRAVITY = 420;
 /** About 24 px high: over the cat, and a good look at the taller village. */
 const JUMP_VELOCITY = -142;
-
-/** Rows the head moves down in each frame (keeps the winter hat glued to the head). */
-const HEAD_OFFSET = { idle: [0, 1], walk: [1, 0, 1, 0], jump: [0], look: [0], sit: [0] } as const;
 
 export interface HeroInput {
   left: boolean;
@@ -49,12 +47,16 @@ export class Hero {
   private stepTime = 0;
   private moveDir: 1 | -1 = 1;
 
-  /** `skin` is the sprite prefix (see ART.characters in sprites/catalog.ts): the player or Matheus, same body and frames. */
+  /** Where the head and hands are on this body, and how its walk runs (sprites/rigs.ts). */
+  readonly rig: CharacterRig;
+
+  /** `skin` is the sprite prefix (see ART.characters in sprites/catalog.ts): the player or Matheus. */
   constructor(
     x: number,
     readonly skin: string = ART.characters.player
   ) {
     this.x = x;
+    this.rig = rigOf(skin);
   }
 
   get onGround(): boolean {
@@ -160,22 +162,23 @@ export class Hero {
   }
 
   frame(): { sprite: string; frame: number; head: number } {
+    const { head, walkFrames, walkFps } = this.rig;
     switch (this.anim) {
       case 'sit':
-        return { sprite: `${this.skin}.sit`, frame: 0, head: HEAD_OFFSET.sit[0] };
+        return { sprite: `${this.skin}.sit`, frame: 0, head: head.sit };
       case 'jump':
-        return { sprite: `${this.skin}.jump`, frame: 0, head: HEAD_OFFSET.jump[0] };
+        return { sprite: `${this.skin}.jump`, frame: 0, head: head.jump };
       case 'look-up':
       case 'look-down':
-        return { sprite: `${this.skin}.${this.anim}`, frame: 0, head: HEAD_OFFSET.look[0] };
+        return { sprite: `${this.skin}.${this.anim}`, frame: 0, head: head.look };
       case 'walk': {
-        const frame = Math.floor(this.animTime * 9) % 4;
+        const frame = Math.floor(this.animTime * walkFps) % walkFrames;
         const look = this.gaze < 0 ? '-up' : this.gaze > 0 ? '-down' : '';
-        return { sprite: `${this.skin}.walk${look}`, frame, head: HEAD_OFFSET.walk[frame] };
+        return { sprite: `${this.skin}.walk${look}`, frame, head: head.walk[frame] ?? 0 };
       }
       default: {
-        const frame = Math.floor(this.animTime * 2) % 2;
-        return { sprite: `${this.skin}.idle`, frame, head: HEAD_OFFSET.idle[frame] };
+        const frame = Math.floor(this.animTime * 2) % head.idle.length;
+        return { sprite: `${this.skin}.idle`, frame, head: head.idle[frame] ?? 0 };
       }
     }
   }

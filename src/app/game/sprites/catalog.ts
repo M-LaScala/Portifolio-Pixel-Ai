@@ -23,6 +23,7 @@ export const ART = {
   },
   /** Worn over the characters by the weather and the time of day. */
   accessories: {
+    /** The player's; each body names its own in sprites/rigs.ts (Matheus wears npc.winter). */
     winter: 'hero.winter',
     umbrella: 'hero.umbrella',
     lantern: 'hero.lantern',
