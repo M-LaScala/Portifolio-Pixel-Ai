@@ -93,7 +93,8 @@ export const pt = {
       storm: 'Tempestade',
       snow: 'Neve',
       fog: 'Neblina',
-      windy: 'Ventania'
+      windy: 'Ventania',
+      blizzard: 'Nevasca'
     }
   },
   almanac: {

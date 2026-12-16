@@ -79,6 +79,7 @@ export const RIVER = { x0: 1130, x1: 1242 } as const;
 /** The bench by the statue (E to sit) and the stall of the coffee vendor. */
 export const BENCH_X = 720;
 export const STALL_X = 648;
+export const FOUNTAIN_X = 830;
 
 export type VillagerId = 'guard' | 'vendor' | 'dev';
 
@@ -169,7 +170,7 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.lamp, x: 608, plane: 'main' },
   // The square (career): bench, statue, fountain
   { sprite: ART.props.bench, x: BENCH_X, plane: 'main' },
-  { sprite: ART.props.fountain, x: 830, plane: 'main' },
+  { sprite: ART.props.fountain, x: FOUNTAIN_X, plane: 'main' },
   { sprite: ART.props.flowers, x: 860, plane: 'main', seasons: WARM, flip: true },
   { sprite: ART.props.lamp, x: 900, plane: 'main' },
   { sprite: ART.props.leafpile, x: 892, plane: 'main', seasons: FALLISH, flip: true },

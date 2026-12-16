@@ -240,6 +240,31 @@ export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
   return { canvas: img.toCanvas(), x0 };
 }
 
+/**
+ * The snow that settles on the ground strip: column by column it shows once `cover` (0..1) passes that
+ * column's own threshold, so it builds up in patches. Columns over the river stay clear.
+ */
+export function buildSnowCover(cover: number): GroundStrip {
+  const x0 = -WORLD_PAD;
+  const W = WORLD_WIDTH + WORLD_PAD * 2;
+  const img = new PixelImage(W, GROUND_LIP + 3);
+  const T = GROUND_LIP;
+  for (let x = 0; x < W; x++) {
+    const wx = x + x0;
+    if (wx >= RIVER.x0 && wx <= RIVER.x1) continue;
+    const n = (hash2(x, 0, 301) + hash2(x >> 3, 1, 302)) / 2;
+    if (n > cover) continue;
+    const deep = cover - n > 0.25;
+    img.set(x, T, '#f4f8ff');
+    img.set(x, T + 1, hash2(x, 2, 303) < 0.5 ? '#dfe8f4' : '#f4f8ff');
+    if (deep) {
+      img.set(x, T - 1, '#f4f8ff');
+      if (hash2(x, 3, 304) < 0.4) img.set(x, T + 2, '#dfe8f4');
+    }
+  }
+  return { canvas: img.toCanvas(), x0 };
+}
+
 /** Puffy cloud shapes (white body, grey underside). Tinted by the mood at draw time. */
 export function buildClouds(): HTMLCanvasElement[] {
   const random = mulberry32(91);

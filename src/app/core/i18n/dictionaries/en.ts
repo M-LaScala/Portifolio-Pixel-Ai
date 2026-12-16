@@ -90,7 +90,8 @@ export const en: Dictionary = {
       storm: 'Storm',
       snow: 'Snow',
       fog: 'Fog',
-      windy: 'Windy'
+      windy: 'Windy',
+      blizzard: 'Blizzard'
     }
   },
   almanac: {

@@ -8,12 +8,13 @@ import { SEASON_TOKENS } from '../sprites/palettes';
 import { outline } from '../sprites/sprite-baker';
 import type { SpriteRegistry } from '../sprites/sprite-registry.service';
 import { Critters } from './critters';
-import { DrawSprite, GlowDraw, Hit, Light, SpriteBox, SpriteOptions, blit, canvas2d } from './draw';
+import { DrawSprite, GlowDraw, Hit, Light, SpriteBox, SpriteOptions, blit, canvas2d, swayBlit } from './draw';
 import { Hero, RUN_SPEED } from './hero';
 import { WorldInput } from './input';
 import { Npc } from './npc';
 import {
   BENCH_X,
+  FOUNTAIN_X,
   LOCATIONS,
   LOCATION_ORDER,
   LocationId,
@@ -21,6 +22,7 @@ import {
   SceneryItem,
   LOOP_WIDTH,
   LOOP_X0,
+  RIVER,
   loopScreenX,
   backForest,
   STALL_X,
@@ -30,7 +32,7 @@ import {
 import { Mood, lerpMood, moodFor } from './mood';
 import { ParticleSystem, WeatherSystem } from './particles';
 import { SkyRenderer } from './sky';
-import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, buildBackdrop, buildClouds, buildGround } from './terrain';
+import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, buildBackdrop, buildClouds, buildGround, buildSnowCover } from './terrain';
 import { ART } from '../sprites/catalog';
 import { Lake } from './water';
 
@@ -78,6 +80,15 @@ const CHEST_SINK = 8;
 /** Lantern light, and where the lights are found in each sprite (glow pixels, measured once). */
 const LANTERN_LIGHT: RGB = [255, 200, 120];
 const LIT_SPRITES = new Set<string>([ART.props.tower, ART.props.guild, ART.props.stall, ART.places.fishing]);
+/** What bends in the wind: the trees, the bushes and the flowers. */
+const SWAYS = new Set<string>([
+  ...ART.scenery.pine,
+  ...ART.scenery.oak,
+  ...ART.scenery.blossom,
+  ...ART.scenery.bush,
+  ART.props.flowers,
+  ART.props.sunflower
+]);
 
 /** Seconds up / down must be held before the view pans, so a quick tap only changes the pose. */
 const LOOK_DELAY = 0.25;
@@ -177,6 +188,19 @@ export class WorldEngine {
   private hoverHit: Hit | null = null;
   private nearbyId: LocationId | null = null;
   private auroraTimer = 0;
+  /** Gusts: 0..1 strength of the current one, its age and length, and the wait for the next. */
+  private gust = 0;
+  private gustAge = 0;
+  private gustLength = 0;
+  private nextGust = 8;
+  /** Snow settled on the ground (0..1), its baked strip, and the hero's footprints in it. */
+  private snowCover = 0;
+  private snowStrip: GroundStrip | null = null;
+  private snowLevel = -1;
+  private readonly footprints: { x: number; age: number; side: number }[] = [];
+  private footSide = 1;
+  /** The mood with the wind of this frame (gusts included), for the weather particles. */
+  private readonly windMood = {} as Mood;
   private nextBolt = 3;
   private dissolveT = 1;
   private time = 0;
@@ -227,6 +251,8 @@ export class WorldEngine {
     this.atmosphere = atmosphere;
     this.season = atmosphere.season;
     this.mood = this.moodFrom = this.moodTo = moodFor(atmosphere);
+    Object.assign(this.windMood, this.mood);
+    this.snowCover = this.snowTarget() * 0.6;
     this.buildSeason();
     this.resize();
     this.camX = this.cameraTarget();
@@ -412,7 +438,7 @@ export class WorldEngine {
     this.entranceFx(id);
   }
 
-  /** The cabin door swings open with a creak; the cave just echoes a footstep. */
+  /** The cabin door swings open with a creak; elsewhere, just a footstep. */
   private entranceFx(id: LocationId): void {
     if (id === 'about') {
       this.doorOpen = 0.5;
@@ -522,11 +548,12 @@ export class WorldEngine {
     this.hero.update(dt, -Infinity, Infinity, {
       step: () => {
         if (this.hero.speed > RUN_SPEED * 0.9) this.dust(this.hero.x - this.hero.facing * 3, 2);
-        this.callbacks.sfx('step');
+        this.footprint();
+        this.callbacks.sfx(this.stepSfx());
       },
       land: () => {
         this.dust(this.hero.x, 5);
-        this.callbacks.sfx('step');
+        this.callbacks.sfx(this.stepSfx());
       },
       arrived: () => {
         if (this.goingIn && Math.abs(this.hero.x - LOCATIONS[this.goingIn].x) < 1) this.goIn(this.goingIn);
@@ -580,10 +607,12 @@ export class WorldEngine {
       ripple: (x, depth, max) => this.lake.ripple(x, depth, max),
       splash: () => this.callbacks.sfx('splash')
     });
+    this.updateGusts(dt);
+    this.updateSnow(dt);
     this.updateEffects(dt);
     this.updateAmbientParticles(dt);
-    this.particles.update(dt, this.mood.wind);
-    this.weather.update(dt, this.mood, this.W, this.H, this.groundY, Math.round(this.camX), this.reduced, (x, water) =>
+    this.particles.update(dt, this.windNow);
+    this.weather.update(dt, this.windMood, this.W, this.H, this.groundY, Math.round(this.camX), this.reduced, (x, water) =>
       this.rainSplash(x, water)
     );
     this.sky.update(dt);
@@ -613,11 +642,14 @@ export class WorldEngine {
       const fireDistance = Math.abs(loopScreenX(LOCATIONS.home.x, this.camX + this.W / 2, 0));
       this.callbacks.ambience({
         rain: m.rain,
-        wind: Math.abs(m.wind),
+        wind: Math.abs(this.windNow),
         storm: m.storm > 0.5,
         birds: m.darkness < 0.4 && m.rain === 0 && this.season !== 'winter',
         crickets: m.darkness > 0.5 && m.rain === 0 && this.season !== 'winter',
         fire: clamp(1 - fireDistance / 260),
+        water: m.frozen > 0.5 ? 0 : Math.max(clamp(1 - Math.abs(this.hero.x - FOUNTAIN_X) / 90), clamp(1 - Math.abs(this.hero.x - (RIVER.x0 + RIVER.x1) / 2) / 130)),
+        cafe: clamp(1 - Math.abs(this.hero.x - STALL_X) / 80),
+        cat: clamp(1 - Math.abs(this.hero.x - this.critters.catX) / 40),
         season: this.season,
         night: m.darkness > 0.6
       });
@@ -736,6 +768,8 @@ export class WorldEngine {
     const groundW = this.ground.canvas.width;
     const groundX = ((((this.ground.x0 - camX) % groundW) + groundW) % groundW) - groundW;
     for (let x = groundX; x < W; x += groundW) w.drawImage(this.ground.canvas, x, groundY - GROUND_LIP);
+    this.drawSnowCover(w, camX, groundY);
+    this.drawRiver(w, camX, groundY);
     this.drawScenery(w, 'behind', camX, groundY);
     this.drawVillagers(w, camX, groundY);
     this.drawLandmarks(w, camX, groundY);
@@ -773,7 +807,7 @@ export class WorldEngine {
     this.critters.drawFish(ctx, this.sprites.get(ART.critters.fish, this.season), camX, waterTop, W);
 
     // 5. Weather, fog, flashes
-    this.weather.drawRain(ctx, m);
+    this.weather.drawRain(ctx, this.windMood);
     this.weather.drawSnow(ctx);
     this.weather.drawFog(ctx, m, W, groundY, this.time, camX);
     if (this.sky.flashLevel > 0) {
@@ -963,9 +997,11 @@ export class WorldEngine {
         o = outline(s.images[f], OUTLINE_COLOR).toCanvas();
         this.outlines.set(s.frames[f], o);
       }
-      blit(ctx, o, sx - 1, sy - 1, s.w + 2, flip);
+      if (opts.sway) swayBlit(ctx, o, sx - 1, sy - 1, s.w + 2, s.h + 2, flip, opts.sway);
+      else blit(ctx, o, sx - 1, sy - 1, s.w + 2, flip);
     }
-    blit(ctx, s.frames[f], sx, sy, s.w, flip);
+    if (opts.sway) swayBlit(ctx, s.frames[f], sx, sy, s.w, s.h, flip, opts.sway);
+    else blit(ctx, s.frames[f], sx, sy, s.w, flip);
     const glow = s.glow[f];
     if (glow) this.glows.push({ canvas: glow, x: sx, y: sy, w: s.w, flip, power: opts.glow ?? 1 });
     if (opts.hit) this.hits.push({ ...opts.hit, x: sx, y: sy, w: s.w, h: s.h, img: s.images[f], flip });
@@ -985,6 +1021,7 @@ export class WorldEngine {
       const frame = item.sprite === ART.props.fountain && !this.reduced ? Math.floor(this.time * 6) : 0;
       const box = this.sprite(ctx, item.sprite, frame, item.x + wobble, item.dy ?? 0, camX, groundY, {
         flip: item.flip,
+        sway: SWAYS.has(item.sprite) ? this.swayAt(item.x) : 0,
         parallax,
         hit: item.shake && plane === 'main' ? { kind: 'tree', index } : item.sprite === ART.props.bench ? { kind: 'bench' } : undefined,
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
@@ -994,6 +1031,118 @@ export class WorldEngine {
         this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
       }
     });
+  }
+
+  /** How much snow the ground holds in this weather: deep in a snowfall, a little in any winter. */
+  private snowTarget(): number {
+    if (this.mood.snow > 0.3) return Math.min(1, 0.55 + this.mood.snow * 0.3);
+    return this.season === 'winter' ? 0.35 : 0;
+  }
+
+  /** Snow settles slowly while it falls and melts away (faster) when the season changes. */
+  private updateSnow(dt: number): void {
+    const target = this.snowTarget();
+    const rate = target > this.snowCover ? dt / 40 : dt / 6;
+    this.snowCover += Math.sign(target - this.snowCover) * Math.min(Math.abs(target - this.snowCover), rate);
+    const level = Math.round(this.snowCover * 20);
+    if (level !== this.snowLevel) {
+      this.snowLevel = level;
+      this.snowStrip = level > 0 ? buildSnowCover(level / 20) : null;
+    }
+    // Falling snow fills the footprints back in.
+    const fill = 1 + this.mood.snow * 2;
+    for (let i = this.footprints.length - 1; i >= 0; i--) {
+      this.footprints[i].age += dt * fill;
+      if (this.footprints[i].age > 30) this.footprints.splice(i, 1);
+    }
+  }
+
+  /** The footstep for the ground under the hero: planks on the bridge, a crunch in the snow, soft grass. */
+  private stepSfx(): Sfx {
+    const x = this.hero.x;
+    if (x >= RIVER.x0 - 8 && x <= RIVER.x1 + 8) return 'step-wood';
+    return this.snowCover > 0.3 ? 'step-snow' : 'step';
+  }
+
+  /** A footprint in the snow, where the hero just stepped. */
+  private footprint(): void {
+    if (this.snowCover < 0.3 || !this.hero.onGround) return;
+    const x = this.hero.x;
+    if (x >= RIVER.x0 - 6 && x <= RIVER.x1 + 6) return;
+    this.footSide = -this.footSide;
+    this.footprints.push({ x: Math.round(x), age: 0, side: this.footSide });
+    if (this.footprints.length > 80) this.footprints.shift();
+  }
+
+  private drawSnowCover(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    const strip = this.snowStrip;
+    if (strip) {
+      const sw = strip.canvas.width;
+      const sx = ((((strip.x0 - camX) % sw) + sw) % sw) - sw;
+      for (let x = sx; x < this.W; x += sw) ctx.drawImage(strip.canvas, x, groundY - GROUND_LIP);
+    }
+    if (!this.footprints.length) return;
+    ctx.fillStyle = '#9fb0c8';
+    for (const f of this.footprints) {
+      ctx.globalAlpha = Math.max(0, 0.8 - f.age / 30);
+      const x = Math.round(loopScreenX(f.x, camX, this.W)) + (f.side > 0 ? 1 : -2);
+      ctx.fillRect(x, groundY, 2, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** The wind of this frame: the weather's, stronger during a gust. */
+  private get windNow(): number {
+    return this.mood.wind * (1 + this.gust * 0.9);
+  }
+
+  /** How far the top of a tree at map x bends now: it leans with the wind and rocks around that. */
+  private swayAt(x: number): number {
+    if (this.reduced) return 0;
+    const wind = this.windNow;
+    const rock = (0.45 + wind * 1.3) * Math.sin(this.time * (1.1 + wind) + x * 0.07);
+    return wind * 1.4 + rock;
+  }
+
+  /** Gusts come every few seconds when there is wind: everything bends more and a leaf flies past. */
+  private updateGusts(dt: number): void {
+    if (this.gustLength > 0) {
+      this.gustAge += dt;
+      this.gust = Math.max(0, Math.sin((this.gustAge / this.gustLength) * Math.PI));
+      if (this.gustAge >= this.gustLength) {
+        this.gust = 0;
+        this.gustLength = 0;
+      }
+    } else if (this.mood.wind > 0.15 && !this.reduced) {
+      this.nextGust -= dt;
+      if (this.nextGust <= 0) {
+        this.nextGust = (6 + Math.random() * 10) / Math.max(0.5, this.mood.wind);
+        this.gustAge = 0;
+        this.gustLength = 2.5 + Math.random() * 2.5;
+        this.gustDebris();
+      }
+    }
+    Object.assign(this.windMood, this.mood);
+    this.windMood.wind = this.windNow;
+  }
+
+  /** A few leaves (or a puff of snow) blown across the screen at the start of a gust. */
+  private gustDebris(): void {
+    const tokens = SEASON_TOKENS[this.season];
+    const winter = this.season === 'winter';
+    const palette = winter ? [tokens.snow1, tokens.snow0] : this.season === 'spring' ? [tokens.leafB2, tokens.flowerC] : [tokens.leaf1, tokens.leaf2, tokens.leafC2];
+    for (let i = 0; i < (winter ? 10 : 4); i++) {
+      this.particles.emit({
+        x: this.camX - 10 - Math.random() * 30,
+        y: -10 - Math.random() * (this.groundY * 0.5),
+        vx: 70 + Math.random() * 50,
+        vy: -4 + Math.random() * 10,
+        life: 6,
+        color: palette[i % palette.length],
+        sway: 10,
+        shape: winter ? 'dot' : 'leaf'
+      });
+    }
   }
 
   private drawLandmarks(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
@@ -1084,10 +1233,37 @@ export class WorldEngine {
 
   /** The guard, the vendor (behind his stall's counter) and the tired dev, standing at their posts. */
   private drawVillagers(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    const rain = this.mood.rain > 0.3;
+    const umbrella = rain ? this.sprites.get(ART.accessories.umbrella, this.season) : null;
     for (const v of VILLAGERS) {
-      this.sprite(ctx, v.sprite, 0, v.x, 0, camX, groundY, { flip: v.flip, hit: { kind: 'villager', villager: v.id } });
+      const flip = !!v.flip;
+      const box = this.sprite(ctx, v.sprite, 0, v.x, 0, camX, groundY, { flip, hit: { kind: 'villager', villager: v.id } });
       if (v.id === 'vendor') this.sprite(ctx, ART.props.stall, 1, STALL_X, 0, camX, groundY);
+      // In the rain the guard and the dev open an umbrella (the vendor has his awning).
+      else if (umbrella) {
+        const hand = flip ? box.x + box.w - 12 : box.x + 11;
+        blit(ctx, umbrella.frames[0], hand - (flip ? umbrella.w - umbrella.ax : umbrella.ax), box.y + 16 - umbrella.ay, umbrella.w, flip);
+      }
     }
+  }
+
+  /** The river under the bridge flows: light streaks drift downstream (frozen in winter). */
+  private drawRiver(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    if (this.mood.frozen > 0.5) return;
+    const x0 = Math.round(loopScreenX(RIVER.x0, camX, this.W));
+    const width = RIVER.x1 - RIVER.x0 - 4;
+    if (x0 > this.W || x0 + width < 0) return;
+    const top = groundY + 5;
+    const depth = GROUND_DEPTH - 6;
+    ctx.fillStyle = '#d6ecf8';
+    for (let i = 0; i < 14; i++) {
+      const speed = 10 + (i % 4) * 4;
+      const x = x0 + 2 + ((i * 37 + this.time * speed) % width);
+      const y = top + ((i * 5) % depth);
+      ctx.globalAlpha = 0.35 + (i % 3) * 0.15;
+      ctx.fillRect(Math.round(x), y, i % 2 ? 3 : 2, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 
   /** The bench or a villager within reach of the hero. */
@@ -1118,7 +1294,7 @@ export class WorldEngine {
     const tokens = SEASON_TOKENS[this.season];
     // A shovelful every 0.28 s
     if (Math.floor(before / 0.28) !== Math.floor(this.digging / 0.28)) {
-      this.callbacks.sfx('step');
+      this.callbacks.sfx('dig');
       for (let i = 0; i < 6; i++) {
         this.particles.emit({
           x: LOCATIONS.cv.x + (Math.random() - 0.5) * 8,
@@ -1269,7 +1445,7 @@ export class WorldEngine {
     if (thing === 'bench') {
       this.hero.teleport(BENCH_X, this.hero.facing);
       this.hero.sitting = true;
-      this.callbacks.sfx('step');
+      this.callbacks.sfx('creak');
       return;
     }
     const v = VILLAGERS.find((v) => v.id === thing);

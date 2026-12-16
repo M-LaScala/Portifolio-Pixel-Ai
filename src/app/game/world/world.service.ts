@@ -242,8 +242,8 @@ export class WorldService {
     else {
       index = this.nextLine[id] % lines.length;
       this.nextLine[id] = index + 1;
-      this.audio.play('click');
     }
+    this.audio.play(`voice-${id}`);
     this.speech.set({ id, text: this.i18n.format(lines[index]) });
     clearTimeout(this.speechTimer);
     this.speechTimer = setTimeout(() => this.speech.set(null), SPEECH_TIME);

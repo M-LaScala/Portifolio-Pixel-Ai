@@ -8,6 +8,13 @@ export type Sfx =
   | 'achievement'
   | 'jump'
   | 'step'
+  | 'step-snow'
+  | 'step-wood'
+  | 'dig'
+  | 'creak'
+  | 'voice-guard'
+  | 'voice-vendor'
+  | 'voice-dev'
   | 'splash'
   | 'chest'
   | 'door'
@@ -25,6 +32,10 @@ export interface Ambience {
   birds: boolean;
   crickets: boolean;
   fire: number;
+  /** Closeness (0..1) to running water (the fountain, the river), the coffee stall and the cat. */
+  water: number;
+  cafe: number;
+  cat: number;
   season: Season;
   night: boolean;
 }
@@ -72,6 +83,7 @@ export class AudioService {
   private windGain?: GainNode;
   private windFilter?: BiquadFilterNode;
   private rumbleGain?: GainNode;
+  private waterGain?: GainNode;
   private noise?: AudioBuffer;
   private ambience: Ambience = {
     rain: 0,
@@ -80,6 +92,9 @@ export class AudioService {
     birds: false,
     crickets: false,
     fire: 0,
+    water: 0,
+    cafe: 0,
+    cat: 0,
     season: 'spring',
     night: false
   };
@@ -151,6 +166,7 @@ export class AudioService {
     this.rainGain.gain.setTargetAtTime(next.rain * 0.22, t, 0.6);
     this.rumbleGain.gain.setTargetAtTime(next.storm ? 0.12 : 0, t, 1);
     this.windGain.gain.setTargetAtTime(0.02 + next.wind * 0.12, t, 0.8);
+    this.waterGain?.gain.setTargetAtTime(next.water * 0.07, t, 0.5);
   }
 
   play(sfx: Sfx): void {
@@ -187,7 +203,34 @@ export class AudioService {
         this.sweep(300, 720, t, 0.14, 'square', 0.04);
         break;
       case 'step':
+        // Soft grass
         this.noiseBurst(t, 0.04, 900, 0.03);
+        break;
+      case 'step-snow':
+        // A crunch: bright noise with a slower attack
+        this.noiseBurst(t, 0.09, 3200, 0.035, 0.02);
+        this.noiseBurst(t + 0.02, 0.05, 1200, 0.02);
+        break;
+      case 'step-wood':
+        // A hollow knock on the bridge planks
+        this.tone(170 + Math.random() * 30, t, 0.07, 'triangle', 0.06);
+        this.noiseBurst(t, 0.03, 600, 0.03);
+        break;
+      case 'dig':
+        // The shovel bites into the dirt, and the clod lands
+        this.noiseBurst(t, 0.12, 700, 0.07, 0.01);
+        this.sweep(140, 90, t, 0.1, 'triangle', 0.05);
+        this.noiseBurst(t + 0.16, 0.06, 400, 0.04);
+        break;
+      case 'creak':
+        // The bench takes the weight
+        this.sweep(260, 190, t, 0.22, 'sawtooth', 0.012);
+        this.noiseBurst(t, 0.05, 500, 0.03);
+        break;
+      case 'voice-guard':
+      case 'voice-vendor':
+      case 'voice-dev':
+        this.voice(sfx, t);
         break;
       case 'splash':
         this.noiseBurst(t, 0.35, 1800, 0.12);
@@ -271,6 +314,23 @@ export class AudioService {
     lfo.connect(lfoDepth);
     lfo.start();
 
+    // Running water (fountain, river): a bright hiss that babbles.
+    const waterFilter = ctx.createBiquadFilter();
+    waterFilter.type = 'bandpass';
+    waterFilter.frequency.value = 2400;
+    waterFilter.Q.value = 1.1;
+    this.waterGain = this.gain(ctx, 0, this.ambienceBus);
+    const babble = this.gain(ctx, 1, this.waterGain);
+    this.loopNoise(ctx).connect(waterFilter).connect(babble);
+    const babbleLfo = ctx.createOscillator();
+    babbleLfo.frequency.value = 3.1;
+    babbleLfo.connect(this.gain(ctx, 0.35, babble.gain));
+    babbleLfo.start();
+    const waterSweep = ctx.createOscillator();
+    waterSweep.frequency.value = 0.4;
+    waterSweep.connect(this.gain(ctx, 500, waterFilter.frequency));
+    waterSweep.start();
+
     const rumbleFilter = ctx.createBiquadFilter();
     rumbleFilter.type = 'lowpass';
     rumbleFilter.frequency.value = 110;
@@ -285,7 +345,8 @@ export class AudioService {
 
     const music = () => {
       this.musicStep();
-      const beat = this.ambience.night || this.ambience.season === 'winter' ? 520 : 400;
+      const a = this.ambience;
+      const beat = a.storm ? 680 : a.night || a.season === 'winter' ? 520 : 400;
       this.timers[0] = window.setTimeout(music, beat);
     };
     const critters = () => {
@@ -299,10 +360,11 @@ export class AudioService {
   private musicStep(): void {
     const ctx = this.ctx;
     if (!ctx || !this.musicBus || ctx.state !== 'running') return;
-    if (Math.random() < 0.35) return; // rests keep the melody airy
+    // Rests keep the melody airy (more of them in a storm)
+    if (Math.random() < (this.ambience.storm ? 0.55 : 0.35)) return;
     const scale = SCALES[this.ambience.season];
     this.lastNote = Math.max(0, Math.min(scale.length - 1, this.lastNote + Math.round((Math.random() - 0.5) * 4)));
-    const root = ROOT_BY_SEASON[this.ambience.season] - (this.ambience.night ? 12 : 0);
+    const root = ROOT_BY_SEASON[this.ambience.season] - (this.ambience.night || this.ambience.storm ? 12 : 0);
     const t = ctx.currentTime;
     this.tone(midiToHz(root + scale[this.lastNote]), t, 0.9, 'triangle', 0.035, this.musicBus);
     if (Math.random() < 0.18) this.tone(midiToHz(root - 12 + scale[0]), t, 1.6, 'sine', 0.04, this.musicBus);
@@ -324,6 +386,40 @@ export class AudioService {
     }
     if (a.fire > 0.05 && Math.random() < 0.6) {
       this.noiseBurst(t, 0.02 + Math.random() * 0.03, 2500 + Math.random() * 2500, 0.05 * a.fire, 0.005, this.ambienceBus);
+    }
+    // The coffee machine hisses and a cup clinks now and then
+    if (a.cafe > 0.2 && Math.random() < 0.035) {
+      this.noiseBurst(t, 0.9, 7000, 0.03 * a.cafe, 0.15, this.ambienceBus, 'highpass');
+    } else if (a.cafe > 0.2 && Math.random() < 0.03) {
+      this.tone(2600, t, 0.08, 'triangle', 0.02 * a.cafe, this.ambienceBus);
+      this.tone(3400, t + 0.06, 0.06, 'triangle', 0.012 * a.cafe, this.ambienceBus);
+    }
+    // Michael Jackson purrs when you stand by him
+    if (a.cat > 0.3 && Math.random() < 0.04) {
+      for (let i = 0; i < 5; i++) this.noiseBurst(t + i * 0.09, 0.07, 140, 0.05 * a.cat, 0.02, this.ambienceBus);
+    }
+    // The seasons: wind chimes in winter, cicadas on summer days, twigs snapping in autumn
+    if (a.season === 'winter' && !a.storm && Math.random() < 0.025) {
+      const notes = [0, 2, 4, 7, 9, 12];
+      for (let i = 0; i < 3; i++) {
+        this.tone(midiToHz(84 + notes[Math.floor(Math.random() * notes.length)]), t + i * (0.12 + Math.random() * 0.2), 1.4, 'sine', 0.012, this.ambienceBus);
+      }
+    }
+    if (a.season === 'summer' && a.birds && Math.random() < 0.06) {
+      for (let i = 0; i < 10; i++) this.tone(5200 + Math.random() * 200, t + i * 0.035, 0.03, 'sawtooth', 0.004, this.ambienceBus);
+    }
+    if (a.season === 'autumn' && a.wind > 0.3 && Math.random() < 0.02) {
+      this.noiseBurst(t, 0.03, 3500, 0.04, 0.002, this.ambienceBus);
+      this.tone(190, t, 0.04, 'triangle', 0.02, this.ambienceBus);
+    }
+  }
+
+  /** A villager's "voice": a few quick syllable blips in their own register (no words). */
+  private voice(sfx: 'voice-guard' | 'voice-vendor' | 'voice-dev', t: number): void {
+    const voice = { 'voice-guard': { base: 150, type: 'square' as OscillatorType }, 'voice-vendor': { base: 260, type: 'triangle' as OscillatorType }, 'voice-dev': { base: 210, type: 'square' as OscillatorType } }[sfx];
+    const syllables = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < syllables; i++) {
+      this.tone(voice.base * (1 + (Math.random() - 0.5) * 0.25), t + i * 0.075, 0.06, voice.type, 0.025);
     }
   }
 
@@ -372,12 +468,20 @@ export class AudioService {
     osc.stop(at + duration + 0.05);
   }
 
-  private noiseBurst(at: number, duration: number, cutoff: number, volume: number, attack = 0.005, bus = this.sfxBus): void {
+  private noiseBurst(
+    at: number,
+    duration: number,
+    cutoff: number,
+    volume: number,
+    attack = 0.005,
+    bus = this.sfxBus,
+    type: BiquadFilterType = 'lowpass'
+  ): void {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
     src.buffer = this.noise!;
     const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
+    filter.type = type;
     filter.frequency.value = cutoff;
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, at);

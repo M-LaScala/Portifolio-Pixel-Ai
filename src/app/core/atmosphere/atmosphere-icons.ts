@@ -21,6 +21,7 @@ export const WEATHER_ICON: Record<Weather, string> = {
   rain: 'rain',
   storm: 'storm',
   snow: 'snow',
+  blizzard: 'blizzard',
   fog: 'fog',
   windy: 'wind'
 };

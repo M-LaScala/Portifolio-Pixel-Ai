@@ -9,6 +9,8 @@ import type { Mood } from './mood';
 const CAT_MIN = 452;
 const CAT_MAX = 624;
 const CAT_WALK = 14;
+/** In the rain he naps on the cabin porch, under the eaves. */
+const CAT_SHELTER = 518;
 /** Sprite frames: 0-1 walk, 2 sit, 3 lie, 4 lick a paw, 5 stretch. */
 type CatPose = 'walk' | 'sit' | 'lie' | 'lick' | 'stretch';
 const CAT_FRAME: Record<Exclude<CatPose, 'walk'>, number> = { sit: 2, lie: 3, lick: 4, stretch: 5 };
@@ -60,7 +62,7 @@ export class Critters {
   }
 
   update(dt: number, w: CritterWorld): void {
-    this.updateCat(dt, w.reduced);
+    this.updateCat(dt, w.reduced, w.mood.rain > 0.3);
 
     // Sparrows: peck around, flee when the hero comes close, come back later.
     const hidden = w.mood.darkness > 0.6 || w.mood.rain > 0.2;
@@ -127,9 +129,18 @@ export class Critters {
     cat.time = Math.max(cat.time, 3);
   }
 
-  private updateCat(dt: number, reduced: boolean): void {
+  private updateCat(dt: number, reduced: boolean, raining: boolean): void {
     const cat = this.cat;
     cat.purr = Math.max(0, cat.purr - dt);
+    // Rain: off to the porch, and a long nap there until it stops.
+    if (raining && !reduced && cat.pose !== 'walk' && Math.abs(cat.x - CAT_SHELTER) > 1) {
+      cat.pose = 'walk';
+      cat.target = CAT_SHELTER;
+    }
+    if (raining && cat.pose !== 'walk' && Math.abs(cat.x - CAT_SHELTER) <= 1) {
+      cat.pose = 'lie';
+      cat.time = 5;
+    }
     if (reduced) {
       // Reduced motion: it naps in place.
       if (cat.pose === 'walk') cat.pose = 'sit';

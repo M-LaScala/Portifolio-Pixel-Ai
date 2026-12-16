@@ -109,6 +109,7 @@ export const ART = {
     cloud: 'icon.cloud',
     rain: 'icon.rain',
     snow: 'icon.snow',
+    blizzard: 'icon.blizzard',
     fog: 'icon.fog',
     wind: 'icon.wind',
     clear: 'icon.clear',

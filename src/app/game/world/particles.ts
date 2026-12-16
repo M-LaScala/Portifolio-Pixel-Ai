@@ -197,8 +197,10 @@ export class WeatherSystem {
     while (this.flakes.length < wantFlakes) this.flakes.push(this.newFlake(w, h, true));
     if (this.flakes.length > wantFlakes) this.flakes.length = wantFlakes;
     for (const f of this.flakes) {
-      f.y += f.v * dt;
-      f.x += (Math.sin(f.phase + f.y * 0.05) * 6 + mood.wind * 22) * dt - shift;
+      // A blizzard (snow above 1) falls faster and blows sideways harder.
+      const storm = Math.max(0, mood.snow - 1);
+      f.y += f.v * (1 + storm) * dt;
+      f.x += (Math.sin(f.phase + f.y * 0.05) * 6 + mood.wind * (22 + storm * 30)) * dt - shift;
       if (f.y > groundY + 4 + (f.phase % 1) * (h - groundY)) Object.assign(f, this.newFlake(w, h, false));
       if (f.x < -4) f.x += w + 8;
       else if (f.x > w + 4) f.x -= w + 8;

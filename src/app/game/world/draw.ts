@@ -46,6 +46,8 @@ export interface SpriteOptions {
   hit?: Omit<Hit, 'x' | 'y' | 'w' | 'h' | 'img' | 'flip'>;
   glow?: number;
   outline?: boolean;
+  /** Bent by the wind: px the top shifts sideways. */
+  sway?: number;
 }
 
 export interface SpriteBox {
@@ -92,4 +94,39 @@ export function blit(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, x: num
   ctx.scale(-1, 1);
   ctx.drawImage(c, 0, 0);
   ctx.restore();
+}
+
+/**
+ * Blits a sprite bent by the wind: it is drawn in bands of rows that shift sideways, the top by
+ * `amount` px and the base not at all (positive = to the right, whatever the flip).
+ */
+export function swayBlit(
+  ctx: CanvasRenderingContext2D,
+  c: HTMLCanvasElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  flip: boolean,
+  amount: number
+): void {
+  if (Math.abs(amount) < 0.5) {
+    blit(ctx, c, x, y, w, flip);
+    return;
+  }
+  const band = 4;
+  for (let row = 0; row < h; row += band) {
+    const rows = Math.min(band, h - row);
+    const k = 1 - (row + rows / 2) / h;
+    const dx = Math.round(amount * k * k);
+    if (!flip) {
+      ctx.drawImage(c, 0, row, w, rows, x + dx, y + row, w, rows);
+    } else {
+      ctx.save();
+      ctx.translate(x + w + dx, y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(c, 0, row, w, rows, 0, row, w, rows);
+      ctx.restore();
+    }
+  }
 }
