@@ -1361,7 +1361,8 @@ export class WorldEngine {
    */
   private drawCharacter(ctx: CanvasRenderingContext2D, who: Hero, camX: number, groundY: number): number {
     const flip = who.facing < 0;
-    const { sprite, frame, head, hands } = who.frame();
+    const rain = this.mood.rain > 0.3;
+    const { sprite, frame, head, hands, holding } = who.frame(rain);
     const rig = who.rig;
     // Where the body will land (as this.sprite places it), so the umbrella can go behind it.
     const body = this.sprites.get(sprite, this.season);
@@ -1371,8 +1372,10 @@ export class WorldEngine {
     const handFront = flip ? left + body.w - 1 - hands.front[0] : left + hands.front[0];
     const handBack = flip ? left + body.w - 1 - hands.back[0] : left + hands.back[0];
     let highest = top + head + 1;
-    // The umbrella is held from behind: its handle passes behind the head instead of across the face.
-    if (this.mood.rain > 0.3) {
+    // Standing or walking in the rain the frames hold the umbrella themselves; in a jump the separate
+    // one is held from behind, its handle passing behind the head instead of across the face.
+    if (holding) highest = top;
+    else if (rain) {
       const umbrella = this.sprites.get(rig.umbrella, this.season);
       const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
       const uy = top + hands.front[1] - umbrella.ay;

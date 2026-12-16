@@ -155,8 +155,23 @@ export class Hero {
     }
   }
 
-  /** The sprite and frame to draw, with where the head and the hands are in it (for the accessories). */
-  frame(): { sprite: string; frame: number; head: number; hands: Hands } {
+  /**
+   * The sprite and frame to draw, with where the head and the hands are in it (for the accessories).
+   * In the rain, standing and walking use the frames that hold the umbrella (`holding`); a jump keeps
+   * the separate umbrella, raised with the hand.
+   */
+  frame(rain = false): { sprite: string; frame: number; head: number; hands: Hands; holding: boolean } {
+    const { head, hands, walkFrames, walkFps } = this.rig;
+    if (rain && this.anim !== 'jump') {
+      const walking = this.anim === 'walk';
+      const frame = walking ? Math.floor(this.animTime * walkFps) % walkFrames : Math.floor(this.animTime * 2) % 2;
+      const free = (walking ? this.rig.rain.walk : this.rig.rain.idle)[frame];
+      return { sprite: `${this.skin}.rain-${walking ? 'walk' : 'idle'}`, frame, head: 0, hands: { front: free, back: free }, holding: true };
+    }
+    return { ...this.pose(), holding: false };
+  }
+
+  private pose(): { sprite: string; frame: number; head: number; hands: Hands } {
     const { head, hands, walkFrames, walkFps } = this.rig;
     switch (this.anim) {
       case 'jump':

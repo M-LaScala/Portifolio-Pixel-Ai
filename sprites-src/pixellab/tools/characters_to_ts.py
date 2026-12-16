@@ -24,7 +24,18 @@ def bottom_crop(frames):
   last = max(f.getbbox()[3] for f in frames)
   return [f.crop((0, 0, f.width, last)) for f in frames]
 
+def breathe(im, waist):
+  out = Image.new('RGBA', im.size, (0, 0, 0, 0))
+  out.paste(im.crop((0, 0, im.width, waist)), (0, 1))
+  out.paste(im.crop((0, waist + 1, im.width, im.height)), (0, waist + 1))
+  return out
+
+# The hero in the rain, holding the umbrella (tools/umbrella_pose.py, then a PixelLab walk from it):
+# 36x40 frames with the body 4 px in and 12 rows down, so the anchor stays at the bottom centre.
+rain_idle = load('acc/idle-umbrella-final.png')
 GROUPS = {
+  'HERO_RAIN': bottom_crop([rain_idle, breathe(rain_idle, 28)] + [load(f'rain/walk-{i}.png') for i in range(1, 9)]),
+  'MATHEUS_RAIN': bottom_crop([load(f'matheus/rain-{n}.png') for n in ['idle-0', 'idle-1'] + [f'walk-{i}' for i in range(1, 9)]]),
   'MATHEUS': bottom_crop([load(f'matheus/{n}.png') for n in ['idle-0', 'idle-1'] + [f'walk-{i}' for i in range(1, 9)] + ['jump']]),
   'GUARD': bottom_crop([load('npc/guard.png')]),
   'VENDOR': bottom_crop([load('npc/vendor.png')]),

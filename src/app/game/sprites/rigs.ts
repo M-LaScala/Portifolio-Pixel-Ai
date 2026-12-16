@@ -33,6 +33,11 @@ export interface CharacterRig {
   lantern: string;
   /** Where the winter overlay's top-left goes. */
   beanie: Point;
+  /**
+   * Standing and walking in the rain the body holds the umbrella itself (`<prefix>.rain-idle` and
+   * `<prefix>.rain-walk`, 36x39 frames): only the free hand is needed, for the lantern, per frame.
+   */
+  rain: { idle: readonly Point[]; walk: readonly Point[] };
 }
 
 const hands = (front: Point, back: Point): Hands => ({ front, back });
@@ -60,6 +65,11 @@ const HERO_RIG: CharacterRig = {
     // Mid-jump both arms go up above the head: the umbrella rises with the front hand.
     jump: hands([21, 2], [8, 3]),
     look: hands([11, 18], [10, 18])
+  },
+  // Measured on the rain frames: the free hand peeks out past the hip (behind it in walk frames 1-3)
+  rain: {
+    idle: [[21, 31], [21, 31]],
+    walk: [[20, 31], [20, 31], [20, 31], [21, 31], [21, 30], [22, 30], [24, 30], [23, 30]]
   },
   winter: 'hero.winter',
   umbrella: 'hero.umbrella',
