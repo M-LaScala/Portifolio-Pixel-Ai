@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ACHIEVEMENTS, AchievementsService } from '../core/achievements/achievements.service';
+import { FishingService } from '../core/fishing/fishing.service';
 import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { PixelIcon } from '../shared/pixel-icon';
@@ -129,6 +130,7 @@ import { PixelModal } from '../shared/pixel-modal';
 })
 export class AchievementsList {
   protected readonly achievements = inject(AchievementsService);
+  private readonly fishing = inject(FishingService);
   protected readonly d = inject(I18nService).dict;
   protected readonly list = ACHIEVEMENTS;
   protected readonly percent = computed(() => (this.achievements.count() / this.achievements.total) * 100);
@@ -137,6 +139,7 @@ export class AchievementsList {
 
   protected resetAll(): void {
     this.achievements.reset();
+    this.fishing.reset();
     this.confirming.set(false);
   }
 

@@ -104,5 +104,15 @@ O herói é um avatar genérico; redesenhe `hero.*` para ficar com a sua cara.
 
 `A`/`D` ou setas andam · `Shift` corre · `Espaço` pula · `W`/`S` olham para cima e para baixo ·
 `E` interage (lugares, banco e moradores da vila) · `Esc` fecha janelas e diálogos · `1`–`5` viajam pela
-hotbar · clique ou toque em árvores, no lago, no gato Michael Jackson e no céu à noite. Há 12 conquistas e um código
+hotbar · clique ou toque em árvores, no lago, no gato Michael Jackson e no céu à noite. Há 16 conquistas e um código
 secreto clássico para descobrir.
+
+### Pesca na ponte
+
+Na ponte depois da vila, `E` (ou um clique na ponte) pega a vara. `E`, `Espaço` ou um toque na tela lança a linha;
+quando a boia afunda e aparece o `!`, aperte de novo para fisgar. Depois, segure para puxar e solte quando a linha
+esticar: mantenha o ponteiro na faixa verde até a barra dourada encher. `A`/`D` ou `Esc` guardam a vara.
+São 16 itens (12 peixes, 3 achados de dev e o lendário Rei do Rio), que mudam com a estação, a hora e o clima.
+O caderno de pesca (a página da ponte) guarda o que já foi pescado no navegador. Os itens ficam em
+`src/app/core/fishing/fishing.model.ts`, os textos em `fishing.items` dos dicionários e os desenhos em
+`fish.sprites.ts` (gerados por `sprites-src/tools/build_lote12.py`).

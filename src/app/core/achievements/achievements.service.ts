@@ -14,7 +14,11 @@ export type AchievementId =
   | 'stargazer'
   | 'messenger'
   | 'flat-earth'
-  | 'konami';
+  | 'konami'
+  | 'first-catch'
+  | 'angler'
+  | 'river-legend'
+  | 'full-notebook';
 
 export interface AchievementDef {
   id: AchievementId;
@@ -36,7 +40,11 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'stargazer', icon: 'star', secret: true },
   { id: 'messenger', icon: 'letter' },
   { id: 'flat-earth', icon: 'flat-earth', secret: true },
-  { id: 'konami', icon: 'gamepad', secret: true }
+  { id: 'konami', icon: 'gamepad', secret: true },
+  { id: 'first-catch', icon: 'fish' },
+  { id: 'angler', icon: 'rod' },
+  { id: 'river-legend', icon: 'crown', secret: true },
+  { id: 'full-notebook', icon: 'notebook' }
 ];
 
 export interface AchievementToast {

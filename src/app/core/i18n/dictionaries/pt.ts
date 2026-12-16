@@ -29,7 +29,7 @@ export const pt = {
     contact: 'Contato',
     cv: 'Currículo',
     notFound: 'Página não encontrada',
-    fishing: 'Ponte de pesca'
+    fishing: 'Caderno de pesca'
   },
   common: {
     close: 'Fechar',
@@ -113,6 +113,7 @@ export const pt = {
   },
   world: {
     interact: 'Interagir',
+    fish: 'Pescar',
     fishing: 'Ponte de pesca',
     sit: 'Sentar',
     bench: 'Banco',
@@ -263,9 +264,47 @@ export const pt = {
     size: '{{n}} KB · PDF'
   },
   fishing: {
-    soon: 'Em breve',
-    text: 'A vara já está aqui esperando: um mini game de pesca vai chegar nesta ponte. Volte daqui a pouco, viajante!',
-    leave: 'Voltar para a trilha'
+    intro: 'Tudo o que já saiu do rio fica registrado aqui. Cada estação, hora e clima traz peixes diferentes.',
+    progress: '{{n}} de {{total}} registrados',
+    unknown: '???',
+    count: 'Pescado {{n}}×',
+    anytime: 'Qualquer época',
+    daytime: 'De dia',
+    go: 'Ir pescar',
+    hud: {
+      cast: 'Lançar a linha',
+      wait: 'Espere a boia afundar…',
+      bite: 'Fisgou! Aperte agora!',
+      reel: 'Segure para puxar · solte se a linha esticar',
+      caught: 'Você pescou: {{name}}!',
+      new: 'Novo no caderno!',
+      early: 'Cedo demais! O peixe fugiu.',
+      missed: 'Ele escapou…',
+      snapped: 'A linha arrebentou!',
+      slack: 'A linha afrouxou e ele fugiu.',
+      notebook: 'Caderno',
+      leave: 'Sair',
+      touch: 'Toque e segure a tela',
+      walk: 'A/D para sair'
+    },
+    items: {
+      lambari: { name: 'Lambari', note: 'Pequeno e agitado: belisca a isca o tempo todo.' },
+      tilapia: { name: 'Tilápia', note: 'Gosta de sol e de água calma.' },
+      piau: { name: 'Piau', note: 'Só sai da toca quando chove.' },
+      pacu: { name: 'Pacu', note: 'Tem dentes quase humanos. Não pergunte.' },
+      tucunare: { name: 'Tucunaré', note: 'Briga muito. Segure firme!' },
+      dourado: { name: 'Dourado', note: 'O rei dourado dos dias de céu limpo.' },
+      carpa: { name: 'Carpa', note: 'Paciente como um code review.' },
+      traira: { name: 'Traíra', note: 'Caça ao entardecer. Cuidado com os dentes.' },
+      bagre: { name: 'Bagre', note: 'Bigodudo e notívago.' },
+      truta: { name: 'Truta', note: 'Adora água gelada.' },
+      jundia: { name: 'Jundiá', note: 'Aparece quando o sol se põe no inverno.' },
+      pintado: { name: 'Pintado', note: 'Só morde quando neva.' },
+      boot: { name: 'Bota velha', note: 'Deprecated, mas ainda em produção.' },
+      keyboard: { name: 'Teclado sem Esc', note: 'Explica por que ninguém consegue sair do Vim.' },
+      duck: { name: 'Pato de borracha', note: 'Ouviu todos os seus bugs sem julgar.' },
+      'river-king': { name: 'Rei do Rio', note: 'Dizem que só aparece à noite, ainda mais nas tempestades.' }
+    }
   },
   villagers: {
     guard: {
@@ -327,7 +366,11 @@ export const pt = {
       stargazer: { title: 'Desejo concedido', desc: 'Faça surgir uma estrela cadente no céu noturno.' },
       messenger: { title: 'Pombo-correio', desc: 'Envie uma carta.' },
       'flat-earth': { title: 'Terra plana', desc: 'Passe da borda do mundo e volte pelo outro lado.' },
-      konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
+      konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' },
+      'first-catch': { title: 'Primeira fisgada', desc: 'Pesque algo na ponte.' },
+      angler: { title: 'Pescador dedicado', desc: 'Pesque 10 vezes.' },
+      'river-legend': { title: 'Lenda do rio', desc: 'Pesque o Rei do Rio.' },
+      'full-notebook': { title: 'Caderno completo', desc: 'Registre tudo no caderno de pesca.' }
     }
   },
   lab: {
@@ -344,6 +387,7 @@ export const pt = {
       critter: 'Bichos',
       tree: 'Árvores',
       scenery: 'Cenário',
+      fish: 'Pesca',
       icon: 'Ícones'
     }
   }

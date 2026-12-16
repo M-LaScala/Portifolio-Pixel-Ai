@@ -26,7 +26,7 @@ export const en: Dictionary = {
     contact: 'Contact',
     cv: 'Resume',
     notFound: 'Page not found',
-    fishing: 'Fishing bridge'
+    fishing: 'Fishing notebook'
   },
   common: {
     close: 'Close',
@@ -110,6 +110,7 @@ export const en: Dictionary = {
   },
   world: {
     interact: 'Interact',
+    fish: 'Fish',
     fishing: 'Fishing bridge',
     sit: 'Sit',
     bench: 'Bench',
@@ -259,9 +260,47 @@ export const en: Dictionary = {
     size: '{{n}} KB · PDF'
   },
   fishing: {
-    soon: 'Coming soon',
-    text: 'The rod is already waiting: a fishing mini game is coming to this bridge. Come back in a while, traveler!',
-    leave: 'Back to the trail'
+    intro: 'Everything that ever came out of the river is logged here. Each season, time and weather brings different fish.',
+    progress: '{{n}} of {{total}} logged',
+    unknown: '???',
+    count: 'Caught {{n}}×',
+    anytime: 'Any time',
+    daytime: 'Daytime',
+    go: 'Go fishing',
+    hud: {
+      cast: 'Cast the line',
+      wait: 'Wait for the float to sink…',
+      bite: 'A bite! Press now!',
+      reel: 'Hold to reel · let go if the line gets tight',
+      caught: 'You caught: {{name}}!',
+      new: 'New in the notebook!',
+      early: 'Too early! The fish swam off.',
+      missed: 'It got away…',
+      snapped: 'The line snapped!',
+      slack: 'The line went slack and it got away.',
+      notebook: 'Notebook',
+      leave: 'Leave',
+      touch: 'Tap and hold the screen',
+      walk: 'A/D to leave'
+    },
+    items: {
+      lambari: { name: 'Lambari', note: 'Small and restless: it nibbles the bait all the time.' },
+      tilapia: { name: 'Tilapia', note: 'Likes the sun and calm water.' },
+      piau: { name: 'Piau', note: 'Only leaves its hideout when it rains.' },
+      pacu: { name: 'Pacu', note: 'Has almost human teeth. Don\'t ask.' },
+      tucunare: { name: 'Peacock bass', note: 'Fights hard. Hold on tight!' },
+      dourado: { name: 'Golden dorado', note: 'The golden king of clear days.' },
+      carpa: { name: 'Carp', note: 'As patient as a code review.' },
+      traira: { name: 'Trahira', note: 'Hunts at dusk. Mind the teeth.' },
+      bagre: { name: 'Catfish', note: 'Whiskered and nocturnal.' },
+      truta: { name: 'Trout', note: 'Loves icy water.' },
+      jundia: { name: 'Jundiá', note: 'Shows up when the sun sets in winter.' },
+      pintado: { name: 'Spotted sorubim', note: 'Only bites when it snows.' },
+      boot: { name: 'Old boot', note: 'Deprecated, but still in production.' },
+      keyboard: { name: 'Keyboard without Esc', note: 'Explains why nobody can quit Vim.' },
+      duck: { name: 'Rubber duck', note: 'Listened to all your bugs without judging.' },
+      'river-king': { name: 'River King', note: 'They say it only shows up at night, even more during storms.' }
+    }
   },
   villagers: {
     guard: {
@@ -323,7 +362,11 @@ export const en: Dictionary = {
       stargazer: { title: 'Wish granted', desc: 'Summon a shooting star in the night sky.' },
       messenger: { title: 'Carrier pigeon', desc: 'Send a letter.' },
       'flat-earth': { title: 'Flat Earth', desc: 'Walk off the edge of the world and come back around.' },
-      konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
+      konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' },
+      'first-catch': { title: 'First bite', desc: 'Catch something at the bridge.' },
+      angler: { title: 'Dedicated angler', desc: 'Go fishing 10 times.' },
+      'river-legend': { title: 'River legend', desc: 'Catch the River King.' },
+      'full-notebook': { title: 'Full notebook', desc: 'Log everything in the fishing notebook.' }
     }
   },
   lab: {
@@ -340,6 +383,7 @@ export const en: Dictionary = {
       critter: 'Critters',
       tree: 'Trees',
       scenery: 'Scenery',
+      fish: 'Fishing',
       icon: 'Icons'
     }
   }

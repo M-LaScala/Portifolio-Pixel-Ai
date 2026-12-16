@@ -18,6 +18,12 @@ export interface InputActions {
   hover(e: PointerEvent | null): void;
   /** A click or tap that did not drag. */
   tap(e: PointerEvent): void;
+  /** The hero holds the fishing rod: E, Space and presses on the screen go to the game. */
+  fishing(): boolean;
+  /** Press (`down`) or release of the fishing button. */
+  fishPress(down: boolean): void;
+  /** Esc puts the rod away. */
+  stopFishing(): void;
 }
 
 /**
@@ -30,6 +36,8 @@ export class WorldInput {
   enabled = true;
   private konamiKeys: string[] = [];
   private pointerStart: { x: number; y: number; id: number } | null = null;
+  /** The pointer holding the fishing button down, if any. */
+  private fishPointer: number | null = null;
   private readonly cleanup: (() => void)[] = [];
 
   constructor(
@@ -48,8 +56,22 @@ export class WorldInput {
     });
     on(canvas, 'pointerleave', () => actions.hover(null));
     on(canvas, 'pointerdown', (e) => {
+      if (actions.fishing()) {
+        // Fishing: a press on the screen is the button (hold to reel).
+        this.fishPointer = e.pointerId;
+        this.pointerStart = null;
+        actions.fishPress(true);
+        return;
+      }
       this.pointerStart = { x: e.clientX, y: e.clientY, id: e.pointerId };
     });
+    const releaseFish = (e: PointerEvent) => {
+      if (this.fishPointer !== e.pointerId) return;
+      this.fishPointer = null;
+      actions.fishPress(false);
+    };
+    on(window, 'pointerup', releaseFish);
+    on(window, 'pointercancel', releaseFish);
     on(canvas, 'pointerup', (e) => {
       const start = this.pointerStart;
       this.pointerStart = null;
@@ -65,6 +87,8 @@ export class WorldInput {
   /** Lets go of every held key. */
   release(): void {
     Object.assign(this.actions.hero, { left: false, right: false, run: false, up: false, down: false });
+    if (this.actions.fishing()) this.actions.fishPress(false);
+    this.fishPointer = null;
   }
 
   private ignoreKeys(e: KeyboardEvent): boolean {
@@ -89,6 +113,17 @@ export class WorldInput {
     const input = this.actions.hero;
     const target = e.target as HTMLElement | null;
     const onPage = !!target && target !== document.body && target !== this.canvas;
+    if (this.actions.fishing() && !onPage) {
+      if (key === ' ' || key === 'e') {
+        if (!e.repeat) this.actions.fishPress(down);
+        e.preventDefault();
+        return;
+      }
+      if (key === 'escape' && down) {
+        this.actions.stopFishing();
+        return;
+      }
+    }
     switch (key) {
       case 'arrowleft':
       case 'a':

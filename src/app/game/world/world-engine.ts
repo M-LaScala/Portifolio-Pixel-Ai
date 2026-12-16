@@ -35,6 +35,8 @@ import { SkyRenderer } from './sky';
 import { BACKDROP, CLOUD_COUNT, GROUND_DEPTH, GROUND_LIP, GROUND_X0, GroundStrip, RIVER_ROWS, buildSnowCover } from './terrain';
 import { ART } from '../sprites/catalog';
 import { Lake } from './water';
+import { FishingGame, FishingState } from './fishing';
+import type { CatchId } from '../../core/fishing/fishing.model';
 
 /** Things by the path you can use with E besides the places: the bench and the villagers. */
 export type Thing = 'bench' | VillagerId;
@@ -56,6 +58,10 @@ export interface EngineCallbacks {
   ambience(ambience: Ambience): void;
   /** The player walked the hero out of a place he was inside (keys, Space or a tap): its window should close. */
   leftPlace(id: LocationId): void;
+  /** The fishing game changed phase (null: the hero put the rod away). */
+  fishing(state: FishingState | null): void;
+  /** Something was landed: log it in the notebook. Returns true the first time. */
+  landed(id: CatchId): boolean;
 }
 
 export interface ViewInsets {
@@ -177,6 +183,9 @@ export class WorldEngine {
   private nearbyThingId: Thing | null = null;
   /** A tap on the bench: sit down on arriving there. */
   private sitOnArrival = false;
+  /** The fishing game, while the hero holds the rod on the bridge. */
+  private fishing: FishingGame | null = null;
+  private fishOnArrival = false;
   private catHovered = false;
   /** Seconds to the next time a villager mutters something. */
   private chatter = 4;
@@ -271,7 +280,10 @@ export class WorldEngine {
         const at = e ? this.toWorld(e) : null;
         this.setHover(at ? this.hitTest(at.x, at.y) : null);
       },
-      tap: (e) => this.onTap(e)
+      tap: (e) => this.onTap(e),
+      fishing: () => !!this.fishing,
+      fishPress: (down) => this.fishing?.press(down),
+      stopFishing: () => this.stopFishing()
     });
   }
 
@@ -379,6 +391,8 @@ export class WorldEngine {
   travelTo(id: LocationId | null, instant = false): void {
     if (!id) return;
     this.sitOnArrival = false;
+    this.fishOnArrival = false;
+    this.stopFishing();
     const loc = LOCATIONS[id];
     // Places like the cabin and the cave are entered: walk up to the entrance and go in.
     const enter = loc.enter === true;
@@ -532,8 +546,12 @@ export class WorldEngine {
     }
     if (this.hero.input.left || this.hero.input.right) {
       this.goingIn = null;
+      this.fishOnArrival = false;
       this.exitPlace(true);
+      // Walking off puts the rod away.
+      this.stopFishing();
     }
+    this.fishing?.update(dt);
 
     // Hero
     this.hero.update(dt, -Infinity, Infinity, {
@@ -551,6 +569,8 @@ export class WorldEngine {
         if (!this.chestDug && !this.digging && Math.abs(this.hero.x - LOCATIONS.cv.standX) < 2) this.startDig();
         if (this.sitOnArrival && Math.abs(this.hero.x - BENCH_X) < 1) this.useThing('bench');
         this.sitOnArrival = false;
+        if (this.fishOnArrival && Math.abs(this.hero.x - LOCATIONS.fishing.standX) < 1) this.fish();
+        this.fishOnArrival = false;
       }
     });
     if (!this.stepsAwarded && this.hero.playerDistance > 24) {
@@ -775,6 +795,7 @@ export class WorldEngine {
     this.critters.draw(actors, this.drawSprite, camX, groundY, W, this.time, m, this.catHovered);
     this.npcTop = this.drawCharacter(actors, this.npc.body, camX, groundY);
     if (!this.inside) this.drawCharacter(actors, this.hero, camX, groundY);
+    if (this.fishing) this.fishing.drawWorld(actors, this.fishingView(camX, groundY));
     this.particles.draw(actors, camX, groundY, false);
     const actorGlows = this.glows.length;
     const front = this.dissolve;
@@ -798,6 +819,10 @@ export class WorldEngine {
     // 4. Lake
     this.lake.draw(ctx, this.canvas, m, camX, waterTop, W, H, this.time);
     this.critters.drawFish(ctx, this.sprites.get(ART.critters.fish, this.season), camX, waterTop, W);
+    if (this.fishing) {
+      this.fishing.drawUi(ctx, this.fishingView(camX, groundY));
+      if (this.fishing.biting) this.marker(ctx, this.hero.x, 24, camX, groundY);
+    }
 
     // 5. Weather, fog, flashes
     this.weather.drawRain(ctx, this.windMood);
@@ -1151,6 +1176,7 @@ export class WorldEngine {
       }
       if (id === 'contact') frame = this.mailFlag > 0 ? 1 : 0;
       if (id === 'about') frame = this.doorOpen > 0 ? 1 : 0;
+      if (id === 'fishing') frame = this.fishing ? 1 : 0;
       const box = this.sprite(ctx, loc.sprite, frame, loc.x, loc.dy ?? 0, camX, groundY, {
         hit: { kind: 'location', id },
         outline: this.hoverId === id
@@ -1438,6 +1464,52 @@ export class WorldEngine {
       });
     }
     this.callbacks.sfx('step');
+  }
+
+  // ───────────────────────────── Fishing ─────────────────────────────
+
+  /** Takes the rod on the bridge (walking there first if the hero is elsewhere). */
+  fish(): void {
+    if (this.fishing) return;
+    const stand = LOCATIONS.fishing.standX;
+    this.exitPlace();
+    this.hero.sitting = false;
+    if (Math.abs(this.hero.x - stand) >= 1) {
+      this.sitOnArrival = false;
+      if (this.reduced) this.hero.teleport(stand, 1);
+      else {
+        this.hero.travelTo(stand, clamp(Math.abs(stand - this.hero.x) / 1.1, 70, 600), 1);
+        this.fishOnArrival = true;
+        return;
+      }
+    }
+    this.hero.teleport(stand, 1);
+    this.fishing = new FishingGame(stand, {
+      atmosphere: () => this.atmosphere,
+      sfx: (sfx) => this.callbacks.sfx(sfx),
+      changed: (state) => this.callbacks.fishing(state),
+      landed: (id) => this.callbacks.landed(id)
+    });
+  }
+
+  /** Puts the rod back (walking away, leaving, opening a page). */
+  stopFishing(): void {
+    if (!this.fishing) return;
+    this.fishing = null;
+    this.callbacks.fishing(null);
+  }
+
+  private fishingView(camX: number, groundY: number) {
+    return {
+      sx: (x: number) => loopScreenX(x, camX, this.W),
+      groundY,
+      time: this.time,
+      frozen: this.mood.frozen > 0.5,
+      reduced: this.reduced,
+      drawSprite: (ctx: CanvasRenderingContext2D, id: string, x: number, y: number) => {
+        this.sprite(ctx, id, 0, x, y, camX, groundY);
+      }
+    };
   }
 
   // ───────────────────────────── Input ─────────────────────────────

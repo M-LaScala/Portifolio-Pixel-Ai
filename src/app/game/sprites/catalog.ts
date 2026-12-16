@@ -146,6 +146,10 @@ export const ART = {
     rocket: 'icon.rocket',
     blueprint: 'icon.blueprint',
     compass: 'icon.compass',
+    fish: 'icon.fish',
+    rod: 'icon.rod',
+    crown: 'icon.crown',
+    notebook: 'icon.notebook',
   } as Record<string, string>
 } as const;
 

@@ -23,7 +23,13 @@ export type Sfx =
   | 'send'
   | 'star'
   | 'type'
-  | 'boot';
+  | 'boot'
+  | 'cast'
+  | 'nibble'
+  | 'bite'
+  | 'reel'
+  | 'snap'
+  | 'catch';
 
 export interface Ambience {
   rain: number;
@@ -235,6 +241,28 @@ export class AudioService {
       case 'splash':
         this.noiseBurst(t, 0.35, 1800, 0.12);
         this.sweep(900, 200, t, 0.25, 'sine', 0.05);
+        break;
+      case 'cast':
+        this.noiseBurst(t, 0.2, 2600, 0.05, 0.02, this.sfxBus, 'bandpass');
+        this.sweep(420, 1300, t, 0.16, 'sine', 0.02);
+        break;
+      case 'nibble':
+        this.tone(880, t, 0.035, 'sine', 0.02);
+        break;
+      case 'bite':
+        this.tone(1046, t, 0.07, 'square', 0.045);
+        this.tone(1568, t + 0.07, 0.12, 'square', 0.045);
+        break;
+      case 'reel':
+        this.tone(1700 + Math.random() * 300, t, 0.012, 'square', 0.012);
+        break;
+      case 'snap':
+        this.noiseBurst(t, 0.09, 3200, 0.1);
+        this.sweep(1200, 260, t, 0.14, 'sawtooth', 0.03);
+        break;
+      case 'catch':
+        this.noiseBurst(t, 0.25, 1600, 0.08);
+        [0, 4, 7, 12].forEach((step, i) => this.tone(midiToHz(72 + step), t + 0.12 + i * 0.07, 0.18, 'triangle', 0.06));
         break;
       case 'meow':
         this.sweep(720, 1050, t, 0.12, 'sawtooth', 0.025);
