@@ -1255,9 +1255,9 @@ export class WorldEngine {
     const umbrella = rain ? this.sprites.get(ART.accessories.umbrella, this.season) : null;
     for (const v of VILLAGERS) {
       const flip = !!v.flip;
-      // In the rain the guard and the dev open an umbrella (the vendor has his awning), held from
-      // behind like the hero's: their bodies are the hero's pose, so the hand is where his is.
-      if (umbrella && v.id !== 'vendor') {
+      // In the rain the dev opens an umbrella (the vendor has his awning, the guard holds his spear),
+      // held from behind like the hero's: his body is the hero's pose, so the hand is where his is.
+      if (umbrella && v.id === 'dev') {
         const body = this.sprites.get(v.sprite, this.season);
         const left = Math.round(loopScreenX(v.x, camX, this.W)) - (flip ? body.w - body.ax : body.ax);
         const top = Math.round(groundY) - body.ay;

@@ -161,6 +161,8 @@ export const SCENERY: readonly SceneryItem[] = [
   // The village: towers at both ends, the fence along the back, the guild house behind the board
   { sprite: ART.props.tower, x: TOWERS.west, plane: 'behind' },
   { sprite: ART.props.tower, x: TOWERS.east, plane: 'behind' },
+  // A lamp so the west guard isn't standing in the dark at night
+  { sprite: ART.props.lamp, x: TOWERS.west + 54, plane: 'main' },
   ...villageFence(),
   { sprite: ART.props.guild, x: 960, plane: 'behind' },
   { sprite: ART.props.stall, x: STALL_X, plane: 'behind' },
