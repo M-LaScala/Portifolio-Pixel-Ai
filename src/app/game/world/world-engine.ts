@@ -78,9 +78,6 @@ const LAMP_LIGHT: RGB = [255, 214, 140];
 const WINDOW_LIGHT: RGB = [255, 196, 110];
 /** Seconds the hero digs before the buried chest shows up. */
 const DIG_TIME = 1.1;
-/** The villagers' umbrella hand (their bodies are the PixelLab hero's standing pose). */
-const VILLAGER_HAND = [11, 18] as const;
-
 /** How close the hero must stand to talk to a villager. */
 const THING_REACH = 16;
 /** The chest sits this deep in the dug hole. */
@@ -1252,20 +1249,12 @@ export class WorldEngine {
   /** The guard, the vendor (behind his stall's counter) and the tired dev, standing at their posts. */
   private drawVillagers(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
     const rain = this.mood.rain > 0.3;
-    const umbrella = rain ? this.sprites.get(ART.accessories.umbrella, this.season) : null;
     for (const v of VILLAGERS) {
       const flip = !!v.flip;
-      // In the rain the dev opens an umbrella (the vendor has his awning, the guard holds his spear),
-      // held from behind like the hero's: his body is the hero's pose, so the hand is where his is.
-      if (umbrella && v.id === 'dev') {
-        const body = this.sprites.get(v.sprite, this.season);
-        const left = Math.round(loopScreenX(v.x, camX, this.W)) - (flip ? body.w - body.ax : body.ax);
-        const top = Math.round(groundY) - body.ay;
-        const [hx, hy] = VILLAGER_HAND;
-        const hand = flip ? left + body.w - 1 - hx : left + hx;
-        blit(ctx, umbrella.frames[0], hand - (flip ? umbrella.w - umbrella.ax : umbrella.ax), top + hy - umbrella.ay, umbrella.w, flip);
-      }
-      this.sprite(ctx, v.sprite, 0, v.x, 0, camX, groundY, { flip, hit: { kind: 'villager', villager: v.id } });
+      // In the rain the dev holds the hero's umbrella (his own frame); the vendor has his awning and
+      // the guard holds his spear.
+      const sprite = rain && v.id === 'dev' ? ART.characters.devRain : v.sprite;
+      this.sprite(ctx, sprite, 0, v.x, 0, camX, groundY, { flip, hit: { kind: 'villager', villager: v.id } });
       if (v.id === 'vendor') this.sprite(ctx, ART.props.stall, 1, STALL_X, 0, camX, groundY);
     }
   }

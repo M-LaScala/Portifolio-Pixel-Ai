@@ -36,3 +36,15 @@ top = CANOPY_BOTTOM - len(KEEP_ROWS) + 1
 out.alpha_composite(can, (0, top))
 print('canopy rows', top, '..', CANOPY_BOTTOM)
 out.save(OUT)
+
+# The tired dev holds the same umbrella: a PixelLab edit of his pose holding one (raw/npc/dev-umbrella.png,
+# handle in column 18), whose own canopy (rows 0-13) is swapped for the hero's, put exactly where it sits
+# on the hero (moved 1 px left to meet his handle).
+dev = Image.open(os.path.join(HERE, '..', 'npc', 'dev-umbrella.png')).convert('RGBA')
+for y in range(0, 14):
+  for x in range(dev.width): dev.putpixel((x, y), CLEAR)
+hero_canopy = src.crop((0, 3, src.width, 13))
+shifted = Image.new('RGBA', dev.size, CLEAR)
+shifted.paste(hero_canopy, (-1, top))
+dev.alpha_composite(shifted)
+dev.save(os.path.join(HERE, '..', 'npc', 'dev-umbrella-final.png'))

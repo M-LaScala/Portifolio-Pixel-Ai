@@ -19,7 +19,9 @@ export const ART = {
     /** The villagers stand still (one pose each). */
     guard: 'npc.guard',
     vendor: 'npc.vendor',
-    dev: 'npc.dev'
+    dev: 'npc.dev',
+    /** The dev in the rain, holding the hero's umbrella. */
+    devRain: 'npc.dev-rain'
   },
   /** Worn over the characters by the weather and the time of day. */
   accessories: {

@@ -40,6 +40,7 @@ GROUPS = {
   'GUARD': bottom_crop([load('npc/guard.png')]),
   'VENDOR': bottom_crop([load('npc/vendor.png')]),
   'DEV': bottom_crop([load('npc/dev.png')]),
+  'DEV_RAIN': bottom_crop([load('npc/dev-umbrella-final.png')]),
   'CAT': cat_frames(),
 }
 
