@@ -24,7 +24,7 @@ def winter_overlay():
   box = out.getbbox()
   return out.crop(box), (box[0], box[1])
 
-def umbrella(extra=11):
+def umbrella(extra=8):
   im = rgba('raw/acc/umbrella.png').crop(rgba('raw/acc/umbrella.png').getbbox())
   # the first row under the canopy that is only the shaft
   shaft = next(y for y in range(im.height) if sum(im.getpixel((x, y))[3] >= 128 for x in range(im.width)) <= 2 and y > im.height // 3)

@@ -4,16 +4,31 @@ import sys, os
 from PIL import Image
 RAW = os.path.join(os.path.dirname(__file__), '..', 'raw')
 SETS = {
-  'idle': ['idle/0.png', 'idle/1.png'],
+  # The PixelLab idle barely moved (1 pixel), so frame 2 is frame 1 breathing out: see breathe().
+  'idle': ['idle/0.png', 'breathe:idle/0.png'],
   'walk': [f'walk/{i}.png' for i in range(1, 9)],
-  'jump': ['pose/jump.png'],
+  # Second try, at the standing hero's size (the first, pose/jump.png, tucked the legs and came out smaller).
+  'jump': ['pose/jump2-clean.png'],
   'look-up': ['pose/look-up.png'],
   'look-down': ['pose/look-down.png'],
   'sit': ['pose/sit-clean.png'],
 }
 COLORS = 24
 CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
-frames = {k: [Image.open(os.path.join(RAW, p)).convert('RGBA') for p in v] for k, v in SETS.items()}
+WAIST = 16  # the torso row dropped when breathing out (between the chest and the hoodie's hem)
+
+def breathe(im):
+  """Head and chest sink 1 px onto the hem; the hem, the hands and the legs stay put."""
+  out = Image.new('RGBA', im.size, (0, 0, 0, 0))
+  out.paste(im.crop((0, 0, im.width, WAIST)), (0, 1))
+  out.paste(im.crop((0, WAIST + 1, im.width, im.height)), (0, WAIST + 1))
+  return out
+
+def load(p):
+  if p.startswith('breathe:'): return breathe(load(p[len('breathe:'):]))
+  return Image.open(os.path.join(RAW, p)).convert('RGBA')
+
+frames = {k: [load(p) for p in v] for k, v in SETS.items()}
 allf = [f for v in frames.values() for f in v]
 W, H = allf[0].size
 # shared palette from every opaque pixel

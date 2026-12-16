@@ -60,22 +60,24 @@ const CLASSIC_RIG: CharacterRig = {
 const HERO_RIG: CharacterRig = {
   walkFrames: 8,
   walkFps: 12,
-  head: { idle: [0, 0], walk: [0, 1, 1, 0, 0, 1, 1, 0], jump: 0, look: 0 },
+  head: { idle: [0, 1], walk: [0, 1, 1, 0, 0, 1, 1, 0], jump: -1, look: 0 },
   hands: {
+    // Breathing out (frame 2) the chest sinks, but the hands stay where they hang.
     idle: [hands([11, 18], [10, 18]), hands([11, 18], [10, 18])],
-    // One hand shows while the arms pass the body (frames 0-3); both show at the wide steps (4-7).
+    // Walking, the umbrella stays put over the head (it only bobs with the step) while the lantern
+    // swings with the back hand: one hand shows as the arms pass the body (0-3), both at the wide steps (4-7).
     walk: [
-      hands([13, 18], [12, 18]),
-      hands([16, 18], [14, 18]),
-      hands([14, 18], [13, 18]),
-      hands([12, 18], [11, 18]),
-      hands([17, 19], [9, 18]),
-      hands([20, 18], [7, 18]),
-      hands([19, 18], [7, 18]),
-      hands([17, 19], [9, 18])
+      hands([11, 18], [12, 18]),
+      hands([11, 19], [14, 18]),
+      hands([11, 19], [13, 18]),
+      hands([11, 18], [11, 18]),
+      hands([11, 18], [9, 18]),
+      hands([11, 19], [7, 18]),
+      hands([11, 19], [7, 18]),
+      hands([11, 18], [9, 18])
     ],
-    // Mid-jump both arms fly up: the front hand out ahead, the back hand above the head.
-    jump: hands([21, 9], [7, 3]),
+    // Mid-jump both arms go up above the head: the umbrella rises with the front hand.
+    jump: hands([21, 2], [8, 3]),
     look: hands([11, 18], [10, 18])
   },
   winter: 'hero.winter',
