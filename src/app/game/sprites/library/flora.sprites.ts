@@ -17,11 +17,12 @@ const proc = (id: string, group: ProceduralSpriteDef['group'], build: Procedural
 });
 
 export const FLORA_SPRITES: ProceduralSpriteDef[] = [
-  // The oaks share one PixelLab drawing (and its bare winter version), mirrored and with different leaves
+  // The other oaks share one PixelLab drawing (and its bare winter version), mirrored and with different leaves
   proc('tree.oak.0', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leaf', seed: 101 })]),
   proc('tree.oak.1', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leafC', flip: true, seed: 202 })]),
-  proc('tree.oak.2', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leafB', seed: 303 })]),
-  proc('tree.blossom.0', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leaf', flip: true, blossom: true, seed: 404 })]),
+  // The pink trees (in spring) are a PixelLab cherry, with its own bare winter drawing
+  proc('tree.oak.2', 'tree', (season, t) => [artTree('cherry', season, t, { leaf: 'leafB', seed: 303 })]),
+  proc('tree.blossom.0', 'tree', (season, t) => [artTree('cherry', season, t, { leaf: 'leaf', flip: true, blossom: true, seed: 404 })]),
   // The pines share one PixelLab pine, and the bushes one PixelLab bush (halved from 64 px wide)
   proc('tree.pine.0', 'tree', (season, t) => [artTree('pine', season, t, { leaf: 'pine', seed: 505 })]),
   proc('tree.pine.1', 'tree', (season, t) => [artTree('pine', season, t, { leaf: 'pine', flip: true, seed: 606 })]),

@@ -7,14 +7,18 @@ from PIL import Image
 HERE = os.path.dirname(__file__)
 RAW = os.path.join(HERE, '..', 'raw', 'trees')
 OUT = os.path.join(HERE, '..', '..', '..', 'src', 'app', 'game', 'sprites', 'procedural', 'tree-art.ts')
-TREES = ['oak', 'oak-winter', 'pine', 'pine-small', 'bush']
-FILES = {'oak': 'oak-big.png', 'oak-winter': 'oak-big-winter.png', 'pine': 'pine.png', 'pine-small': 'pine-small.png', 'bush': 'bush.png'}
+TREES = ['oak', 'oak-winter', 'cherry', 'cherry-winter', 'pine', 'pine-small', 'bush']
+FILES = {'oak': 'oak-big.png', 'oak-winter': 'oak-big-winter.png', 'cherry': 'cherry.png', 'cherry-winter': 'cherry-winter.png', 'pine': 'pine.png', 'pine-small': 'pine-small.png', 'bush': 'bush.png'}
 lum = lambda p: 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]
 
 def kind(p):
   h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in p[:3]))
   if v < 0.13: return 'o'
-  return 'L' if 55 <= h * 360 <= 190 and s > 0.15 else 'B'
+  # green leaves, or pink blossom (the cherry: its palest pinks are nearly white, and its dark
+  # purple trunk shadows are bark, not blossom)
+  green = 55 <= h * 360 <= 190 and s > 0.15
+  pink = h * 360 >= 280 and v >= 0.35
+  return 'L' if green or pink else 'B'
 
 def tone_map(path):
   im = Image.open(os.path.join(RAW, path)).convert('RGBA')
