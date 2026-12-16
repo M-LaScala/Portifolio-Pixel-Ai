@@ -34,7 +34,7 @@ def breathe(im, waist):
 # 36x40 frames with the body 4 px in and 12 rows down, so the anchor stays at the bottom centre.
 rain_idle = load('acc/idle-umbrella-final.png')
 GROUPS = {
-  'HERO_RAIN': bottom_crop([rain_idle, breathe(rain_idle, 28)] + [load(f'rain/walk-{i}.png') for i in range(1, 9)]),
+  'HERO_RAIN': bottom_crop([rain_idle, breathe(rain_idle, 28)] + [load(f'rain/walk-{i}-final.png') for i in range(1, 9)]),
   'MATHEUS_RAIN': bottom_crop([load(f'matheus/rain-{n}.png') for n in ['idle-0', 'idle-1'] + [f'walk-{i}' for i in range(1, 9)]]),
   'MATHEUS': bottom_crop([load(f'matheus/{n}.png') for n in ['idle-0', 'idle-1'] + [f'walk-{i}' for i in range(1, 9)] + ['jump']]),
   'GUARD': bottom_crop([load('npc/guard.png')]),
