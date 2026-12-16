@@ -1,0 +1,23 @@
+{
+ "name": "icon_download",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "....oooo....",
+  "....oWWo....",
+  "....oWWo....",
+  "....oWWo....",
+  ".oooWWWWooo.",
+  "..oWWWWWWo..",
+  "...oWWWWo...",
+  "....oWWo....",
+  ".....oo.....",
+  "o..........o",
+  "oWWWWWWWWWWo",
+  "oooooooooooo"
+ ]
+}

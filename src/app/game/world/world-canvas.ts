@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, viewChild } from '@angular/core';
 import { TranslationKey } from '../../core/i18n/i18n.service';
+import { CatchId } from '../../core/fishing/fishing.model';
+import { PixelIcon } from '../../shared/pixel-icon';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { UiService } from '../../core/ui/ui.service';
 import { SpriteRegistry } from '../sprites/sprite-registry.service';
-import { LOCATIONS, LOCATION_ORDER, LocationId } from './layout';
+import { LOCATIONS, LOCATION_ORDER, LocationId, VILLAGERS, VillagerId } from './layout';
 import { WorldService } from './world.service';
 
 const LABEL_KEY: Record<LocationId, TranslationKey> = {
@@ -13,16 +15,16 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
   projects: 'nav.projects',
   contact: 'nav.contact',
   cv: 'nav.cv',
-  cave: 'world.cave'
+  fishing: 'world.fishing'
 };
 
 /** Full-screen canvas with the living world, plus DOM name tags that follow the camera. */
 @Component({
   selector: 'app-world-canvas',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, PixelIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <canvas #canvas class="world__canvas" aria-hidden="true"></canvas>
+    <canvas #canvas class="world__canvas" role="img" [attr.aria-label]="'world.label' | t"></canvas>
     <div class="world__tags" aria-hidden="true">
       @for (tag of tags; track tag.id) {
         <span
@@ -41,9 +43,63 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
       <!-- Pointer/touch shortcut only: keyboard users press E (and have the hotbar). -->
       <button type="button" class="world__prompt" tabindex="-1" aria-hidden="true" (click)="world.goTo(near)">
         <kbd class="px-kbd">E</kbd>
-        {{ 'world.interact' | t }} · {{ (near === 'home' ? 'home.speaker' : labelKey(near)) | t }}
+        {{ (near === 'fishing' ? 'world.fish' : 'world.interact') | t }} · {{ (near === 'home' ? 'home.speaker' : labelKey(near)) | t }}
+      </button>
+    } @else if (world.thingPrompt(); as thing) {
+      <button type="button" class="world__prompt" tabindex="-1" aria-hidden="true" (click)="world.useThing()">
+        <kbd class="px-kbd">E</kbd>
+        {{ 'world.interact' | t }} · {{ villagerName(thing) | t }}
       </button>
     }
+    @if (world.fishing(); as f) {
+      <!-- The fishing game: what to do now, plus the notebook and a way out. Presses go to the canvas. -->
+      <div class="fish" [class.is-bite]="f.phase === 'bite'" aria-live="polite">
+        <p class="fish__msg">
+          @switch (f.phase) {
+            @case ('ready') {
+              <kbd class="px-kbd">E</kbd> {{ 'fishing.hud.cast' | t }}
+            }
+            @case ('cast') {
+              {{ 'fishing.hud.wait' | t }}
+            }
+            @case ('wait') {
+              {{ 'fishing.hud.wait' | t }}
+            }
+            @case ('bite') {
+              <kbd class="px-kbd">E</kbd> {{ 'fishing.hud.bite' | t }}
+            }
+            @case ('reel') {
+              <kbd class="px-kbd">E</kbd> {{ 'fishing.hud.reel' | t }}
+            }
+            @case ('caught') {
+              {{ 'fishing.hud.caught' | t: { name: (itemName(f.catch!) | t) } }}
+              @if (f.first) {
+                <span class="fish__new">{{ 'fishing.hud.new' | t }}</span>
+              }
+            }
+            @case ('lost') {
+              {{ lostKey(f.reason) | t }}
+            }
+          }
+        </p>
+        @if (f.phase === 'ready' || f.phase === 'reel') {
+          <p class="fish__touch">{{ 'fishing.hud.touch' | t }}</p>
+        }
+        <div class="fish__actions">
+          <button type="button" class="px-btn" (click)="world.openNotebook()">
+            <app-icon name="notebook" [scale]="2" />
+            {{ 'fishing.hud.notebook' | t }}
+          </button>
+          <button type="button" class="px-btn" (click)="world.stopFishing()">
+            {{ 'fishing.hud.leave' | t }}
+          </button>
+        </div>
+      </div>
+    }
+    @if (world.speech(); as speech) {
+      <p class="world__say" [style.--x]="villagerX(speech.id)" aria-live="polite">{{ speech.text }}</p>
+    }
+    <span class="world__tag world__tag--cat" [class.is-hover]="world.catHovered()" aria-hidden="true">{{ 'world.cat' | t }}</span>
     @if (ui.booted() && !world.talking()) {
       <!-- Matheus waiting for a chat. Pointer/touch shortcut only: keyboard users press 1 (Home). -->
       <button
@@ -113,6 +169,110 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
     }
     .world__tag.is-prompted {
       opacity: 0;
+    }
+    /* Michael Jackson's name tag follows him around the yard. */
+    .world__tag--cat {
+      left: var(--cat);
+      top: calc(var(--gy) - 26 * var(--s) * 1px);
+    }
+    @media (hover: none) {
+      .world__tag.world__tag--cat:not(.is-hover) {
+        opacity: 0;
+      }
+    }
+    /* The fishing game's panel, over the hero on the bridge (presses pass through to the canvas). */
+    .fish {
+      position: absolute;
+      left: var(--hero);
+      top: calc(var(--gy) - 52 * var(--s) * 1px);
+      translate: -50% -100%;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      width: max-content;
+      max-width: min(340px, 92vw);
+      padding: 8px 12px;
+      text-align: center;
+      color: var(--ink);
+      background: var(--parchment);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 rgba(20, 14, 28, 0.55);
+      pointer-events: none;
+    }
+    .fish__msg {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-display);
+      font-size: var(--fs-caps);
+      line-height: 1.6;
+    }
+    .fish.is-bite .fish__msg {
+      color: var(--danger, #b0302a);
+      animation: px-bob 0.3s steps(2) infinite;
+    }
+    .fish__new {
+      padding: 2px 6px;
+      color: var(--ink);
+      background: var(--gold);
+      border: 2px solid var(--ink);
+    }
+    .fish__touch {
+      display: none;
+      margin: 0;
+      font-size: var(--fs-sm);
+    }
+    .fish__actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .fish__actions .px-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    @media (hover: none) {
+      .fish kbd {
+        display: none;
+      }
+      .fish__touch {
+        display: block;
+      }
+    }
+    /* A villager's speech balloon, over their head. */
+    .world__say {
+      position: absolute;
+      left: calc(var(--x) * var(--s) * 1px - var(--cam));
+      top: calc(var(--gy) - 30 * var(--s) * 1px);
+      translate: -50% -100%;
+      max-width: min(240px, 70vw);
+      width: max-content;
+      margin: 0;
+      padding: 6px 10px;
+      font-family: var(--font-body);
+      font-size: var(--fs-sm);
+      line-height: 1.35;
+      color: var(--ink);
+      background: var(--parchment);
+      border: 2px solid var(--ink);
+      box-shadow: inset 0 -3px 0 var(--parchment-3);
+      pointer-events: none;
+      animation: px-pop-in 240ms steps(4) both;
+    }
+    .world__say::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 8px;
+      height: 4px;
+      translate: -50% 0;
+      background: var(--ink);
+      box-shadow: 0 4px 0 -2px var(--ink);
     }
     .world__prompt {
       position: absolute;
@@ -223,5 +383,21 @@ export class WorldCanvas {
 
   protected labelKey(id: LocationId): TranslationKey {
     return LABEL_KEY[id];
+  }
+
+  protected itemName(id: CatchId): TranslationKey {
+    return `fishing.items.${id}.name`;
+  }
+
+  protected lostKey(reason: string | undefined): TranslationKey {
+    return `fishing.hud.${(reason ?? 'missed') as 'early' | 'missed' | 'snapped' | 'slack'}`;
+  }
+
+  protected villagerName(id: VillagerId): TranslationKey {
+    return `villagers.${id}.name`;
+  }
+
+  protected villagerX(id: VillagerId): number {
+    return VILLAGERS.find((v) => v.id === id)?.x ?? 0;
   }
 }

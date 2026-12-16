@@ -1,0 +1,32 @@
+{
+ "name": "fish_pacu",
+ "legend": {
+  ".": "transparent",
+  "B": "#ec8a3a",
+  "d": "#2e3238",
+  "e": "#1d1626",
+  "F": "#3a4048",
+  "M": "#6c747e",
+  "o": "#2a1d1a",
+  "T": "#40464e",
+  "w": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "........oo......",
+  ".o.....oFFoo....",
+  "oFo....oFFFFo...",
+  "oFFo...oTTTTTo..",
+  "oFFo..oTTTTTTTo.",
+  "oFFFooTTTTTTTTTo",
+  "oFFFFTTTMMMdweTo",
+  ".ooFFMMMMMMdMMMo",
+  ".ooFFMMMMMMdMMMo",
+  "oFFFFBBBMMMdMBBo",
+  "oFFFooBBBBBBBBBo",
+  "oFFo..oBBBBBBBo.",
+  "oFFo...oBBBBBo..",
+  "oFo.....oFFoo...",
+  ".o.......oo....."
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "name": "icon_gear",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "G": "#b9aed6"
+ },
+ "ms": 167,
+ "rows": [
+  "....oooo....",
+  ".oo.oGGo.oo.",
+  ".oGooGGooGo.",
+  "..oGGGGGGo..",
+  "oooGGooGGooo",
+  "oGGGo..oGGGo",
+  "oGGGo..oGGGo",
+  "oooGGooGGooo",
+  "..oGGGGGGo..",
+  ".oGooGGooGo.",
+  ".oo.oGGo.oo.",
+  "....oooo...."
+ ]
+}

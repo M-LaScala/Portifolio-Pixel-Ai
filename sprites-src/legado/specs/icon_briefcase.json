@@ -1,0 +1,26 @@
+{
+ "name": "icon_briefcase",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "b": "#9a6436",
+  "B": "#c4904e",
+  "d": "#6e4426",
+  "y": "#ffd36b"
+ },
+ "ms": 167,
+ "rows": [
+  "....oooo....",
+  "...o....o...",
+  "oooooooooooo",
+  "obbbbbbbbbbo",
+  "obBbbbbbbbbo",
+  "obbbbyybbbbo",
+  "oooooyyooooo",
+  "obbbbbbbbbbo",
+  "obbbbbbbbbbo",
+  "oddddddddddo",
+  "oooooooooooo",
+  "............"
+ ]
+}

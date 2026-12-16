@@ -1,0 +1,30 @@
+{
+ "name": "fish_bagre",
+ "legend": {
+  ".": "transparent",
+  "B": "#d4d8dc",
+  "d": "#3a4048",
+  "e": "#1d1626",
+  "F": "#5a616c",
+  "M": "#828b96",
+  "o": "#2a1d1a",
+  "T": "#4e5560",
+  "x": "#3a2a22"
+ },
+ "ms": 167,
+ "rows": [
+  ".........o...........",
+  "........oFo..........",
+  ".o......oFo..........",
+  "oFo.....oFFoooo......",
+  "oFFo..ooTTTTTTToo....",
+  "oFFFooTTTTTTTTTTTo...",
+  ".oFFFTTTMMMMdMeTTo...",
+  "..ooFMMMMMMMdMMMMox..",
+  ".oFFFBBBMMMMdMMBBx.xx",
+  "oFFFooBBBBBBBBBBBox..",
+  "oFFo..ooBBBBBBBoo..x.",
+  "oFo.....ooFFooo......",
+  ".o........oo........."
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "name": "fish_pintado",
+ "legend": {
+  ".": "transparent",
+  "B": "#f0f2f4",
+  "d": "#46505a",
+  "e": "#1d1626",
+  "F": "#6a7480",
+  "k": "#1e2228",
+  "M": "#9aa4ae",
+  "o": "#2a1d1a",
+  "T": "#5a6470",
+  "x": "#3a2a22"
+ },
+ "ms": 167,
+ "rows": [
+  ".........oo............",
+  ".o......oFFoo..........",
+  "oFo.....oFFFFoooo......",
+  "oFFoooooTTTTTTTTToo....",
+  "oFFFFTTkTkTkTkdkTTTo...",
+  ".ooFFMMMMMMMMMdMeMMo...",
+  ".ooFFMMkMkMkMkdkMMMox..",
+  "oFFFFBBBBBBBBBBBBBBx.xx",
+  "oFFoooooBBBBBBBBBoo.x..",
+  "oFo.....oooFFoooo....x.",
+  ".o.........oo.........."
+ ]
+}

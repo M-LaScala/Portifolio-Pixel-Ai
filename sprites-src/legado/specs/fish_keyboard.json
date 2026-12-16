@@ -1,0 +1,21 @@
+{
+ "name": "fish_keyboard",
+ "legend": {
+  ".": "transparent",
+  "G": "#8e8a9c",
+  "g": "#5e5a6c",
+  "K": "#e8e6f0",
+  "o": "#2a1d1a",
+  "v": "#1d1626"
+ },
+ "ms": 167,
+ "rows": [
+  "oooooooooooooooo",
+  "ovgKgKgKgKgKgKGo",
+  "oGKgKgKgKgKgKgGo",
+  "oGgKgKgKgKgKgKGo",
+  "oGgKKKKKKKKKgGGo",
+  "oGGGGGGGGGGGGGGo",
+  "oooooooooooooooo"
+ ]
+}

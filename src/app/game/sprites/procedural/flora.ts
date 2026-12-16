@@ -2,6 +2,7 @@ import type { Season } from '../../../core/atmosphere/atmosphere.model';
 import { PixelImage } from '../../engine/pixel-image';
 import { hash2, mulberry32 } from '../../engine/random';
 import type { SeasonTokens } from '../palettes';
+import { TREE_ART } from './tree-art';
 
 /**
  * Procedural foliage. Canopies are unions of noisy "clumps", each shaded like a small sphere lit
@@ -231,5 +232,54 @@ export function bush(seed: number, season: Season, tokens: SeasonTokens, o: { w:
         ? { chance: 0.06, color: tokens.flowerA }
         : undefined;
   paintClumps(img, clumps, ramp(tokens, o.leaf), seed, { centerY: o.h * 0.4, spanY: o.h * 0.5, speckle });
+  return img;
+}
+
+/** The ink around the PixelLab trees (they come outlined, like the characters). */
+const TREE_OUTLINE = '#14110d';
+
+/**
+ * A tree drawn with PixelLab (tree-art.ts), coloured for the season like the procedural ones: its
+ * four foliage tones take the `leaf` ramp (or the pine ramp), its bark the trunk tones. In winter an
+ * oak swaps to its bare drawing (`<name>-winter`) and pines get frosted needle tips. `flip` mirrors
+ * it, so one drawing gives a couple of different-looking trees; `blossom` adds spring blossom and
+ * `flowers` the bushes' spring and summer flowers.
+ */
+export function artTree(
+  name: string,
+  season: Season,
+  tokens: SeasonTokens,
+  o: { leaf: LeafSet | 'pine'; flip?: boolean; blossom?: boolean; flowers?: boolean; seed?: number }
+): PixelImage {
+  const art = (season === 'winter' && TREE_ART[`${name}-winter`]) || TREE_ART[name];
+  const h = art.length;
+  const w = art[0].length;
+  const img = new PixelImage(w, h);
+  const set = o.blossom && (season === 'spring' || season === 'autumn') ? 'leafB' : o.leaf;
+  const leaves = ramp(tokens, set);
+  const bark = [tokens.trunk0, tokens.trunk1, tokens.trunk2];
+  const seed = o.seed ?? 0;
+  art.forEach((row, y) => {
+    for (let i = 0; i < w; i++) {
+      const c = row[i];
+      if (c === '.') continue;
+      const x = o.flip ? w - 1 - i : i;
+      let color = c === 'o' ? TREE_OUTLINE : c >= 'a' ? bark[c.charCodeAt(0) - 97] : leaves[+c];
+      if (o.blossom && season === 'spring' && c >= '1' && c <= '3' && hash2(x, y, seed + 11) < 0.07) color = tokens.flowerC;
+      // Bushes flower in spring and summer, like the procedural ones did
+      if (o.flowers && c >= '1' && c <= '3' && hash2(x, y, seed + 11) < 0.05) {
+        if (season === 'spring') color = tokens.flowerA;
+        else if (season === 'summer') color = tokens.flowerB;
+      }
+      img.set(x, y, color);
+    }
+  });
+  if (season === 'winter' && o.leaf === 'pine') {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (img.opaque(x, y) && !img.opaque(x, y - 1) && hash2(x, y, seed + 8) < 0.5) img.set(x, y, tokens.snow0);
+      }
+    }
+  }
   return img;
 }

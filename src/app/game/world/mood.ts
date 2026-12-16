@@ -95,6 +95,7 @@ const WEATHER_MOD: Record<Weather, WeatherMod> = {
   windy: { overcast: 0.15, grey: '#9aa6b8', light: 0.97, cloudCover: 0.45, rain: 0, snow: 0, wind: 1, fog: 0, storm: 0, haze: 0.24 },
   rain: { overcast: 0.65, grey: '#76808f', light: 0.74, cloudCover: 0.95, rain: 0.7, snow: 0, wind: 0.3, fog: 0.15, storm: 0, haze: 0.42 },
   storm: { overcast: 0.8, grey: '#4e5464', light: 0.56, cloudCover: 1, rain: 1, snow: 0, wind: 0.8, fog: 0.1, storm: 1, haze: 0.48 },
+  blizzard: { overcast: 0.75, grey: '#c8d0dc', light: 0.8, cloudCover: 1, rain: 0, snow: 1.7, wind: 1, fog: 0.5, storm: 0, haze: 0.75 },
   snow: { overcast: 0.55, grey: '#b4bfcc', light: 0.88, cloudCover: 0.85, rain: 0, snow: 0.85, wind: 0.18, fog: 0.2, storm: 0, haze: 0.45 },
   fog: { overcast: 0.6, grey: '#aeb5bd', light: 0.86, cloudCover: 0.4, rain: 0, snow: 0, wind: 0.05, fog: 1, storm: 0, haze: 0.62 }
 };

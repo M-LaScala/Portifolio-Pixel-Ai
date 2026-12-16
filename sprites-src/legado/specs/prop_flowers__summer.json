@@ -1,0 +1,30 @@
+{
+ "name": "prop_flowers__summer",
+ "legend": {
+  ".": "transparent",
+  "A": "#d4782a",
+  "a": "#ffb838",
+  "B": "#a83448",
+  "b": "#e0505a",
+  "C": "#5a74d0",
+  "c": "#8ab4ff",
+  "G": "#5a9e36",
+  "g": "#3a7a30",
+  "k": "#2a5a2c",
+  "y": "#ffe27a"
+ },
+ "ms": 167,
+ "rows": [
+  ".a.a..........",
+  "aaaaA.....b.B.",
+  ".ayA......bbBB",
+  "aAAAA.....bbBB",
+  ".A.A..c....bB.",
+  "..g..cyC...g..",
+  "..gG..C...Gg..",
+  ".Gg...g..Gg...",
+  "Gkg..Gg..gk.G.",
+  ".kgG.gkG.gkGg.",
+  "GkgkGgkgGkgkgG"
+ ]
+}

@@ -26,16 +26,14 @@ export const en: Dictionary = {
     contact: 'Contact',
     cv: 'Resume',
     notFound: 'Page not found',
-    cave: 'Cave'
+    fishing: 'Fishing notebook'
   },
   common: {
     close: 'Close',
-    back: 'Back',
     newTab: '(opens in a new tab)',
     present: 'Present',
     yearsShort: '{{n}} yr',
     monthsShort: '{{n}} mo',
-    and: 'and',
     expandPanel: 'Expand panel',
     collapsePanel: 'Collapse panel',
     cancel: 'Cancel',
@@ -92,7 +90,8 @@ export const en: Dictionary = {
       storm: 'Storm',
       snow: 'Snow',
       fog: 'Fog',
-      windy: 'Windy'
+      windy: 'Windy',
+      blizzard: 'Blizzard'
     }
   },
   almanac: {
@@ -111,7 +110,9 @@ export const en: Dictionary = {
   },
   world: {
     interact: 'Interact',
-    cave: 'Cave',
+    fish: 'Fish',
+    fishing: 'Fishing bridge',
+    cat: 'Michael Jackson',
     label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to interact with places.',
     billboard: {
       lines: ['Interactive pixel art', 'portfolio'],
@@ -216,7 +217,7 @@ export const en: Dictionary = {
   },
   contact: {
     title: 'Village post office',
-    lead: 'Write a letter and the carrier pigeon takes it straight to my inbox.',
+    lead: 'Write a letter and drop it in the mailbox: it goes straight to my inbox.',
     name: 'Your name',
     email: 'Your e-mail',
     subject: 'Subject',
@@ -256,10 +257,84 @@ export const en: Dictionary = {
     quickLook: 'Quick look',
     size: '{{n}} KB · PDF'
   },
-  cave: {
-    soon: 'Coming soon',
-    text: 'A mini game is moving into this cave. Come back in a while, traveler!',
-    leave: 'Leave the cave'
+  fishing: {
+    intro: 'Everything that ever came out of the river is logged here. Each season, time and weather brings different fish.',
+    progress: '{{n}} of {{total}} logged',
+    unknown: '???',
+    count: 'Caught {{n}}×',
+    anytime: 'Any time',
+    daytime: 'Daytime',
+    go: 'Go fishing',
+    hud: {
+      cast: 'Cast the line',
+      wait: 'Wait for the float to sink…',
+      bite: 'A bite! Press now!',
+      reel: 'Hold to reel · let go if the line gets tight',
+      caught: 'You caught: {{name}}!',
+      new: 'New in the notebook!',
+      early: 'Too early! The fish swam off.',
+      missed: 'It got away…',
+      snapped: 'The line snapped!',
+      slack: 'The line went slack and it got away.',
+      notebook: 'Notebook',
+      leave: 'Leave',
+      touch: 'Tap and hold the screen',
+      walk: 'A/D to leave'
+    },
+    items: {
+      lambari: { name: 'Lambari', note: 'Small and restless: it nibbles the bait all the time.' },
+      tilapia: { name: 'Tilapia', note: 'Likes the sun and calm water.' },
+      piau: { name: 'Piau', note: 'Only leaves its hideout when it rains.' },
+      pacu: { name: 'Pacu', note: 'Has almost human teeth. Don\'t ask.' },
+      tucunare: { name: 'Peacock bass', note: 'Fights hard. Hold on tight!' },
+      dourado: { name: 'Golden dorado', note: 'The golden king of clear days.' },
+      carpa: { name: 'Carp', note: 'As patient as a code review.' },
+      traira: { name: 'Trahira', note: 'Hunts at dusk. Mind the teeth.' },
+      bagre: { name: 'Catfish', note: 'Whiskered and nocturnal.' },
+      truta: { name: 'Trout', note: 'Loves icy water.' },
+      jundia: { name: 'Jundiá', note: 'Shows up when the sun sets in winter.' },
+      pintado: { name: 'Spotted sorubim', note: 'Only bites when it snows.' },
+      boot: { name: 'Old boot', note: 'Deprecated, but still in production.' },
+      keyboard: { name: 'Keyboard without Esc', note: 'Explains why nobody can quit Vim.' },
+      duck: { name: 'Rubber duck', note: 'Listened to all your bugs without judging.' },
+      'river-king': { name: 'River King', note: 'They say it only shows up at night, even more during storms.' }
+    }
+  },
+  villagers: {
+    guard: {
+      name: 'Guard',
+      lines: [
+        'Welcome to the village, traveler!',
+        'All quiet here. No bug got past the tower today.',
+        'They say there is a chest buried past the bridge...',
+        'My spear never needed a refactor.'
+      ]
+    },
+    vendor: {
+      name: 'Vendor',
+      lines: [
+        'Hot coffee! Makes your code compile faster!',
+        'Fresh cheese bread out of the oven!',
+        'Lightning energy drink: for that late-night deploy.',
+        'I take payment in commits.'
+      ]
+    },
+    dev: {
+      name: 'Tired dev',
+      lines: [
+        'AI is going to take our jobs...',
+        'Big O notation... Big O notation...',
+        'O(n²)... my sleep is O(1).',
+        'It works on my machine!',
+        'Deploy on a Friday? Never again.',
+        "It's not a bug, it's a feature.",
+        'Another JavaScript framework came out while I was talking.',
+        "What's the framework of the week?",
+        'Coffee is my runtime.',
+        'git push --force... what have I done?',
+        'Forgot the semicolon. Again.'
+      ]
+    }
   },
   notFound: {
     title: 'You got lost in the forest!',
@@ -267,9 +342,7 @@ export const en: Dictionary = {
     back: 'Follow the trail home'
   },
   achievements: {
-    title: 'Achievements',
     unlocked: 'Achievement unlocked!',
-    locked: 'Locked',
     secret: 'Secret achievement',
     progress: '{{n}} of {{total}} unlocked',
     reset: 'Reset progress',
@@ -282,13 +355,16 @@ export const en: Dictionary = {
       'four-seasons': { title: 'Four seasons', desc: 'See the world in all four seasons (counts across visits).' },
       'cat-friend': { title: 'Cat friend', desc: 'Pet the cabin cat.' },
       splash: { title: 'Splash!', desc: 'Touch the lake water.' },
-      miner: { title: 'Miner', desc: 'Find the crystal hidden in the dirt.' },
       polyglot: { title: 'Polyglot', desc: 'Switch the site language.' },
       loot: { title: 'Legendary loot', desc: 'Grab the resume from the chest.' },
       stargazer: { title: 'Wish granted', desc: 'Summon a shooting star in the night sky.' },
       messenger: { title: 'Carrier pigeon', desc: 'Send a letter.' },
       'flat-earth': { title: 'Flat Earth', desc: 'Walk off the edge of the world and come back around.' },
-      konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
+      konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' },
+      'first-catch': { title: 'First bite', desc: 'Catch something at the bridge.' },
+      angler: { title: 'Dedicated angler', desc: 'Go fishing 10 times.' },
+      'river-legend': { title: 'River legend', desc: 'Catch the River King.' },
+      'full-notebook': { title: 'Full notebook', desc: 'Log everything in the fishing notebook.' }
     }
   },
   lab: {
@@ -304,6 +380,8 @@ export const en: Dictionary = {
       prop: 'Props',
       critter: 'Critters',
       tree: 'Trees',
+      scenery: 'Scenery',
+      fish: 'Fishing',
       icon: 'Icons'
     }
   }

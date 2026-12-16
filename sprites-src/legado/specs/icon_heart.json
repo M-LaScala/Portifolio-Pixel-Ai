@@ -1,0 +1,25 @@
+{
+ "name": "icon_heart",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "r": "#e0574a",
+  "R": "#a8302a",
+  "W": "#ffd0c8"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  "..oo....oo..",
+  ".oWro..orro.",
+  "oWrrroorrrro",
+  "orrrrrrrrrro",
+  "orrrrrrrrrRo",
+  ".orrrrrrrRo.",
+  "..orrrrrRo..",
+  "...orrrRo...",
+  "....orRo....",
+  ".....oo.....",
+  "............"
+ ]
+}

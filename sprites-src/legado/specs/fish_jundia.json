@@ -1,0 +1,29 @@
+{
+ "name": "fish_jundia",
+ "legend": {
+  ".": "transparent",
+  "B": "#d8c0a0",
+  "d": "#4e3626",
+  "e": "#1d1626",
+  "F": "#7a5a40",
+  "k": "#4a3424",
+  "M": "#9a7656",
+  "o": "#2a1d1a",
+  "T": "#6a4a34",
+  "x": "#3a2a22"
+ },
+ "ms": 167,
+ "rows": [
+  "........oo..........",
+  ".o.....oFFoo........",
+  "oFo....oFFFFoo......",
+  "oFFoooooTTTTTToo....",
+  "oFFFFTTTTTTTdTTTo...",
+  "oFFFFMMMMkMMdeMMo...",
+  "oFFFFMMMMMMMdMMMox..",
+  "oFFFFBBBBBBBBBBBx.xx",
+  "oFFoooooBBBBBBoo.x..",
+  "oFo.....ooFFoo....x.",
+  ".o........oo........"
+ ]
+}

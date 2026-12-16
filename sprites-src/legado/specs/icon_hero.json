@@ -1,0 +1,35 @@
+{
+ "name": "icon_hero",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "h": "#3b2618",
+  "H": "#5e3c26",
+  "s": "#d9a07a",
+  "S": "#b5785a",
+  "e": "#1d1626",
+  "p": "#5b3cc4",
+  "P": "#8065e6",
+  "q": "#3a2590",
+  "w": "#f2efe6"
+ },
+ "ms": 167,
+ "rows": [
+  "................",
+  ".....oooooo.....",
+  "....ohhhhhhoo...",
+  "...ohhHHHhhhho..",
+  "...ohhhhhhhhhho.",
+  "...ohhhhhsssso..",
+  "...ohhhhSsseso..",
+  "...ohhhSsssssso.",
+  "....ohhssssSo...",
+  ".....oosssso....",
+  "....oqpppppo....",
+  "...oqppPPpppo...",
+  "..oqppPPPppppo..",
+  "..oqppPppwpppo..",
+  "..oqpppppppppo..",
+  "..oooooooooooo.."
+ ]
+}

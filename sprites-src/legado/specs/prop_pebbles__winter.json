@@ -1,0 +1,18 @@
+{
+ "name": "prop_pebbles__winter",
+ "legend": {
+  ".": "transparent",
+  "o": "#2a1d1a",
+  "a": "#585670",
+  "b": "#7e7c94",
+  "c": "#aeacc0",
+  "k": "#3a3848"
+ },
+ "ms": 167,
+ "rows": [
+  "..ooo.......",
+  ".obcao.ooo..",
+  "oabbaaobcao.",
+  "okaaakoakko."
+ ]
+}

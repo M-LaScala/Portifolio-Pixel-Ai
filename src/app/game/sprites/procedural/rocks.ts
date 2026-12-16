@@ -1,4 +1,3 @@
-import type { Season } from '../../../core/atmosphere/atmosphere.model';
 import { PixelImage } from '../../engine/pixel-image';
 import { hash2, mulberry32 } from '../../engine/random';
 import type { SeasonTokens } from '../palettes';
@@ -54,51 +53,5 @@ export function boulder(seed: number, tokens: SeasonTokens, w: number, h: number
   const blobs: Blob[] = [{ x: w / 2, y: h * 0.62, rx: w * 0.46, ry: h * 0.55 }];
   if (w > 14) blobs.push({ x: w * (0.3 + random() * 0.4), y: h * 0.4, rx: w * 0.3, ry: h * 0.4 });
   paintStone(img, blobs, tokens, seed);
-  return img;
-}
-
-/**
- * The rocky outcrop with a cave mouth that houses the treasure chest (CV area).
- * Moss grows on top in warm seasons; the registry adds snow in winter.
- */
-export function caveRock(seed: number, season: Season, tokens: SeasonTokens, w: number, h: number): PixelImage {
-  const img = new PixelImage(w, h);
-  const random = mulberry32(seed);
-  const blobs: Blob[] = [
-    { x: w * 0.5, y: h * 0.7, rx: w * 0.48, ry: h * 0.62 },
-    { x: w * 0.32, y: h * 0.42, rx: w * 0.26, ry: h * 0.36 },
-    { x: w * 0.66, y: h * 0.36, rx: w * 0.24, ry: h * 0.34 },
-    { x: w * (0.45 + random() * 0.1), y: h * 0.18, rx: w * 0.16, ry: h * 0.2 }
-  ];
-  paintStone(img, blobs, tokens, seed);
-
-  // Cave mouth: a dark arch with a lit inner rim.
-  const mouthW = w * 0.34;
-  const mouthH = h * 0.56;
-  const mx = w * 0.5;
-  for (let y = Math.floor(h - mouthH); y < h; y++) {
-    for (let x = Math.floor(mx - mouthW / 2); x <= Math.ceil(mx + mouthW / 2); x++) {
-      const dx = (x + 0.5 - mx) / (mouthW / 2);
-      const dy = (y + 0.5 - h) / mouthH;
-      const d = Math.hypot(dx, dy);
-      if (d > 1) continue;
-      if (d > 0.9) img.set(x, y, tokens.stone0);
-      else img.set(x, y, d > 0.7 ? '#241c2a' : '#150f19');
-    }
-  }
-
-  if (season !== 'winter') {
-    const moss = season === 'autumn' ? [tokens.grass0, tokens.grass1] : [tokens.grass1, tokens.grass2];
-    for (let x = 0; x < w; x++) {
-      for (let y = 0; y < h; y++) {
-        if (!img.opaque(x, y)) continue;
-        if (!img.opaque(x, y - 1) && hash2(x, 3, seed) < 0.75) {
-          img.set(x, y, moss[1]);
-          if (hash2(x, 5, seed) < 0.5) img.set(x, y + 1, moss[0]);
-        }
-        break;
-      }
-    }
-  }
   return img;
 }

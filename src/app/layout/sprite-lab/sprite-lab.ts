@@ -9,7 +9,7 @@ import { SpriteRegistry } from '../../game/sprites/sprite-registry.service';
 import { SpriteGroup } from '../../game/sprites/sprite.model';
 import { PixelIcon } from '../../shared/pixel-icon';
 
-const GROUPS: SpriteGroup[] = ['hero', 'landmark', 'prop', 'critter', 'tree', 'icon'];
+const GROUPS: SpriteGroup[] = ['hero', 'landmark', 'prop', 'critter', 'tree', 'scenery', 'fish', 'icon'];
 
 /**
  * Every sprite rendered with each season's palette, exportable as PNG; shown in the Sprites tab of the

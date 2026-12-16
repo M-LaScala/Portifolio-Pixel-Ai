@@ -2,7 +2,9 @@ import type { Season } from '../../core/atmosphere/atmosphere.model';
 import { PixelImage } from '../engine/pixel-image';
 import { hash2, mulberry32, periodicFbm, range } from '../engine/random';
 import type { SeasonTokens } from '../sprites/palettes';
-import { LOCATIONS, WORLD_PAD, WORLD_WIDTH } from './layout';
+import { LOCATIONS, RIVER, WORLD_PAD, WORLD_WIDTH } from './layout';
+import { CLIFFS, FOREST, MOUNTAINS } from './scenery-art';
+import { SKY_ART } from './sky-art';
 
 /**
  * Procedural scenery that is too big to hand-draw: the distant mountains, cliffs, hills and forest,
@@ -11,7 +13,8 @@ import { LOCATIONS, WORLD_PAD, WORLD_WIDTH } from './layout';
  */
 
 export interface BackdropLayer {
-  canvas: HTMLCanvasElement;
+  /** Sprite id (the art lives in the sprite registry, so it can be replaced by a PNG). */
+  id: string;
   /** 0 = fixed to the screen, 1 = moves with the ground. */
   parallax: number;
   /** How far below the ground line the bottom edge sits. */
@@ -20,68 +23,48 @@ export interface BackdropLayer {
   haze: number;
 }
 
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
-function mountains(tokens: SeasonTokens, season: Season): PixelImage {
-  const W = 768;
-  const H = 184;
-  const img = new PixelImage(W, H);
-  const heights: number[] = [];
-  for (let x = 0; x < W; x++) {
-    const n = periodicFbm(x, W, 190, 4, 11);
-    const detail = periodicFbm(x, W, 22, 2, 12);
-    heights.push(44 + 124 * smoothstep(0.28, 0.74, n) + detail * 12);
-  }
-  const snowLine = season === 'winter' ? 74 : season === 'autumn' ? 124 : 132;
-  for (let x = 0; x < W; x++) {
-    const h = Math.round(heights[x]);
-    const slope = heights[(x + 2) % W] - heights[(x - 2 + W) % W];
-    for (let y = H - h; y < H; y++) {
-      const depth = y - (H - h);
-      let color = tokens.mountain1;
-      if (slope > 1.2) color = tokens.mountain2;
-      else if (slope < -1.2) color = tokens.mountain0;
-      else if (slope > 0.4 && hash2(x, y, 3) < 0.5) color = tokens.mountain2;
-      // Gullies: thin dark streaks running down from the ridges.
-      if (hash2(x, 0, 21) < 0.06 && depth > 6 && depth < 26 + hash2(x, 1, 21) * 24) color = tokens.mountain0;
-      const cap = h - snowLine;
-      if (cap > 0 && depth < cap * 0.55 + hash2(x, y, 9) * 3) color = slope < -1.2 ? tokens.snow0 : tokens.mountain3;
-      img.set(x, y, color);
+/**
+ * The far mountains, drawn with PixelLab (scenery-art.ts): a 256 px range and its mirror image, so
+ * the 512 px strip loops without a seam. Its four shades take the season's mountain colours (the
+ * brightest, the snow caps, turns white in winter).
+ */
+function mountains(tokens: SeasonTokens): PixelImage {
+  const shades = [tokens.mountain0, tokens.mountain1, tokens.mountain2, tokens.mountain3];
+  const w = MOUNTAINS[0].length;
+  const img = new PixelImage(w * 2, MOUNTAINS.length);
+  MOUNTAINS.forEach((row, y) => {
+    for (let x = 0; x < w; x++) {
+      const c = row[x];
+      if (c === '.') continue;
+      img.set(x, y, shades[+c]);
+      img.set(w * 2 - 1 - x, y, shades[+c]);
     }
-  }
+  });
   return img;
 }
 
 /** Craggy rock spires between the mountains and the hills (sharp ridged noise, layered strata). */
+/**
+ * The rocky cliffs between the mountains and the hills, drawn with PixelLab (scenery-art.ts) and
+ * mirrored into a seamless strip: rock in the season's four rock tones, grass on the ledges in spring
+ * and summer (dry in autumn), and snow on the ledges and the top of every crag in winter.
+ */
 function cliffs(tokens: SeasonTokens, season: Season): PixelImage {
-  const W = 640;
-  const H = 120;
-  const img = new PixelImage(W, H);
-  const heights: number[] = [];
-  for (let x = 0; x < W; x++) {
-    const n = periodicFbm(x, W, 120, 3, 31);
-    const ridge = 1 - Math.abs(n * 2 - 1);
-    const jag = periodicFbm(x, W, 9, 2, 32);
-    heights.push(22 + 92 * Math.pow(smoothstep(0.35, 0.95, ridge), 1.6) + jag * 8);
-  }
-  for (let x = 0; x < W; x++) {
-    const h = Math.round(heights[x]);
-    const slope = heights[(x + 1) % W] - heights[(x - 1 + W) % W];
-    for (let y = H - h; y < H; y++) {
-      const depth = y - (H - h);
-      let color = slope > 0.9 ? tokens.rock2 : slope < -0.9 ? tokens.rock0 : tokens.rock1;
-      // Horizontal strata, broken up so they read as rock layers rather than stripes.
-      const strata = (y + Math.floor(hash2(Math.floor(x / 6), 0, 41) * 5)) % 8 === 0;
-      if (strata && hash2(x, y, 45) < 0.7) color = tokens.rock0;
-      if (depth === 0) color = season === 'winter' ? tokens.snow1 : slope < -0.9 ? tokens.rock2 : tokens.rock3;
-      else if (season === 'winter' && depth < 3 && hash2(x, y, 47) < 0.7) color = tokens.snow0;
-      else if ((season === 'spring' || season === 'summer') && depth < 2 && hash2(x, 3, 46) < 0.4) color = tokens.hill2;
+  const rock = [tokens.rock0, tokens.rock1, tokens.rock2, tokens.rock3];
+  const grass = season === 'winter' ? tokens.snow1 : season === 'autumn' ? tokens.hill1 : tokens.hill2;
+  const w = CLIFFS[0].length;
+  const img = new PixelImage(w * 2, CLIFFS.length);
+  CLIFFS.forEach((row, y) => {
+    for (let x = 0; x < w; x++) {
+      const c = row[x];
+      if (c === '.') continue;
+      const top = y === 0 || CLIFFS[y - 1][x] === '.';
+      let color = c === 'g' ? grass : rock[+c];
+      if (season === 'winter' && top) color = tokens.snow0;
       img.set(x, y, color);
+      img.set(w * 2 - 1 - x, y, color);
     }
-  }
+  });
   return img;
 }
 
@@ -110,58 +93,46 @@ function hills(tokens: SeasonTokens, season: Season): PixelImage {
   return img;
 }
 
+/**
+ * The far forest, drawn with PixelLab (scenery-art.ts) and mirrored into a seamless 512 px strip:
+ * its pines, leafy trees and trunks take the season's colours (the leaves go orange in autumn and
+ * grey in winter, when the pines also catch some snow).
+ */
 function farForest(tokens: SeasonTokens, season: Season): PixelImage {
-  const W = 512;
-  const H = 64;
-  const img = new PixelImage(W, H);
-  const random = mulberry32(61);
-  const base = H - 10;
-  for (let x = 0; x < W; x++) for (let y = base; y < H; y++) img.set(x, y, tokens.pine0);
-  for (let x = -8; x < W + 8; x += Math.round(range(random, 4, 8))) {
-    const isPine = season === 'winter' || random() < 0.6;
-    const h = Math.round(range(random, 22, 50));
-    if (isPine) {
-      const half = Math.round(h * 0.2);
-      for (let i = 0; i < h; i++) {
-        const w = Math.round((i / h) * half) + (i % 4 === 3 ? 1 : 0);
-        for (let d = -w; d <= w; d++) {
-          const xx = (((x + d) % W) + W) % W;
-          const lit = d < 0 && d > -w;
-          let color = lit ? tokens.pine2 : tokens.pine1;
-          if (season === 'winter' && i % 4 === 0 && hash2(xx, i, 62) < 0.6) color = tokens.snow0;
-          img.set(xx, base - h + i + 1, color);
-        }
-      }
-    } else {
-      const r = Math.round(h * 0.28);
-      const cy = base - h + r + 2;
-      for (let dy = -r; dy <= H; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          const inBlob = dx * dx + dy * dy * 1.3 <= r * r || (dy > 0 && Math.abs(dx) <= r - dy * 0.15);
-          if (!inBlob || cy + dy >= H) continue;
-          const xx = (((x + dx) % W) + W) % W;
-          const color = dx + dy < -r * 0.5 ? tokens.leaf2 : dx + dy > r * 0.6 ? tokens.leaf0 : tokens.leaf1;
-          img.set(xx, cy + dy, color);
-        }
-      }
+  const colors: Record<string, string> = {
+    a: tokens.pine0, b: tokens.pine1, c: tokens.pine2,
+    d: tokens.leaf0, e: tokens.leaf1, f: tokens.leaf2,
+    g: tokens.trunk0, h: tokens.trunk1
+  };
+  const w = FOREST[0].length;
+  const img = new PixelImage(w * 2, FOREST.length);
+  FOREST.forEach((row, y) => {
+    for (let x = 0; x < w; x++) {
+      const c = row[x];
+      if (c === '.') continue;
+      const snowy = season === 'winter' && c === 'c' && hash2(x, y, 62) < 0.6;
+      const color = snowy ? tokens.snow0 : colors[c];
+      img.set(x, y, color);
+      img.set(w * 2 - 1 - x, y, color);
     }
-  }
+  });
   return img;
 }
 
-export function buildBackdrop(tokens: SeasonTokens, season: Season): BackdropLayer[] {
-  return [
-    { canvas: mountains(tokens, season).toCanvas(), parallax: 0.06, sink: 2, haze: 0.42 },
-    { canvas: cliffs(tokens, season).toCanvas(), parallax: 0.16, sink: 0, haze: 0.3 },
-    { canvas: hills(tokens, season).toCanvas(), parallax: 0.3, sink: 0, haze: 0.18 },
-    { canvas: farForest(tokens, season).toCanvas(), parallax: 0.52, sink: 2, haze: 0.1 }
-  ];
-}
+/** The distant layers, back to front, with the generator of each one's art. */
+export const BACKDROP: readonly (BackdropLayer & { build: (tokens: SeasonTokens, season: Season) => PixelImage })[] = [
+  { id: 'scenery.mountains', build: mountains, parallax: 0.06, sink: 2, haze: 0.42 },
+  { id: 'scenery.cliffs', build: cliffs, parallax: 0.16, sink: 0, haze: 0.3 },
+  { id: 'scenery.hills', build: hills, parallax: 0.3, sink: 0, haze: 0.18 },
+  { id: 'scenery.forest', build: farForest, parallax: 0.52, sink: 2, haze: 0.1 }
+];
 
 /** Height of the ground strip below the ground line (the lake starts right after it). */
 export const GROUND_DEPTH = 13;
 /** Rows of grass blades drawn above the ground line. */
 export const GROUND_LIP = 4;
+/** Rows of river water at the bottom of the gap under the bridge. */
+export const RIVER_ROWS = 3;
 
 export interface GroundStrip {
   canvas: HTMLCanvasElement;
@@ -169,8 +140,12 @@ export interface GroundStrip {
   x0: number;
 }
 
-export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
-  const x0 = -WORLD_PAD;
+/** World x of the ground strip's left edge (the strip runs the whole map plus the padding). */
+export const GROUND_X0 = -WORLD_PAD;
+
+/** The ground strip: grass lip, dirt bank, the paths to each place and the river gap under the bridge. */
+export function groundImage(tokens: SeasonTokens, season: Season): PixelImage {
+  const x0 = GROUND_X0;
   const W = WORLD_WIDTH + WORLD_PAD * 2;
   const H = GROUND_LIP + GROUND_DEPTH;
   const img = new PixelImage(W, H);
@@ -216,33 +191,82 @@ export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
       if (dx > 0 && dx < w - 1) img.set(x, cy - 1, tokens.stone3);
     }
   }
+  // The river under the fishing bridge: the banks drop away, the gap is open (the far trees show
+  // through, drawn by the engine) and the river runs along the bottom.
+  const r0 = RIVER.x0 - x0;
+  const r1 = RIVER.x1 - x0;
+  const surface = H - RIVER_ROWS;
+  const frozen = season === 'winter';
+  for (let x = r0; x <= r1; x++) {
+    for (let y = 0; y < T; y++) img.clear(x, y);
+    for (let y = T; y < H; y++) {
+      const edge = x - r0 < 2 || r1 - x < 2;
+      if (edge) {
+        img.set(x, y, y < surface ? tokens.dirt0 : tokens.stone1);
+      } else if (y < surface) {
+        img.clear(x, y);
+      } else if (y === surface) {
+        img.set(x, y, frozen ? '#e6f2fa' : tokens.water2);
+      } else {
+        const n = hash2(x, y, 79);
+        img.set(x, y, frozen ? (n < 0.2 ? '#cfe4f0' : tokens.water2) : n < 0.08 ? tokens.water2 : n < 0.5 ? tokens.water1 : tokens.water0);
+      }
+    }
+  }
+  return img;
+}
+
+/**
+ * The snow that settles on the ground strip: column by column it shows once `cover` (0..1) passes that
+ * column's own threshold, so it builds up in patches. Columns over the river stay clear.
+ */
+export function buildSnowCover(cover: number): GroundStrip {
+  const x0 = -WORLD_PAD;
+  const W = WORLD_WIDTH + WORLD_PAD * 2;
+  const img = new PixelImage(W, GROUND_LIP + 3);
+  const T = GROUND_LIP;
+  for (let x = 0; x < W; x++) {
+    const wx = x + x0;
+    if (wx >= RIVER.x0 && wx <= RIVER.x1) continue;
+    const n = (hash2(x, 0, 301) + hash2(x >> 3, 1, 302)) / 2;
+    if (n > cover) continue;
+    const deep = cover - n > 0.25;
+    img.set(x, T, '#f4f8ff');
+    img.set(x, T + 1, hash2(x, 2, 303) < 0.5 ? '#dfe8f4' : '#f4f8ff');
+    if (deep) {
+      img.set(x, T - 1, '#f4f8ff');
+      if (hash2(x, 3, 304) < 0.4) img.set(x, T + 2, '#dfe8f4');
+    }
+  }
   return { canvas: img.toCanvas(), x0 };
 }
 
-/** Puffy cloud shapes (white body, grey underside). Tinted by the mood at draw time. */
-export function buildClouds(): HTMLCanvasElement[] {
-  const random = mulberry32(91);
-  const clouds: HTMLCanvasElement[] = [];
-  for (let c = 0; c < 9; c++) {
-    const w = Math.round(range(random, 34, 84));
-    const h = Math.round(range(random, 12, 22));
-    const img = new PixelImage(w, h);
-    const puffs = Array.from({ length: 3 + Math.floor(random() * 4) }, () => ({
-      x: range(random, w * 0.2, w * 0.8),
-      y: range(random, h * 0.35, h * 0.7),
-      r: range(random, h * 0.3, h * 0.55)
-    }));
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const inside =
-          puffs.some((p) => (x - p.x) ** 2 + ((y - p.y) * 1.3) ** 2 <= p.r * p.r) ||
-          (y > h * 0.62 && y < h - 1 && x > w * 0.08 && x < w * 0.92);
-        if (!inside) continue;
-        const under = y > h * 0.66 || (y > h * 0.55 && (x + y) % 2 === 0);
-        img.set(x, y, under ? '#c4cad6' : '#ffffff');
-      }
-    }
-    clouds.push(img.toCanvas());
-  }
-  return clouds;
+/** Size of every cloud frame: the shapes sit on its bottom edge, centred. */
+export const CLOUD_W = 84;
+export const CLOUD_H = 22;
+export const CLOUD_COUNT = 7;
+
+/** Puffy cloud shapes (white body, grey underside), one per frame. Tinted by the mood at draw time. */
+/**
+ * A drawing from sky-art.ts (PixelLab) as a PixelImage, optionally inside a bigger frame (`frame`,
+ * drawn centred at the bottom) and with its colours passed through `recolor`.
+ */
+export function skyArt(name: string, frame?: { w: number; h: number }, recolor: (c: string) => string = (c) => c): PixelImage {
+  const art = SKY_ART.find((a) => a.name === name)!;
+  const w = art.rows[0].length;
+  const h = art.rows.length;
+  const img = new PixelImage(frame?.w ?? w, frame?.h ?? h);
+  const ox = Math.floor((img.w - w) / 2);
+  const oy = img.h - h;
+  art.rows.forEach((row, y) => {
+    for (let x = 0; x < w; x++) if (row[x] !== '.') img.set(ox + x, oy + y, recolor(art.colors[SKY_KEYS.indexOf(row[x])]));
+  });
+  return img;
+}
+
+const SKY_KEYS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/** The PixelLab clouds, each centred on the bottom of a CLOUD_W x CLOUD_H frame (the engine tints them). */
+export function cloudImages(): PixelImage[] {
+  return Array.from({ length: CLOUD_COUNT }, (_, c) => skyArt(`cloud.${c}`, { w: CLOUD_W, h: CLOUD_H }));
 }

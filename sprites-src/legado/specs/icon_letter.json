@@ -1,0 +1,30 @@
+{
+ "name": "icon_letter",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "w": "#f3e2bf",
+  "W": "#c9a878",
+  "r": "#c43a3a",
+  "R": "#e0574a"
+ },
+ "ms": 167,
+ "rows": [
+  "................",
+  "................",
+  "................",
+  ".oooooooooooooo.",
+  ".oWwwwwwwwwwwWo.",
+  ".owWwwwwwwwwWwo.",
+  ".owwWwwwwwwWwwo.",
+  ".owwwWwwwwWwwwo.",
+  ".owwwwWrrWwwwwo.",
+  ".owwwwwrRwwwwwo.",
+  ".owwwwwwwwwwwwo.",
+  ".owwwwwwwwwwwwo.",
+  ".owwwwwwwwwwwwo.",
+  ".oooooooooooooo.",
+  "................",
+  "................"
+ ]
+}

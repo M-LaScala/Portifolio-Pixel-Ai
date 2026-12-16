@@ -9,36 +9,42 @@ export type AchievementId =
   | 'four-seasons'
   | 'cat-friend'
   | 'splash'
-  | 'miner'
   | 'polyglot'
   | 'loot'
   | 'stargazer'
   | 'messenger'
   | 'flat-earth'
-  | 'konami';
+  | 'konami'
+  | 'first-catch'
+  | 'angler'
+  | 'river-legend'
+  | 'full-notebook';
 
 export interface AchievementDef {
   id: AchievementId;
-  /** Sprite id of the 16x16 badge icon. */
+  /** Icon name of the 16x16 badge, from the art catalog (`ART.icons`). */
   icon: string;
   /** Secret achievements hide their description until unlocked. */
   secret?: boolean;
 }
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
-  { id: 'first-steps', icon: 'icon.boot' },
-  { id: 'explorer', icon: 'icon.map' },
-  { id: 'weather-wizard', icon: 'icon.storm' },
-  { id: 'four-seasons', icon: 'icon.leaf' },
-  { id: 'cat-friend', icon: 'icon.heart' },
-  { id: 'splash', icon: 'icon.drop' },
-  { id: 'miner', icon: 'icon.gem', secret: true },
-  { id: 'polyglot', icon: 'icon.globe' },
-  { id: 'loot', icon: 'icon.chest' },
-  { id: 'stargazer', icon: 'icon.star', secret: true },
-  { id: 'messenger', icon: 'icon.letter' },
-  { id: 'flat-earth', icon: 'icon.flat-earth', secret: true },
-  { id: 'konami', icon: 'icon.gamepad', secret: true }
+  { id: 'first-steps', icon: 'boot' },
+  { id: 'explorer', icon: 'map' },
+  { id: 'weather-wizard', icon: 'storm' },
+  { id: 'four-seasons', icon: 'leaf' },
+  { id: 'cat-friend', icon: 'heart' },
+  { id: 'splash', icon: 'drop' },
+  { id: 'polyglot', icon: 'globe' },
+  { id: 'loot', icon: 'chest' },
+  { id: 'stargazer', icon: 'star', secret: true },
+  { id: 'messenger', icon: 'letter' },
+  { id: 'flat-earth', icon: 'flat-earth', secret: true },
+  { id: 'konami', icon: 'gamepad', secret: true },
+  { id: 'first-catch', icon: 'fish' },
+  { id: 'angler', icon: 'rod' },
+  { id: 'river-legend', icon: 'crown', secret: true },
+  { id: 'full-notebook', icon: 'notebook' }
 ];
 
 export interface AchievementToast {

@@ -1,0 +1,26 @@
+{
+ "name": "icon_map",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "p": "#f3e2bf",
+  "P": "#d9b983",
+  "d": "#8a6a4e",
+  "r": "#c43a3a"
+ },
+ "ms": 167,
+ "rows": [
+  ".oooooooooo.",
+  ".oppppppppo.",
+  ".oppppprpro.",
+  ".opppppprpo.",
+  ".opdppprpro.",
+  ".opdpppppPo.",
+  ".oppdppppPo.",
+  ".opppdddpPo.",
+  ".ooppppdpPo.",
+  ".oppppppppo.",
+  ".oPPPPPPPPo.",
+  ".oooooooooo."
+ ]
+}

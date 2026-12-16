@@ -1,0 +1,30 @@
+{
+ "name": "prop_flowers__winter",
+ "legend": {
+  ".": "transparent",
+  "A": "#aab4c8",
+  "a": "#e8eef6",
+  "B": "#8a2424",
+  "b": "#c43a3a",
+  "C": "#c8c8dc",
+  "c": "#ffffff",
+  "G": "#b8cad2",
+  "g": "#879ca6",
+  "k": "#5f747c",
+  "y": "#ffe27a"
+ },
+ "ms": 167,
+ "rows": [
+  ".a.a..........",
+  "aaaaA.....b.B.",
+  ".ayA......bbBB",
+  "aAAAA.....bbBB",
+  ".A.A..c....bB.",
+  "..g..cyC...g..",
+  "..gG..C...Gg..",
+  ".Gg...g..Gg...",
+  "Gkg..Gg..gk.G.",
+  ".kgG.gkG.gkGg.",
+  "GkgkGgkgGkgkgG"
+ ]
+}

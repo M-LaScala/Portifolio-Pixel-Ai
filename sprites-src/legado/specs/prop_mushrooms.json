@@ -1,0 +1,30 @@
+{
+ "name": "prop_mushrooms",
+ "legend": {
+  ".": "transparent",
+  "d": "#8a2430",
+  "G": "#5a9e36",
+  "g": "#3a7a30",
+  "k": "#7a4a3a",
+  "o": "#2a1d1a",
+  "R": "#e0574a",
+  "r": "#c43a3a",
+  "S": "#c4ae8c",
+  "s": "#e2cca8",
+  "w": "#fff3e0"
+ },
+ "ms": 167,
+ "rows": [
+  "...oooo.........",
+  ".ooRwRRoo.......",
+  "oRRRRRwrro......",
+  "oRwRRRRrdo......",
+  "orrrrrrddo..oooo",
+  ".ookkkkoo..oRwRo",
+  "...osSo...oRRrdo",
+  "...osSoooo.ookko",
+  "...osSoRwo.osSo.",
+  "...osSooso.osSo.",
+  ".gGooooooogooooG"
+ ]
+}

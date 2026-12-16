@@ -117,6 +117,13 @@
 
 .card__art img {
   image-rendering: pixelated;
+  max-width: 100%;
+  height: auto;
+}
+
+/* The scenery (mountains, the ground strip...) is wide: its card takes a whole row. */
+.card--wide {
+  grid-column: 1 / -1;
 }
 
 .card__id {

@@ -1,0 +1,18 @@
+{
+ "name": "prop_leafpile__summer",
+ "legend": {
+  ".": "transparent",
+  "a": "#2e6a30",
+  "b": "#4a8c34",
+  "c": "#57983a",
+  "d": "#7fa632",
+  "e": "#1f4a2a"
+ },
+ "ms": 167,
+ "rows": [
+  "....bc.d.....",
+  "..dabbcadb...",
+  ".bcadbbacdba.",
+  "eaabdcabadcbe"
+ ]
+}

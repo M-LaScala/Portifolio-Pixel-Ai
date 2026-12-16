@@ -1,0 +1,26 @@
+{
+ "name": "icon_flat-earth",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "b": "#3f7ec8",
+  "g": "#5fae4e",
+  "d": "#6e4426",
+  "w": "#9fd0f5"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  "............",
+  "..oooooooo..",
+  "oobbgggbbboo",
+  "obggbbbbggbo",
+  "oobbbggbbboo",
+  ".oddddddddo.",
+  "..oooooooow.",
+  "..........w.",
+  "..........w.",
+  "............",
+  "............"
+ ]
+}

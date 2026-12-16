@@ -1,0 +1,25 @@
+{
+ "name": "icon_rain",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#f6fbff",
+  "w": "#c8d4e4",
+  "b": "#6ab4f0"
+ },
+ "ms": 167,
+ "rows": [
+  "....oooo....",
+  "..ooWWWWo...",
+  ".oWWWWWWWoo.",
+  "oWWWWWWWWWWo",
+  "owwwwwwwwwwo",
+  ".oooooooooo.",
+  "..b...b...b.",
+  ".b...b...b..",
+  "...b...b...b",
+  "..b...b...b.",
+  ".b...b...b..",
+  "............"
+ ]
+}

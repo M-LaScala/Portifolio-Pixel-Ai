@@ -1,0 +1,32 @@
+{
+ "name": "icon_chest",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "L": "#c4904e",
+  "W": "#9a6436",
+  "w": "#6e4426",
+  "v": "#45291a",
+  "m": "#c9952e",
+  "y": "#ffd36b"
+ },
+ "ms": 167,
+ "rows": [
+  "................",
+  "................",
+  "...oooooooooo...",
+  "..oLLLLLLLLLLo..",
+  ".oLWWmWWWWmWWLo.",
+  ".oWWWmWWWWmWWWo.",
+  ".ovvvmvvvvmvvvo.",
+  ".oooooyyyyooooo.",
+  ".owwwmwyywmwwwo.",
+  ".owwwmwoowmwwwo.",
+  ".owwwmwwwwmwwwo.",
+  ".owwwmwwwwmwwwo.",
+  ".ovvvmvvvvmvvvo.",
+  ".oooooooooooooo.",
+  "................",
+  "................"
+ ]
+}

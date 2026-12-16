@@ -1,0 +1,24 @@
+{
+ "name": "fish_boot",
+ "legend": {
+  ".": "transparent",
+  "L": "#8a5a34",
+  "o": "#2a1d1a",
+  "v": "#3e2616",
+  "W": "#d8b47a"
+ },
+ "ms": 167,
+ "rows": [
+  ".oooooo.......",
+  ".oLLLLo.......",
+  ".oLWWLo.......",
+  ".oLLLLo.......",
+  ".oLWWLo.......",
+  ".oLLLLoooo....",
+  ".oLLLLLLLLoo..",
+  ".oLLLLLLLLLLo.",
+  ".oLLLLLLLLLLo.",
+  ".ovvvvvvvvvvo.",
+  "..oooooooooo.."
+ ]
+}

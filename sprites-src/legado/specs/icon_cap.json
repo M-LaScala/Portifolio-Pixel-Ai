@@ -1,0 +1,25 @@
+{
+ "name": "icon_cap",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "w": "#5a4f7a",
+  "W": "#8a7fb0",
+  "y": "#ffd36b"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  ".....oo.....",
+  "...ooWWoo...",
+  ".ooWWwwwwoo.",
+  "owwwwwwwwwwo",
+  ".oowwwwwwooy",
+  "...owwwwo..y",
+  "...owwwwo..y",
+  "...oooooo.yy",
+  "............",
+  "............",
+  "............"
+ ]
+}

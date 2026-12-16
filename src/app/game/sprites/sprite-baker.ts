@@ -58,12 +58,12 @@ export function bakePixelSprite(def: PixelSpriteDef, season: Season, tokens: Sea
  * Paints snow on every upward-facing surface (roof tops, branches, fences...).
  * A pixel gets snow when the pixel above it is empty; flat runs get a thicker layer.
  */
-export function applySnow(img: PixelImage, tokens: SeasonTokens, seed = 1): void {
+export function applySnow(img: PixelImage, tokens: SeasonTokens, seed = 1, above = Infinity): void {
   const light = pack(hex(tokens.snow1));
   const shade = pack(hex(tokens.snow0));
   const tops: [number, number][] = [];
   for (let x = 0; x < img.w; x++) {
-    for (let y = 0; y < img.h; y++) {
+    for (let y = 0; y < Math.min(img.h, above); y++) {
       if (img.opaque(x, y) && !img.opaque(x, y - 1) && !img.isGlow(x, y)) tops.push([x, y]);
     }
   }

@@ -1,0 +1,70 @@
+{
+ "name": "landmark_chest",
+ "legend": {
+  ".": "transparent",
+  "G": "#fff6c8",
+  "g": "#ffc93a",
+  "L": "#c4904e",
+  "M": "#8a6420",
+  "m": "#c9952e",
+  "n": "#c9952e",
+  "o": "#2a1d1a",
+  "R": "#e0505a",
+  "v": "#45291a",
+  "W": "#9a6436",
+  "w": "#6e4426",
+  "Y": "#ffd36b",
+  "y": "#ffd36b"
+ },
+ "ms": 167,
+ "frames": [
+  {
+   "name": "f0",
+   "rows": [
+    "..................",
+    "..................",
+    "....oooooooooo....",
+    "..ooLLLLLLLLLLoo..",
+    ".oLLYmLLLLLLYmLWo.",
+    "oLLLmMLLLLLLmMLWWo",
+    "oWWWmMWWWWWWmMWwwo",
+    "oWWWmMWWWWWWmMwwwo",
+    "ovvvmMvvyyvvmMvvvo",
+    "ooooooooyMoooooooo",
+    "oLLLmMLLyMLLmMLLWo",
+    "oWWWmMWWoMWWmMWwwo",
+    "oWWWmMWWWWWWmMwwwo",
+    "oWwwmMwwwwwwmMwwvo",
+    "ovvvmMvvvvvvmMvvvo",
+    "oWwwmMwwwwwwmMwwvo",
+    "owwwmMwwwwwwmMwvvo",
+    "ovvvMMvvvvvvMMvvvo",
+    "oooooooooooooooooo"
+   ]
+  },
+  {
+   "name": "f1",
+   "rows": [
+    "....oooooooooo....",
+    "..ooLLLLLLLLLLoo..",
+    ".oLLYmLLLLLLYmLWo.",
+    "ovvvMMvvvvvvMMvvvo",
+    "ovvvvvvvGgvvvvvvvo",
+    "ovvvvvGgggYgvvvvvo",
+    "ovvvGggYgggggnvvvo",
+    "ogGggRgggGggggnnno",
+    "oggggggYggggGgnnno",
+    "ooooooooyMoooooooo",
+    "oLLLmMLLyMLLmMLLWo",
+    "oWWWmMWWoMWWmMWwwo",
+    "oWWWmMWWWWWWmMwwwo",
+    "oWwwmMwwwwwwmMwwvo",
+    "ovvvmMvvvvvvmMvvvo",
+    "oWwwmMwwwwwwmMwwvo",
+    "owwwmMwwwwwwmMwvvo",
+    "ovvvMMvvvvvvMMvvvo",
+    "oooooooooooooooooo"
+   ]
+  }
+ ]
+}

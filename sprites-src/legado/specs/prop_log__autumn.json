@@ -1,0 +1,23 @@
+{
+ "name": "prop_log__autumn",
+ "legend": {
+  ".": "transparent",
+  "L": "#c4904e",
+  "o": "#2a1d1a",
+  "P": "#e8c48a",
+  "v": "#45291a",
+  "W": "#9a6436",
+  "w": "#6e4426"
+ },
+ "ms": 167,
+ "rows": [
+  "............oo........",
+  ".ooooooooooowWoooooo..",
+  "oPPPoLLLLLLLLLLLLLLo..",
+  "oPLPoWWWWwwWWWWWWWWWo.",
+  "oLwLoWWWWWWWWWWwwWWWo.",
+  "oPLPoWWwwWWWWWWWWWWWo.",
+  "oPPPovvvvvvvvvvvvvvo..",
+  ".oooooooooooooooooo..."
+ ]
+}

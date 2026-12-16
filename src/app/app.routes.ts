@@ -15,6 +15,6 @@ export const routes: Routes = [
   { path: 'projects', ...page('projects', 'pages.projects'), loadComponent: () => import('./pages/projects/projects').then((m) => m.Projects) },
   { path: 'contact', ...page('contact', 'pages.contact'), loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact) },
   { path: 'cv', ...page('cv', 'pages.cv'), loadComponent: () => import('./pages/cv/cv').then((m) => m.Cv) },
-  { path: 'cave', ...page('cave', 'pages.cave'), loadComponent: () => import('./pages/cave/cave').then((m) => m.Cave) },
+  { path: 'fishing', ...page('fishing', 'pages.fishing'), loadComponent: () => import('./pages/fishing/fishing').then((m) => m.Fishing) },
   { path: '**', ...page(null, 'pages.notFound'), loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound) }
 ];

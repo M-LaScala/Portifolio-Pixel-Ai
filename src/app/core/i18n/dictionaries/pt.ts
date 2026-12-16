@@ -29,16 +29,14 @@ export const pt = {
     contact: 'Contato',
     cv: 'Currículo',
     notFound: 'Página não encontrada',
-    cave: 'Caverna'
+    fishing: 'Caderno de pesca'
   },
   common: {
     close: 'Fechar',
-    back: 'Voltar',
     newTab: '(abre em nova aba)',
     present: 'Atual',
     yearsShort: '{{n}} a',
     monthsShort: '{{n}} m',
-    and: 'e',
     expandPanel: 'Expandir painel',
     collapsePanel: 'Recolher painel',
     cancel: 'Cancelar',
@@ -95,7 +93,8 @@ export const pt = {
       storm: 'Tempestade',
       snow: 'Neve',
       fog: 'Neblina',
-      windy: 'Ventania'
+      windy: 'Ventania',
+      blizzard: 'Nevasca'
     }
   },
   almanac: {
@@ -114,7 +113,9 @@ export const pt = {
   },
   world: {
     interact: 'Interagir',
-    cave: 'Caverna',
+    fish: 'Pescar',
+    fishing: 'Ponte de pesca',
+    cat: 'Michael Jackson',
     label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para interagir com os lugares.',
     /** Painted on the billboard at the west end of the map (pixel font: letters, accents and spaces only). */
     billboard: {
@@ -220,7 +221,7 @@ export const pt = {
   },
   contact: {
     title: 'Correio do vilarejo',
-    lead: 'Escreva uma carta e o pombo-correio leva direto para o meu e-mail.',
+    lead: 'Escreva uma carta e coloque na caixa de correio: ela vai direto para o meu e-mail.',
     name: 'Seu nome',
     email: 'Seu e-mail',
     subject: 'Assunto',
@@ -260,10 +261,84 @@ export const pt = {
     quickLook: 'Resumo rápido',
     size: '{{n}} KB · PDF'
   },
-  cave: {
-    soon: 'Em breve',
-    text: 'Um mini game vai morar nesta caverna. Volte daqui a pouco, viajante!',
-    leave: 'Sair da caverna'
+  fishing: {
+    intro: 'Tudo o que já saiu do rio fica registrado aqui. Cada estação, hora e clima traz peixes diferentes.',
+    progress: '{{n}} de {{total}} registrados',
+    unknown: '???',
+    count: 'Pescado {{n}}×',
+    anytime: 'Qualquer época',
+    daytime: 'De dia',
+    go: 'Ir pescar',
+    hud: {
+      cast: 'Lançar a linha',
+      wait: 'Espere a boia afundar…',
+      bite: 'Fisgou! Aperte agora!',
+      reel: 'Segure para puxar · solte se a linha esticar',
+      caught: 'Você pescou: {{name}}!',
+      new: 'Novo no caderno!',
+      early: 'Cedo demais! O peixe fugiu.',
+      missed: 'Ele escapou…',
+      snapped: 'A linha arrebentou!',
+      slack: 'A linha afrouxou e ele fugiu.',
+      notebook: 'Caderno',
+      leave: 'Sair',
+      touch: 'Toque e segure a tela',
+      walk: 'A/D para sair'
+    },
+    items: {
+      lambari: { name: 'Lambari', note: 'Pequeno e agitado: belisca a isca o tempo todo.' },
+      tilapia: { name: 'Tilápia', note: 'Gosta de sol e de água calma.' },
+      piau: { name: 'Piau', note: 'Só sai da toca quando chove.' },
+      pacu: { name: 'Pacu', note: 'Tem dentes quase humanos. Não pergunte.' },
+      tucunare: { name: 'Tucunaré', note: 'Briga muito. Segure firme!' },
+      dourado: { name: 'Dourado', note: 'O rei dourado dos dias de céu limpo.' },
+      carpa: { name: 'Carpa', note: 'Paciente como um code review.' },
+      traira: { name: 'Traíra', note: 'Caça ao entardecer. Cuidado com os dentes.' },
+      bagre: { name: 'Bagre', note: 'Bigodudo e notívago.' },
+      truta: { name: 'Truta', note: 'Adora água gelada.' },
+      jundia: { name: 'Jundiá', note: 'Aparece quando o sol se põe no inverno.' },
+      pintado: { name: 'Pintado', note: 'Só morde quando neva.' },
+      boot: { name: 'Bota velha', note: 'Deprecated, mas ainda em produção.' },
+      keyboard: { name: 'Teclado sem Esc', note: 'Explica por que ninguém consegue sair do Vim.' },
+      duck: { name: 'Pato de borracha', note: 'Ouviu todos os seus bugs sem julgar.' },
+      'river-king': { name: 'Rei do Rio', note: 'Dizem que só aparece à noite, ainda mais nas tempestades.' }
+    }
+  },
+  villagers: {
+    guard: {
+      name: 'Guarda',
+      lines: [
+        'Bem-vindo à vila, viajante!',
+        'Tudo tranquilo por aqui. Nenhum bug passou pela torre hoje.',
+        'Dizem que tem um baú enterrado depois da ponte...',
+        'Minha lança nunca precisou de refatoração.'
+      ]
+    },
+    vendor: {
+      name: 'Vendedor',
+      lines: [
+        'Café quentinho! Compila mais rápido!',
+        'Pão de queijo saindo do forno!',
+        'Energético com raio: para aquele deploy de madrugada.',
+        'Aceito pagamento em commits.'
+      ]
+    },
+    dev: {
+      name: 'Dev cansado',
+      lines: [
+        'A IA vai roubar nosso emprego...',
+        'Notação Big O... notação Big O...',
+        'O(n²)... meu sono é O(1).',
+        'Na minha máquina funciona!',
+        'Deploy na sexta? Nunca mais.',
+        'Não é bug, é feature.',
+        'Saiu outro framework de JavaScript enquanto eu falava.',
+        'Qual é o framework da semana?',
+        'Café é meu runtime.',
+        'git push --force... o que eu fiz?',
+        'Esqueci o ponto e vírgula. De novo.'
+      ]
+    }
   },
   notFound: {
     title: 'Você se perdeu na floresta!',
@@ -271,9 +346,7 @@ export const pt = {
     back: 'Seguir a trilha até o início'
   },
   achievements: {
-    title: 'Conquistas',
     unlocked: 'Conquista desbloqueada!',
-    locked: 'Bloqueada',
     secret: 'Conquista secreta',
     progress: '{{n}} de {{total}} desbloqueadas',
     reset: 'Zerar progresso',
@@ -286,13 +359,16 @@ export const pt = {
       'four-seasons': { title: 'Quatro estações', desc: 'Veja o mundo nas quatro estações (vale entre visitas).' },
       'cat-friend': { title: 'Amigo dos gatos', desc: 'Faça carinho no gato da cabana.' },
       splash: { title: 'Tchibum!', desc: 'Toque na água do lago.' },
-      miner: { title: 'Minerador', desc: 'Encontre o cristal escondido na terra.' },
       polyglot: { title: 'Poliglota', desc: 'Troque o idioma do site.' },
       loot: { title: 'Saque lendário', desc: 'Pegue o currículo no baú.' },
       stargazer: { title: 'Desejo concedido', desc: 'Faça surgir uma estrela cadente no céu noturno.' },
       messenger: { title: 'Pombo-correio', desc: 'Envie uma carta.' },
       'flat-earth': { title: 'Terra plana', desc: 'Passe da borda do mundo e volte pelo outro lado.' },
-      konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' }
+      konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' },
+      'first-catch': { title: 'Primeira fisgada', desc: 'Pesque algo na ponte.' },
+      angler: { title: 'Pescador dedicado', desc: 'Pesque 10 vezes.' },
+      'river-legend': { title: 'Lenda do rio', desc: 'Pesque o Rei do Rio.' },
+      'full-notebook': { title: 'Caderno completo', desc: 'Registre tudo no caderno de pesca.' }
     }
   },
   lab: {
@@ -308,6 +384,8 @@ export const pt = {
       prop: 'Objetos',
       critter: 'Bichos',
       tree: 'Árvores',
+      scenery: 'Cenário',
+      fish: 'Pesca',
       icon: 'Ícones'
     }
   }

@@ -17,7 +17,7 @@ npm install
 npm start          # http://localhost:4200
 npm test           # testes unitários (Vitest)
 npm run build      # build de produção em dist/portifolio-pixel/browser
-npm run build:gh   # build com base-href do GitHub Pages + 404.html + .nojekyll
+npm run build:gh   # build do GitHub Pages (domínio próprio, na raiz) + 404.html + .nojekyll
 ```
 
 > Usa Angular 21 porque o Angular 22 exige Node ≥ 24.15. Ao atualizar o Node, dá para migrar com
@@ -26,9 +26,9 @@ npm run build:gh   # build com base-href do GitHub Pages + 404.html + .nojekyll
 ## Publicando no GitHub Pages
 
 O workflow `.github/workflows/deploy.yml` roda testes e build e publica a cada push na `main`.
-No repositório: **Settings → Pages → Source: GitHub Actions**. O `base-href` usa o nome do repositório
-automaticamente (`/Portifolio-Pixel-Ai/`). O `404.html` é uma cópia do `index.html`, para que links
-diretos como `/career` funcionem no Pages.
+No repositório: **Settings → Pages → Source: GitHub Actions**. O site usa o domínio próprio
+`www.matheuslascala.com.br` (arquivo `public/CNAME`), então é publicado na raiz (`base-href` `/`).
+O `404.html` é uma cópia do `index.html`, para que links diretos como `/career` funcionem no Pages.
 
 ## Como o mundo funciona
 
@@ -87,6 +87,10 @@ Para redesenhar um sprite, há três caminhos, do mais rápido ao mais livre:
      lado a lado na horizontal. `glowFile` (opcional) tem o mesmo layout e só os pixels que acendem à noite.
 3. **Árvores, arbustos e pedras** são procedurais (`sprites/procedural`) e mudam sozinhos com a
    estação. Dá para trocar qualquer um deles por PNG do mesmo jeito do item 2.
+4. **Cenário** (grupo "Cenário" na aba Sprites): as montanhas, os penhascos, os morros, a floresta
+   distante, o chão, as nuvens, o sol e a lua são gerados por código (`world/terrain.ts` e
+   `library/scenery.sprites.ts`), mas também aceitam PNG do mesmo jeito do item 2. O degradê do céu,
+   as estrelas, a aurora, o brilho do sol, a água e o clima continuam só no código.
 
 O herói é um avatar genérico; redesenhe `hero.*` para ficar com a sua cara.
 
@@ -98,6 +102,17 @@ O herói é um avatar genérico; redesenhe `hero.*` para ficar com a sua cara.
 
 ## Atalhos dentro do site
 
-`A`/`D` ou setas andam · `Shift` corre · `W`/`Espaço` pula · `E` entra no lugar · `1`–`5` viajam pela
-hotbar · clique ou toque em árvores, no lago, no gato e no céu à noite. Há 12 conquistas e um código
+`A`/`D` ou setas andam · `Shift` corre · `Espaço` pula · `W`/`S` olham para cima e para baixo ·
+`E` interage (lugares e moradores da vila) · `Esc` fecha janelas e diálogos · `1`–`5` viajam pela
+hotbar · clique ou toque em árvores, no lago, no gato Michael Jackson e no céu à noite. Há 16 conquistas e um código
 secreto clássico para descobrir.
+
+### Pesca na ponte
+
+Na ponte depois da vila, `E` (ou um clique na ponte) pega a vara. `E`, `Espaço` ou um toque na tela lança a linha;
+quando a boia afunda e aparece o `!`, aperte de novo para fisgar. Depois, segure para puxar e solte quando a linha
+esticar: mantenha o ponteiro na faixa verde até a barra dourada encher. `A`/`D` ou `Esc` guardam a vara.
+São 16 itens (12 peixes, 3 achados de dev e o lendário Rei do Rio), que mudam com a estação, a hora e o clima.
+O caderno de pesca (a página da ponte) guarda o que já foi pescado no navegador. Os itens ficam em
+`src/app/core/fishing/fishing.model.ts`, os textos em `fishing.items` dos dicionários e os desenhos em
+`fish.sprites.ts` (gerados por `sprites-src/tools/build_lote12.py`).

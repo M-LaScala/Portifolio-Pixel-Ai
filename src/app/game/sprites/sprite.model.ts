@@ -14,7 +14,7 @@ import type { SeasonTokens } from './palettes';
 export type PaletteEntry = string | null | { color: string; glow?: boolean };
 export type Palette = Record<string, PaletteEntry>;
 
-export type SpriteGroup = 'hero' | 'landmark' | 'prop' | 'critter' | 'tree' | 'icon';
+export type SpriteGroup = 'hero' | 'landmark' | 'prop' | 'critter' | 'tree' | 'scenery' | 'fish' | 'icon';
 
 /** Where the sprite is "held": `bottom` = bottom-centre (things standing on the ground). */
 export type Anchor = 'bottom' | 'center' | 'top-left' | readonly [number, number];
@@ -27,6 +27,8 @@ interface SpriteBase {
   fps?: number;
   /** Paint snow on upward-facing surfaces in winter. */
   snow?: boolean;
+  /** Only rows above this one get snow (e.g. not the braces under a bridge's deck). */
+  snowAbove?: number;
 }
 
 /** Hand-authored pixel map — edit the strings to redraw the sprite. */

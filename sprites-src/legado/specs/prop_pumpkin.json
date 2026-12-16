@@ -1,0 +1,29 @@
+{
+ "name": "prop_pumpkin",
+ "legend": {
+  ".": "transparent",
+  "d": "#8a3c1a",
+  "G": "#6a8a34",
+  "g": "#4a6a2a",
+  "H": "#ffc66a",
+  "o": "#2a1d1a",
+  "P": "#b4581c",
+  "p": "#e8862a",
+  "q": "#f6a640"
+ },
+ "ms": 167,
+ "rows": [
+  ".......oo.......",
+  "......oGgo......",
+  "..ooo.oggo.ooo..",
+  ".oHqqPHqqpPpppo.",
+  "oHqqqPHqqpPpppdo",
+  "oqqqPqqqpppPppdo",
+  "oqqpPqqppppPppdo",
+  "oqppPqpppppPpddo",
+  "oppppPppppPpdddo",
+  ".opppPppppPpddo.",
+  "..opppppppdddo..",
+  "...oooooooooo..."
+ ]
+}

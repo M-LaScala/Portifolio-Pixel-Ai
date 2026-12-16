@@ -1,0 +1,25 @@
+{
+ "name": "icon_compass",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#f3e2bf",
+  "r": "#e0574a",
+  "d": "#3a3350"
+ },
+ "ms": 167,
+ "rows": [
+  "...oooooo...",
+  ".ooWWWWWWoo.",
+  ".oWWWWrWWWo.",
+  "oWWWWrrWWWWo",
+  "oWWWWrrWWWWo",
+  "oWWWWodWWWWo",
+  "oWWWWddWWWWo",
+  "oWWWWddWWWWo",
+  ".oWWWdWWWWo.",
+  ".ooWWWWWWoo.",
+  "...oooooo...",
+  "............"
+ ]
+}

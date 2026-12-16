@@ -1,0 +1,28 @@
+{
+ "name": "fish_traira",
+ "legend": {
+  ".": "transparent",
+  "B": "#c9b88a",
+  "d": "#3a2c1c",
+  "e": "#1d1626",
+  "F": "#5e4a30",
+  "k": "#2a2018",
+  "M": "#7a6440",
+  "o": "#2a1d1a",
+  "T": "#4a3a26"
+ },
+ "ms": 167,
+ "rows": [
+  ".........oo.......",
+  ".o......oFFoo.....",
+  "oFo.....oFFFFoo...",
+  "oFFoooooTTTTTTToo.",
+  "oFFFFTTTkTTTdTTTTo",
+  "oFFFFMMMMMMMdMeMMo",
+  "oFFFFMMkMMkMdMMkMo",
+  "oFFFFBBBBBBBBBBBBo",
+  "oFFoooooBBBBBBBoo.",
+  "oFo.....ooFFooo...",
+  ".o........oo......"
+ ]
+}

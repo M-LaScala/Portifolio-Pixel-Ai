@@ -1,0 +1,25 @@
+{
+ "name": "fish_duck",
+ "legend": {
+  ".": "transparent",
+  "e": "#1d1626",
+  "O": "#ff8a2a",
+  "o": "#2a1d1a",
+  "W": "#fff3b0",
+  "Y": "#ffd84a",
+  "y": "#e8a92a"
+ },
+ "ms": 167,
+ "rows": [
+  ".....oooo...",
+  "....oYYYYo..",
+  "....oYYeYooo",
+  "....oYYYYOOo",
+  ".....oYYYoo.",
+  "oo..oYYYYYo.",
+  "oYooYYYYYYYo",
+  "oYYYYYWWYYYo",
+  ".oyyyyyyyyo.",
+  "..oooooooo.."
+ ]
+}

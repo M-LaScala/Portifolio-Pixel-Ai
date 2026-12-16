@@ -1,0 +1,25 @@
+{
+ "name": "icon_pin",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "r": "#e0574a",
+  "R": "#ff8a7a",
+  "W": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "...oooooo...",
+  "..orRRrrro..",
+  ".orRrrrrrro.",
+  ".orrrooorro.",
+  ".orrroWorro.",
+  ".orrrooorro.",
+  ".orrrrrrrro.",
+  "..orrrrrro..",
+  "...orrrro...",
+  "....orro....",
+  ".....oo.....",
+  "............"
+ ]
+}

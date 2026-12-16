@@ -1,0 +1,32 @@
+{
+ "name": "fish_carpa",
+ "legend": {
+  ".": "transparent",
+  "B": "#f0d090",
+  "d": "#6e4420",
+  "e": "#1d1626",
+  "F": "#a8683a",
+  "h": "#e0aa5a",
+  "M": "#c98a3a",
+  "o": "#2a1d1a",
+  "T": "#8a5a2a",
+  "w": "#fff6e0",
+  "x": "#3a2a22"
+ },
+ "ms": 167,
+ "rows": [
+  "........oo...........",
+  ".o.....oFFoooo.......",
+  "oFo....oFFFFFFo......",
+  "oFFo...oTTTTTTToo....",
+  "oFFFoooTTTTTTTTTTo...",
+  "oFFFFTTTTTTTdweTTo...",
+  "oFFFFMMMMhMMdMMMMo...",
+  "oFFFFMMMhMMhdMMMMox..",
+  "oFFFFBBBBBBBdBBBBx.xx",
+  "oFFFoooBBBBBBBBBBox..",
+  "oFFo...oBBBBBBBoo..x.",
+  "oFo.....ooFFooo......",
+  ".o........oo........."
+ ]
+}

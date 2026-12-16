@@ -1,0 +1,31 @@
+{
+ "name": "fish_dourado",
+ "legend": {
+  ".": "transparent",
+  "B": "#fff0b0",
+  "d": "#a05a14",
+  "e": "#1d1626",
+  "F": "#ff8a3a",
+  "h": "#ffe08a",
+  "M": "#ffb83a",
+  "o": "#2a1d1a",
+  "T": "#c9781a",
+  "w": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "..........o.........",
+  ".o......ooFoooooo...",
+  "oFo....oFFFFFFFFFo..",
+  "oFFoo..oFFTTTTTTToo.",
+  "oFFFFoooTTTTTTTTTTTo",
+  ".oFFFFTTTTTTTTdweTTo",
+  "..ooFFMMMhMMhMdMMMMo",
+  "..ooFFMMhMMhMMdMMMMo",
+  ".oFFFFBBBBBBBBdBBBBo",
+  "oFFFFoooBBBBBBBBBBBo",
+  "oFFoo...ooBBBBBBBoo.",
+  "oFo.......ooFFooo...",
+  ".o..........oo......"
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "name": "icon_scroll",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "p": "#f3e2bf",
+  "P": "#d9b983",
+  "d": "#8a6a4e"
+ },
+ "ms": 167,
+ "rows": [
+  ".oooooooooo.",
+  "oPppppppppPo",
+  ".oooooooooo.",
+  "..oppppppo..",
+  "..opddddpo..",
+  "..oppppppo..",
+  "..opdddppo..",
+  "..oppppppo..",
+  "..opddddpo..",
+  ".oooooooooo.",
+  "oPppppppppPo",
+  ".oooooooooo."
+ ]
+}

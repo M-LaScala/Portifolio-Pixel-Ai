@@ -1,16 +1,15 @@
 import { ART } from '../sprites/catalog';
+import { rigOf, type CharacterRig, type Hands } from '../sprites/rigs';
 /**
  * The player character's movement and animation state. Rendering lives in the engine; this class
  * only decides where the hero is and which frame to show.
  */
 
-export const WALK_SPEED = 48;
-export const RUN_SPEED = 96;
+export const WALK_SPEED = 56;
+export const RUN_SPEED = 112;
 const GRAVITY = 420;
-const JUMP_VELOCITY = -128;
-
-/** Rows the head moves down in each frame (keeps the winter hat glued to the head). */
-const HEAD_OFFSET = { idle: [0, 1], walk: [1, 0, 1, 0], jump: [0], look: [0] } as const;
+/** About 24 px high: over the cat, and a good look at the taller village. */
+const JUMP_VELOCITY = -142;
 
 export interface HeroInput {
   left: boolean;
@@ -46,12 +45,16 @@ export class Hero {
   private stepTime = 0;
   private moveDir: 1 | -1 = 1;
 
-  /** `skin` is the sprite prefix (see ART.characters in sprites/catalog.ts): the player or Matheus, same body and frames. */
+  /** Where the head and hands are on this body, and how its walk runs (sprites/rigs.ts). */
+  readonly rig: CharacterRig;
+
+  /** `skin` is the sprite prefix (see ART.characters in sprites/catalog.ts): the player or Matheus. */
   constructor(
     x: number,
     readonly skin: string = ART.characters.player
   ) {
     this.x = x;
+    this.rig = rigOf(skin);
   }
 
   get onGround(): boolean {
@@ -100,7 +103,7 @@ export class Hero {
     let dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
     let speed = 0;
     if (dir !== 0) {
-      this.target = null;
+        this.target = null;
       speed = this.input.run ? RUN_SPEED : WALK_SPEED;
       this.facing = dir as 1 | -1;
     } else if (this.target !== null) {
@@ -152,21 +155,38 @@ export class Hero {
     }
   }
 
-  frame(): { sprite: string; frame: number; head: number } {
+  /**
+   * The sprite and frame to draw, with where the head and the hands are in it (for the accessories).
+   * In the rain, standing and walking use the frames that hold the umbrella (`holding`); a jump keeps
+   * the separate umbrella, raised with the hand.
+   */
+  frame(rain = false): { sprite: string; frame: number; head: number; hands: Hands; holding: boolean } {
+    const { head, hands, walkFrames, walkFps } = this.rig;
+    if (rain && this.anim !== 'jump') {
+      const walking = this.anim === 'walk';
+      const frame = walking ? Math.floor(this.animTime * walkFps) % walkFrames : Math.floor(this.animTime * 2) % 2;
+      const free = (walking ? this.rig.rain.walk : this.rig.rain.idle)[frame];
+      return { sprite: `${this.skin}.rain-${walking ? 'walk' : 'idle'}`, frame, head: 0, hands: { front: free, back: free }, holding: true };
+    }
+    return { ...this.pose(), holding: false };
+  }
+
+  private pose(): { sprite: string; frame: number; head: number; hands: Hands } {
+    const { head, hands, walkFrames, walkFps } = this.rig;
     switch (this.anim) {
       case 'jump':
-        return { sprite: `${this.skin}.jump`, frame: 0, head: HEAD_OFFSET.jump[0] };
+        return { sprite: `${this.skin}.jump`, frame: 0, head: head.jump, hands: hands.jump };
       case 'look-up':
       case 'look-down':
-        return { sprite: `${this.skin}.${this.anim}`, frame: 0, head: HEAD_OFFSET.look[0] };
+        return { sprite: `${this.skin}.${this.anim}`, frame: 0, head: head.look, hands: hands.look };
       case 'walk': {
-        const frame = Math.floor(this.animTime * 9) % 4;
+        const frame = Math.floor(this.animTime * walkFps) % walkFrames;
         const look = this.gaze < 0 ? '-up' : this.gaze > 0 ? '-down' : '';
-        return { sprite: `${this.skin}.walk${look}`, frame, head: HEAD_OFFSET.walk[frame] };
+        return { sprite: `${this.skin}.walk${look}`, frame, head: head.walk[frame] ?? 0, hands: hands.walk[frame] ?? hands.look };
       }
       default: {
-        const frame = Math.floor(this.animTime * 2) % 2;
-        return { sprite: `${this.skin}.idle`, frame, head: HEAD_OFFSET.idle[frame] };
+        const frame = Math.floor(this.animTime * 2) % head.idle.length;
+        return { sprite: `${this.skin}.idle`, frame, head: head.idle[frame] ?? 0, hands: hands.idle[frame] ?? hands.look };
       }
     }
   }

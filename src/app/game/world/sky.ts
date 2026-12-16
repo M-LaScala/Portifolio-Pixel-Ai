@@ -1,5 +1,6 @@
 import { RGB, css, mix } from '../engine/color';
 import { bayer, hash2, mulberry32 } from '../engine/random';
+import type { BakedSprite } from '../sprites/sprite.model';
 import type { Mood } from './mood';
 
 /**
@@ -86,12 +87,13 @@ export class SkyRenderer {
     this.bolts = this.bolts.filter((b) => b.life > 0);
   }
 
-  draw(ctx: CanvasRenderingContext2D, mood: Mood, w: number, skyH: number, time: number, camX: number): void {
+  /** `sun` and `moon` are their sprites (scenery.sun / scenery.moon); only their glow is drawn here. */
+  draw(ctx: CanvasRenderingContext2D, mood: Mood, w: number, skyH: number, time: number, camX: number, sun: BakedSprite, moon: BakedSprite): void {
     this.drawGradient(ctx, mood, w, skyH);
     if (mood.stars > 0.01) this.drawStars(ctx, mood, w, skyH, time, camX);
     if (this.aurora > 0.01) this.drawAurora(ctx, w, skyH, time);
-    if (mood.moon > 0.01) this.drawMoon(ctx, mood, w, skyH);
-    if (mood.sun > 0.01) this.drawSun(ctx, mood, w, skyH, time);
+    if (mood.moon > 0.01) this.drawMoon(ctx, mood, w, skyH, moon);
+    if (mood.sun > 0.01) this.drawSun(ctx, mood, w, skyH, time, sun);
     for (const s of this.shooting) this.drawShootingStar(ctx, s);
   }
 
@@ -157,7 +159,7 @@ export class SkyRenderer {
     ctx.globalAlpha = 1;
   }
 
-  private drawSun(ctx: CanvasRenderingContext2D, mood: Mood, w: number, h: number, time: number): void {
+  private drawSun(ctx: CanvasRenderingContext2D, mood: Mood, w: number, h: number, time: number, sprite: BakedSprite): void {
     const cx = Math.round(mood.bodyX * w);
     const cy = Math.round(mood.bodyY * h);
     const warm = mood.bodyY > 0.6;
@@ -168,14 +170,12 @@ export class SkyRenderer {
       disc(ctx, cx, cy, r + Math.sin(time * 1.4 + r) * 0.6);
     }
     ctx.globalAlpha = mood.sun;
-    ctx.fillStyle = warm ? '#ffb45a' : '#ffe9a0';
-    disc(ctx, cx, cy, 8);
-    ctx.fillStyle = warm ? '#ffe2a0' : '#fffbe6';
-    disc(ctx, cx - 1, cy - 1, 5);
+    const frame = sprite.frames[warm ? Math.min(1, sprite.frames.length - 1) : 0];
+    ctx.drawImage(frame, cx - sprite.ax, cy - sprite.ay);
     ctx.globalAlpha = 1;
   }
 
-  private drawMoon(ctx: CanvasRenderingContext2D, mood: Mood, w: number, h: number): void {
+  private drawMoon(ctx: CanvasRenderingContext2D, mood: Mood, w: number, h: number, sprite: BakedSprite): void {
     const cx = Math.round(mood.bodyX * w);
     const cy = Math.round(mood.bodyY * h);
     ctx.globalAlpha = mood.moon * 0.12;
@@ -184,12 +184,7 @@ export class SkyRenderer {
     ctx.globalAlpha = mood.moon * 0.18;
     disc(ctx, cx, cy, 11);
     ctx.globalAlpha = mood.moon;
-    ctx.fillStyle = '#f2ecd6';
-    disc(ctx, cx, cy, 7);
-    ctx.fillStyle = '#d4ccb4';
-    ctx.fillRect(cx - 3, cy - 2, 2, 2);
-    ctx.fillRect(cx + 2, cy + 1, 3, 2);
-    ctx.fillRect(cx - 1, cy + 3, 2, 1);
+    ctx.drawImage(sprite.frames[0], cx - sprite.ax, cy - sprite.ay);
     ctx.globalAlpha = 1;
   }
 

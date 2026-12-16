@@ -17,7 +17,6 @@
   --paper-line: rgba(90, 61, 42, 0.18);
 
   /* Wood */
-  --wood-light: #c08a4c;
   --wood: #8a5a32;
   --wood-dark: #5c3a21;
 
@@ -52,14 +51,10 @@
   --fs-xs: 12px;
   --fs-sm: 15px;
   --fs-md: 18px;
-  --fs-lg: 22px;
-  --fs-xl: 28px;
 
   /* Layout */
   --hud-h: 64px;
   --hotbar-h: 96px;
-  --stage-gap: 20px;
-  --radius: 0;
 
   /* Motion */
   --step-fast: 120ms;
@@ -71,9 +66,6 @@
     --px: 2px;
     --hud-h: 56px;
     --hotbar-h: 84px;
-    --stage-gap: 12px;
     --fs-md: 17px;
-    --fs-lg: 19px;
-    --fs-xl: 22px;
   }
 }

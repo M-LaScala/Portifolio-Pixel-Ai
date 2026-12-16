@@ -1,0 +1,24 @@
+{
+ "name": "icon_leaf",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "a": "#e07c26",
+  "A": "#8a3a16"
+ },
+ "ms": 167,
+ "rows": [
+  "........ooo.",
+  "......ooaao.",
+  "....ooaaaAo.",
+  "...oaaaaAao.",
+  "..oaaaaAaao.",
+  "..oaaaAaaao.",
+  ".oaaaAaaao..",
+  ".oaaAaaaoo..",
+  ".oaAaaoo....",
+  ".oAoooo.....",
+  "oo..........",
+  "o..........."
+ ]
+}

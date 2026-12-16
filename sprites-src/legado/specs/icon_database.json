@@ -1,0 +1,24 @@
+{
+ "name": "icon_database",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "d": "#7a8cc8",
+  "D": "#c8d4ff"
+ },
+ "ms": 167,
+ "rows": [
+  "..oooooooo..",
+  ".oddddddddo.",
+  ".oooooooooo.",
+  ".oddddddddo.",
+  ".odDddddddo.",
+  ".oooooooooo.",
+  ".oddddddddo.",
+  ".odDddddddo.",
+  ".oooooooooo.",
+  ".oddddddddo.",
+  "..oooooooo..",
+  "............"
+ ]
+}

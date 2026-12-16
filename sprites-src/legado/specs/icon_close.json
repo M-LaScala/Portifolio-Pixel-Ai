@@ -1,0 +1,23 @@
+{
+ "name": "icon_close",
+ "legend": {
+  ".": "transparent",
+  "o": "#1d1626",
+  "W": "#fff6e0"
+ },
+ "ms": 167,
+ "rows": [
+  "............",
+  ".oo......oo.",
+  "oWWo....oWWo",
+  ".oWWo..oWWo.",
+  "..oWWooWWo..",
+  "...oWWWWo...",
+  "...oWWWWo...",
+  "..oWWooWWo..",
+  ".oWWo..oWWo.",
+  "oWWo....oWWo",
+  ".oo......oo.",
+  "............"
+ ]
+}

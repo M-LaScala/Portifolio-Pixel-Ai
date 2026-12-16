@@ -1,0 +1,33 @@
+{
+ "name": "critter_butterfly",
+ "legend": {
+  ".": "transparent",
+  "A": "#ffe08a",
+  "a": "#f6a23a",
+  "d": "#c8661e",
+  "o": "#2a1d1a"
+ },
+ "ms": 125,
+ "frames": [
+  {
+   "name": "f0",
+   "rows": [
+    "..o.o..",
+    "aAAoAAa",
+    "daAoAad",
+    ".ddodd.",
+    "...o..."
+   ]
+  },
+  {
+   "name": "f1",
+   "rows": [
+    "..o.o..",
+    ".AAoAA.",
+    ".aAoAa.",
+    "..dod..",
+    "...o..."
+   ]
+  }
+ ]
+}
