@@ -7,16 +7,19 @@ RAW = os.path.join(os.path.dirname(__file__), '..', 'raw')
 CHARS = 'abcdefghijklmnpqrstuvwxyzABCDEFGHIJKLMNPQRSTUVWXYZ'
 load = lambda p: Image.open(os.path.join(RAW, p)).convert('RGBA')
 
+# The row each cat pose rests on: its paws, or its belly lying down. Not the lowest pixel, because
+# sitting, licking and lying the tail curls below the body; resting that on the ground lifted the cat
+# 1-2 px, so the tail now hangs over the grass instead (the sprite's anchor is row 18, below row 17).
+CAT_REST = {'anim-0': 16, 'anim-2': 16, 'sit': 16, 'lie': 14, 'lick': 16, 'stretch': 16}
+
 def cat_frames():
-  """Feet on one line (row 17), all on a 20x18 canvas; the stretch came out facing left, so it is mirrored."""
-  names = ['anim-0', 'anim-2', 'sit', 'lie', 'lick', 'stretch']
+  """Paws (or belly) on row 17 of a 20x20 canvas; the stretch came out facing left, so it is mirrored."""
   out = []
-  for n in names:
+  for n, rest in CAT_REST.items():
     im = load(f'cat/{n}.png')
     if n == 'stretch': im = ImageOps.mirror(im)
-    bottom = im.getbbox()[3] - 1
-    c = Image.new('RGBA', (20, 18), (0, 0, 0, 0))
-    c.paste(im, (0, 17 - bottom))
+    c = Image.new('RGBA', (20, 20), (0, 0, 0, 0))
+    c.paste(im, (0, 17 - rest))
     out.append(c)
   return out
 
