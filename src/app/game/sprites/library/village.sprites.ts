@@ -293,6 +293,39 @@ export const VILLAGE_FENCE_A: PixelSpriteDef = {
   ]
 };
 
+/** The stake that closes each end of the village fence (the tiles' rails run off their edges). */
+export const VILLAGE_FENCE_POST: PixelSpriteDef = {
+  id: 'prop.village-fence.post',
+  group: 'prop',
+  snow: true,
+  palette: {
+    L: '@wood3',
+    o: '@outline',
+    W: '@wood2',
+    w: '@wood1'
+  },
+  frames: [
+    `
+      .oo.
+      oLWo
+      oLWo
+      oLWo
+      oLWo
+      oLWo
+      oLWo
+      oLwo
+      oLWo
+      oLWo
+      oLWo
+      oLWo
+      oLWo
+      oLWo
+      oLwo
+      oooo
+    `
+  ]
+};
+
 export const VILLAGE_FENCE_B: PixelSpriteDef = {
   id: 'prop.village-fence.b',
   group: 'prop',
@@ -1307,4 +1340,4 @@ export const STALL: PixelSpriteDef = {
   ]
 };
 
-export const VILLAGE_SPRITES = [GUILD, QUEST_BOARD, MAILBOX, VILLAGE_FENCE_A, VILLAGE_FENCE_B, VILLAGE_FENCE_C, WATCHTOWER, BENCH, HERO_SIT, FOUNTAIN, BRIDGE, DIG_SPOT, CAT, GUARD, VENDOR, DEV, STALL];
+export const VILLAGE_SPRITES = [GUILD, QUEST_BOARD, MAILBOX, VILLAGE_FENCE_A, VILLAGE_FENCE_B, VILLAGE_FENCE_C, VILLAGE_FENCE_POST, WATCHTOWER, BENCH, HERO_SIT, FOUNTAIN, BRIDGE, DIG_SPOT, CAT, GUARD, VENDOR, DEV, STALL];

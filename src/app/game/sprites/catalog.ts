@@ -64,6 +64,7 @@ export const ART = {
     guild: 'landmark.guild',
     tower: 'prop.tower',
     villageFence: ['prop.village-fence.a', 'prop.village-fence.b', 'prop.village-fence.c'],
+    villageFencePost: 'prop.village-fence.post',
     /** The square around the statue. */
     bench: 'prop.bench',
     fountain: 'prop.fountain',

@@ -127,9 +127,14 @@ const FALLISH: readonly Season[] = ['autumn'];
 function villageFence(): SceneryItem[] {
   const order = [0, 1, 2, 0, 2, 1, 1, 0, 2];
   const items: SceneryItem[] = [];
-  for (let x = TOWERS.west + 32, i = 0; x < TOWERS.east - 12; x += 24, i++) {
+  const first = TOWERS.west + 32;
+  let x = first;
+  for (let i = 0; x < TOWERS.east - 12; x += 24, i++) {
     items.push({ sprite: ART.props.villageFence[order[i % order.length]], x, plane: 'behind' });
   }
+  // A stake closes each end, so the rails don't stop in mid-air.
+  items.push({ sprite: ART.props.villageFencePost, x: first - 13, plane: 'behind' });
+  items.push({ sprite: ART.props.villageFencePost, x: x - 24 + 13, plane: 'behind' });
   return items;
 }
 
@@ -138,7 +143,6 @@ export const SCENERY: readonly SceneryItem[] = [
   // Billboard by the west end, just past the seam where the world loops
   { sprite: ART.props.billboard.pt, x: -168, plane: 'main', lang: 'pt' },
   { sprite: ART.props.billboard.en, x: -168, plane: 'main', lang: 'en' },
-  { sprite: ART.props.lamp, x: -112, plane: 'main' },
   // West woods
   { sprite: ART.scenery.pine[2], x: -40, plane: 'main', shake: true },
   { sprite: ART.scenery.oak[2], x: 34, plane: 'main', shake: true },
@@ -149,7 +153,6 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.snowman, x: 152, plane: 'main', seasons: ['winter'] },
   // Campfire (home): Matheus' camp outside the village
   { sprite: ART.props.log, x: 214, plane: 'main' },
-  { sprite: ART.props.lamp, x: 240, plane: 'main' },
   { sprite: ART.props.sign, x: 262, plane: 'main' },
   { sprite: ART.props.leafpile, x: 229, plane: 'main', seasons: FALLISH },
   // The trail from the camp to the village
