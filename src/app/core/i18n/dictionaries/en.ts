@@ -112,8 +112,6 @@ export const en: Dictionary = {
     interact: 'Interact',
     fish: 'Fish',
     fishing: 'Fishing bridge',
-    sit: 'Sit',
-    bench: 'Bench',
     cat: 'Michael Jackson',
     label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to interact with places.',
     billboard: {

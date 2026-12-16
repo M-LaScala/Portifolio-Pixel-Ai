@@ -40,8 +40,6 @@ export class Hero {
   readonly input: HeroInput = { left: false, right: false, run: false, up: false, down: false };
   /** Distance moved because of the player (feeds the "first steps" achievement). */
   playerDistance = 0;
-  /** Sitting on the bench: any move (or a jump) stands the hero up. */
-  sitting = false;
 
   private animTime = 0;
   private stepTime = 0;
@@ -63,8 +61,7 @@ export class Hero {
     return this.y >= 0 && this.vy >= 0;
   }
 
-  get anim(): 'idle' | 'walk' | 'jump' | 'look-up' | 'look-down' | 'sit' {
-    if (this.sitting) return 'sit';
+  get anim(): 'idle' | 'walk' | 'jump' | 'look-up' | 'look-down' {
     if (!this.onGround) return 'jump';
     if (this.speed > 1) return 'walk';
     if (this.gaze < 0) return 'look-up';
@@ -84,14 +81,12 @@ export class Hero {
 
   jump(): boolean {
     if (!this.onGround) return false;
-    this.sitting = false;
     this.vy = JUMP_VELOCITY;
     this.y = -0.01;
     return true;
   }
 
   travelTo(x: number, speed: number, arrivalFacing: 1 | -1 | null = null): void {
-    this.sitting = false;
     this.target = x;
     this.travelSpeed = speed;
     this.arrivalFacing = arrivalFacing;
@@ -108,8 +103,7 @@ export class Hero {
     let dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
     let speed = 0;
     if (dir !== 0) {
-      this.sitting = false;
-      this.target = null;
+        this.target = null;
       speed = this.input.run ? RUN_SPEED : WALK_SPEED;
       this.facing = dir as 1 | -1;
     } else if (this.target !== null) {
@@ -164,8 +158,6 @@ export class Hero {
   frame(): { sprite: string; frame: number; head: number } {
     const { head, walkFrames, walkFps } = this.rig;
     switch (this.anim) {
-      case 'sit':
-        return { sprite: `${this.skin}.sit`, frame: 0, head: head.sit };
       case 'jump':
         return { sprite: `${this.skin}.jump`, frame: 0, head: head.jump };
       case 'look-up':

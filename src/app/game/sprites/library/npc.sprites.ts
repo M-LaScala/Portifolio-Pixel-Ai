@@ -1,5 +1,5 @@
 import type { Palette, PixelSpriteDef } from '../sprite.model';
-import { CLASSIC_IDLE, CLASSIC_JUMP, CLASSIC_WALK } from './hero-classic.sprites';
+import { CLASSIC_ACCESSORIES, CLASSIC_IDLE, CLASSIC_JUMP, CLASSIC_WALK } from './hero-classic.sprites';
 import { ICON_SPRITES } from './icons.sprites';
 
 /**
@@ -78,4 +78,4 @@ const HERO_ICON = ICON_SPRITES.find((s) => s.id === 'icon.hero');
 if (!HERO_ICON) throw new Error('npc.sprites: icon.hero is missing');
 export const MATHEUS_ICON = matheus(HERO_ICON, 'icon.matheus', PACK_PEEK);
 
-export const NPC_SPRITES = [NPC_IDLE, NPC_WALK, NPC_JUMP, MATHEUS_ICON];
+export const NPC_SPRITES = [NPC_IDLE, NPC_WALK, NPC_JUMP, MATHEUS_ICON, ...CLASSIC_ACCESSORIES];

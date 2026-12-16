@@ -76,8 +76,7 @@ export const LOCATION_ORDER: readonly LocationId[] = ['home', 'about', 'contact'
 export const TOWERS = { west: 372, east: 1062 } as const;
 /** The river the bridge spans: a gap in the ground strip between these world x. */
 export const RIVER = { x0: 1130, x1: 1242 } as const;
-/** The bench by the statue (E to sit) and the stall of the coffee vendor. */
-export const BENCH_X = 720;
+/** The stall of the coffee vendor. (The bench by the statue is out for now: sitting comes back later, facing the viewer.) */
 export const STALL_X = 648;
 export const FOUNTAIN_X = 830;
 
@@ -171,11 +170,10 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.sunflower, x: 589, plane: 'main', seasons: ['summer'] },
   { sprite: ART.props.flowers, x: 589, plane: 'main', seasons: ['spring'] },
   { sprite: ART.props.lamp, x: 608, plane: 'main' },
-  // Between the stall and the bench
+  // Between the stall and the statue
   { sprite: ART.props.flowers, x: 691, plane: 'main', seasons: WARM },
   { sprite: ART.props.pumpkin, x: 691, plane: 'main', seasons: FALLISH, flip: true },
-  // The square (career): bench, statue, fountain
-  { sprite: ART.props.bench, x: BENCH_X, plane: 'main' },
+  // The square (career): statue, fountain
   { sprite: ART.props.fountain, x: FOUNTAIN_X, plane: 'main' },
   { sprite: ART.props.flowers, x: 863, plane: 'main', seasons: WARM, flip: true },
   { sprite: ART.props.lamp, x: 900, plane: 'main' },

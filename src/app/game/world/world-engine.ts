@@ -13,7 +13,6 @@ import { Hero, RUN_SPEED } from './hero';
 import { WorldInput } from './input';
 import { Npc } from './npc';
 import {
-  BENCH_X,
   FOUNTAIN_X,
   LOCATIONS,
   LOCATION_ORDER,
@@ -38,14 +37,14 @@ import { Lake } from './water';
 import { FishingGame, FishingState } from './fishing';
 import type { CatchId } from '../../core/fishing/fishing.model';
 
-/** Things by the path you can use with E besides the places: the bench and the villagers. */
-export type Thing = 'bench' | VillagerId;
+/** Things by the path you can use with E besides the places: the villagers. */
+export type Thing = VillagerId;
 
 export interface EngineCallbacks {
   navigate(id: LocationId): void;
   hover(id: LocationId | null): void;
   nearby(id: LocationId | null): void;
-  /** The bench or a villager is within reach (when no place is). */
+  /** A villager is within reach (when no place is). */
   nearbyThing(thing: Thing | null): void;
   /** Hovering Michael Jackson (his name tag). */
   hoverCat(hovered: boolean): void;
@@ -79,7 +78,7 @@ const LAMP_LIGHT: RGB = [255, 214, 140];
 const WINDOW_LIGHT: RGB = [255, 196, 110];
 /** Seconds the hero digs before the buried chest shows up. */
 const DIG_TIME = 1.1;
-/** How close the hero must stand to use the bench or talk to a villager. */
+/** How close the hero must stand to talk to a villager. */
 const THING_REACH = 16;
 /** The chest sits this deep in the dug hole. */
 const CHEST_SINK = 8;
@@ -181,8 +180,6 @@ export class WorldEngine {
   private digging = 0;
   private mailFlag = 0;
   private nearbyThingId: Thing | null = null;
-  /** A tap on the bench: sit down on arriving there. */
-  private sitOnArrival = false;
   /** The fishing game, while the hero holds the rod on the bridge. */
   private fishing: FishingGame | null = null;
   private fishOnArrival = false;
@@ -390,7 +387,6 @@ export class WorldEngine {
   /** Walks (or runs, if far) to a landmark. `instant` places the hero there directly. */
   travelTo(id: LocationId | null, instant = false): void {
     if (!id) return;
-    this.sitOnArrival = false;
     this.fishOnArrival = false;
     this.stopFishing();
     const loc = LOCATIONS[id];
@@ -567,8 +563,6 @@ export class WorldEngine {
       arrived: () => {
         if (this.goingIn && Math.abs(this.hero.x - LOCATIONS[this.goingIn].x) < 1) this.goIn(this.goingIn);
         if (!this.chestDug && !this.digging && Math.abs(this.hero.x - LOCATIONS.cv.standX) < 2) this.startDig();
-        if (this.sitOnArrival && Math.abs(this.hero.x - BENCH_X) < 1) this.useThing('bench');
-        this.sitOnArrival = false;
         if (this.fishOnArrival && Math.abs(this.hero.x - LOCATIONS.fishing.standX) < 1) this.fish();
         this.fishOnArrival = false;
       }
@@ -599,7 +593,7 @@ export class WorldEngine {
       this.nearbyId = near;
       this.callbacks.nearby(near);
     }
-    const thing = near || this.inside || this.hero.sitting ? null : this.thingNear();
+    const thing = near || this.inside ? null : this.thingNear();
     if (thing !== this.nearbyThingId) {
       this.nearbyThingId = thing;
       this.callbacks.nearbyThing(thing);
@@ -1043,7 +1037,7 @@ export class WorldEngine {
         flip: item.flip,
         sway: SWAYS.has(item.sprite) ? this.swayAt(item.x) : 0,
         parallax,
-        hit: item.shake && plane === 'main' ? { kind: 'tree', index } : item.sprite === ART.props.bench ? { kind: 'bench' } : undefined,
+        hit: item.shake && plane === 'main' ? { kind: 'tree', index } : undefined,
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
       if (LIT_SPRITES.has(item.sprite)) this.lanternLights(box, frame);
@@ -1255,7 +1249,7 @@ export class WorldEngine {
   /** The guard, the vendor (behind his stall's counter) and the tired dev, standing at their posts. */
   private drawVillagers(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
     const rain = this.mood.rain > 0.3;
-    const umbrella = rain ? this.sprites.get(ART.accessories.umbrella, this.season) : null;
+    const umbrella = rain ? this.sprites.get(ART.accessories.villagerUmbrella, this.season) : null;
     for (const v of VILLAGERS) {
       const flip = !!v.flip;
       const box = this.sprite(ctx, v.sprite, 0, v.x, 0, camX, groundY, { flip, hit: { kind: 'villager', villager: v.id } });
@@ -1305,10 +1299,9 @@ export class WorldEngine {
     ctx.globalAlpha = 1;
   }
 
-  /** The bench or a villager within reach of the hero. */
+  /** A villager within reach of the hero. */
   private thingNear(): Thing | null {
     const x = this.hero.x;
-    if (Math.abs(x - BENCH_X) < THING_REACH) return 'bench';
     const v = VILLAGERS.find((v) => Math.abs(x - v.x) < THING_REACH);
     return v ? v.id : null;
   }
@@ -1377,7 +1370,7 @@ export class WorldEngine {
     }
     const night = this.mood.darkness > 0.5;
     if (night) {
-      const lantern = this.sprites.get(ART.accessories.lantern, this.season);
+      const lantern = this.sprites.get(rig.lantern, this.season);
       const f = Math.floor(Math.abs(this.time) * 4) % lantern.frames.length;
       const lx = handBack - lantern.ax;
       const ly = top + rig.handBack[1] + head - lantern.ay;
@@ -1387,7 +1380,7 @@ export class WorldEngine {
       this.lights.push({ x: lx + 2, y: ly + 3, r: 38, color: [255, 210, 130], power: 0.75 });
     }
     if (this.mood.rain > 0.3) {
-      const umbrella = this.sprites.get(ART.accessories.umbrella, this.season);
+      const umbrella = this.sprites.get(rig.umbrella, this.season);
       const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
       const uy = top + rig.handFront[1] + head - umbrella.ay;
       blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
@@ -1476,9 +1469,7 @@ export class WorldEngine {
     if (this.fishing) return;
     const stand = LOCATIONS.fishing.standX;
     this.exitPlace();
-    this.hero.sitting = false;
     if (Math.abs(this.hero.x - stand) >= 1) {
-      this.sitOnArrival = false;
       if (this.reduced) this.hero.teleport(stand, 1);
       else {
         this.hero.travelTo(stand, clamp(Math.abs(stand - this.hero.x) / 1.1, 70, 600), 1);
@@ -1518,24 +1509,13 @@ export class WorldEngine {
   // ───────────────────────────── Input ─────────────────────────────
 
   private interact(): void {
-    // E on the bench stands back up.
-    if (this.hero.sitting) {
-      this.hero.sitting = false;
-      return;
-    }
     const id = this.nearbyId;
     if (id) this.callbacks.navigate(id);
     else if (this.nearbyThingId) this.useThing(this.nearbyThingId);
   }
 
-  /** E by the bench sits down; E by a villager hears their next line. */
+  /** E by a villager hears their next line. */
   useThing(thing: Thing): void {
-    if (thing === 'bench') {
-      this.hero.teleport(BENCH_X, this.hero.facing);
-      this.hero.sitting = true;
-      this.callbacks.sfx('creak');
-      return;
-    }
     const v = VILLAGERS.find((v) => v.id === thing);
     if (!v) return;
     this.hero.facing = v.x < this.hero.x ? -1 : 1;
@@ -1607,14 +1587,6 @@ export class WorldEngine {
         case 'villager':
           if (hit.villager) this.callbacks.say(hit.villager, 0);
           return;
-        case 'bench':
-          this.exitPlace(true);
-          if (Math.abs(this.hero.x - BENCH_X) < 1) this.useThing('bench');
-          else {
-            this.hero.travelTo(BENCH_X, 56);
-            this.sitOnArrival = true;
-          }
-          return;
       }
     }
 
@@ -1642,7 +1614,6 @@ export class WorldEngine {
 
     // Anywhere else: walk there (in the hero's lap, so a tap past the seam walks across it).
     this.exitPlace(true);
-    this.sitOnArrival = false;
     const target = wx - this.loopShift;
     const distance = Math.abs(target - this.hero.x);
     this.hero.travelTo(target, distance > 90 ? RUN_SPEED : 56);

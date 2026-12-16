@@ -43,13 +43,13 @@ export class WorldService {
   readonly location = signal<LocationId | null>(null);
   readonly hovered = signal<LocationId | null>(null);
   readonly nearby = signal<LocationId | null>(null);
-  /** The bench or a villager within reach (only when no place is). */
+  /** A villager within reach (only when no place is). */
   readonly nearbyThing = signal<Thing | null>(null);
   /** Hovering Michael Jackson: his name tag shows. */
   readonly catHovered = signal(false);
   /** What a villager is saying (one balloon at a time). */
   readonly speech = signal<{ id: VillagerId; text: string } | null>(null);
-  /** "Press E" for the bench or a villager; hidden while that villager's balloon is up (it sits there). */
+  /** "Press E" for a villager; hidden while that villager's balloon is up (it sits there). */
   readonly thingPrompt = computed(() => {
     const thing = this.nearbyThing();
     return thing && this.speech()?.id !== thing ? thing : null;
@@ -268,7 +268,7 @@ export class WorldService {
     void this.router.navigateByUrl('/' + LOCATIONS.fishing.route, { state: STAY });
   }
 
-  /** Uses the bench or talks to the villager next to the hero (E, or the prompt button). */
+  /** Talks to the villager next to the hero (E, or the prompt button). */
   useThing(): void {
     const thing = this.nearbyThing();
     if (thing) this.engine?.useThing(thing);

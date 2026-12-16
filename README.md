@@ -103,7 +103,7 @@ O herói é um avatar genérico; redesenhe `hero.*` para ficar com a sua cara.
 ## Atalhos dentro do site
 
 `A`/`D` ou setas andam · `Shift` corre · `Espaço` pula · `W`/`S` olham para cima e para baixo ·
-`E` interage (lugares, banco e moradores da vila) · `Esc` fecha janelas e diálogos · `1`–`5` viajam pela
+`E` interage (lugares e moradores da vila) · `Esc` fecha janelas e diálogos · `1`–`5` viajam pela
 hotbar · clique ou toque em árvores, no lago, no gato Michael Jackson e no céu à noite. Há 16 conquistas e um código
 secreto clássico para descobrir.
 

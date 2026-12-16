@@ -48,11 +48,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
     } @else if (world.thingPrompt(); as thing) {
       <button type="button" class="world__prompt" tabindex="-1" aria-hidden="true" (click)="world.useThing()">
         <kbd class="px-kbd">E</kbd>
-        @if (thing === 'bench') {
-          {{ 'world.sit' | t }} · {{ 'world.bench' | t }}
-        } @else {
-          {{ 'world.interact' | t }} · {{ villagerName(thing) | t }}
-        }
+        {{ 'world.interact' | t }} · {{ villagerName(thing) | t }}
       </button>
     }
     @if (world.fishing(); as f) {

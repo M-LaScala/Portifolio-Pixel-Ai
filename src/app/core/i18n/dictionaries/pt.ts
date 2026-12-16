@@ -115,8 +115,6 @@ export const pt = {
     interact: 'Interagir',
     fish: 'Pescar',
     fishing: 'Ponte de pesca',
-    sit: 'Sentar',
-    bench: 'Banco',
     cat: 'Michael Jackson',
     label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para interagir com os lugares.',
     /** Painted on the billboard at the west end of the map (pixel font: letters, accents and spaces only). */

@@ -5,7 +5,7 @@ import type { LocationId, VillagerId } from './layout';
 
 /** Shared drawing pieces of the world: off-screen canvases, flipped blits and what one frame collects. */
 
-export type HitKind = 'location' | 'cat' | 'tree' | 'sparrow' | 'villager' | 'bench';
+export type HitKind = 'location' | 'cat' | 'tree' | 'sparrow' | 'villager';
 
 /** Something drawn this frame that can be hovered or tapped. Screen-space box, internal pixels. */
 export interface Hit {

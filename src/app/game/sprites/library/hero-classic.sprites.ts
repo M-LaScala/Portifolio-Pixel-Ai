@@ -229,3 +229,90 @@ export const CLASSIC_JUMP: PixelSpriteDef = {
     `
   ]
 };
+
+/** Winter outfit drawn on top of the classic body: knit beanie and scarf. Frame 1 = body bobbed down 1px. */
+const WINTER_OUTFIT = `
+      ......owo.......
+      .....orrrrro....
+      ....orrrrrrro...
+      ...orRrRrRrRro..
+      ...owwwwwwwwwo..
+      ................
+      ................
+      ................
+      ................
+      ................
+      ....orrrrrro....
+      ...orRo.........
+      ...oro..........
+`;
+
+export const CLASSIC_WINTER: PixelSpriteDef = {
+  id: 'npc.winter',
+  group: 'hero',
+  anchor: 'top-left',
+  palette: { o: '#1d1626', r: '#c43a3a', R: '#8a2424', w: '#f2efe6' },
+  frames: [WINTER_OUTFIT]
+};
+
+
+/** Umbrella the hero opens when it rains. Anchor = bottom of the handle (held in the front hand). */
+export const CLASSIC_UMBRELLA: PixelSpriteDef = {
+  id: 'npc.umbrella',
+  group: 'hero',
+  anchor: [9, 20],
+  palette: { o: '#1d1626', b: '#e0a62a', B: '#ffd36b', d: '#a8741c', k: '#3a2a20' },
+  frames: [
+    `
+      ........oooo........
+      .....oooBBBBooo.....
+      ...ooBBBBBBbbbbboo..
+      ..oBBBBBBbbbbbbbbbo.
+      .oBBBBbbbbbbbbbbbddo
+      obbbbbbbbbbbbbbbbddo
+      oooooooooooooooooooo
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      .........k..........
+      ........kk..........
+      ........k...........
+    `
+  ]
+};
+
+/** Small lantern the hero carries at night. The flame pixels glow. */
+export const CLASSIC_LANTERN: PixelSpriteDef = {
+  id: 'npc.lantern',
+  group: 'hero',
+  anchor: [2, 0],
+  fps: 4,
+  palette: { o: '#1d1626', m: '#6a5a4a', f: { color: '#ffd36b', glow: true }, F: { color: '#fff4c0', glow: true } },
+  frames: [
+    `
+      ..o..
+      .ooo.
+      omFmo
+      omfmo
+      .ooo.
+    `,
+    `
+      ..o..
+      .ooo.
+      omfmo
+      omFmo
+      .ooo.
+    `
+  ]
+};
+
+/** Hand-drawn accessories for the classic body (Matheus) and the villagers. */
+export const CLASSIC_ACCESSORIES = [CLASSIC_WINTER, CLASSIC_UMBRELLA, CLASSIC_LANTERN];

@@ -23,11 +23,13 @@ export const ART = {
   },
   /** Worn over the characters by the weather and the time of day. */
   accessories: {
-    /** The player's; each body names its own in sprites/rigs.ts (Matheus wears npc.winter). */
+    /** The player's (PixelLab). The player and Matheus each wear their own, named in sprites/rigs.ts. */
     winter: 'hero.winter',
     umbrella: 'hero.umbrella',
     lantern: 'hero.lantern',
-    /** The player sitting on the bench. */
+    /** The villagers' umbrella: the hand-drawn one, sized for their classic bodies. */
+    villagerUmbrella: 'npc.umbrella',
+    /** The player sitting on the bench (the bench is off the map for now). */
     sit: 'hero.sit'
   },
   /** One landmark per place on the map. */
