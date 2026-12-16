@@ -3,6 +3,7 @@ import { PixelImage } from '../engine/pixel-image';
 import { hash2, mulberry32, periodicFbm, range } from '../engine/random';
 import type { SeasonTokens } from '../sprites/palettes';
 import { LOCATIONS, RIVER, WORLD_PAD, WORLD_WIDTH } from './layout';
+import { MOUNTAINS } from './scenery-art';
 
 /**
  * Procedural scenery that is too big to hand-draw: the distant mountains, cliffs, hills and forest,
@@ -26,33 +27,23 @@ const smoothstep = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function mountains(tokens: SeasonTokens, season: Season): PixelImage {
-  const W = 768;
-  const H = 184;
-  const img = new PixelImage(W, H);
-  const heights: number[] = [];
-  for (let x = 0; x < W; x++) {
-    const n = periodicFbm(x, W, 190, 4, 11);
-    const detail = periodicFbm(x, W, 22, 2, 12);
-    heights.push(44 + 124 * smoothstep(0.28, 0.74, n) + detail * 12);
-  }
-  const snowLine = season === 'winter' ? 74 : season === 'autumn' ? 124 : 132;
-  for (let x = 0; x < W; x++) {
-    const h = Math.round(heights[x]);
-    const slope = heights[(x + 2) % W] - heights[(x - 2 + W) % W];
-    for (let y = H - h; y < H; y++) {
-      const depth = y - (H - h);
-      let color = tokens.mountain1;
-      if (slope > 1.2) color = tokens.mountain2;
-      else if (slope < -1.2) color = tokens.mountain0;
-      else if (slope > 0.4 && hash2(x, y, 3) < 0.5) color = tokens.mountain2;
-      // Gullies: thin dark streaks running down from the ridges.
-      if (hash2(x, 0, 21) < 0.06 && depth > 6 && depth < 26 + hash2(x, 1, 21) * 24) color = tokens.mountain0;
-      const cap = h - snowLine;
-      if (cap > 0 && depth < cap * 0.55 + hash2(x, y, 9) * 3) color = slope < -1.2 ? tokens.snow0 : tokens.mountain3;
-      img.set(x, y, color);
+/**
+ * The far mountains, drawn with PixelLab (scenery-art.ts): a 256 px range and its mirror image, so
+ * the 512 px strip loops without a seam. Its four shades take the season's mountain colours (the
+ * brightest, the snow caps, turns white in winter).
+ */
+function mountains(tokens: SeasonTokens): PixelImage {
+  const shades = [tokens.mountain0, tokens.mountain1, tokens.mountain2, tokens.mountain3];
+  const w = MOUNTAINS[0].length;
+  const img = new PixelImage(w * 2, MOUNTAINS.length);
+  MOUNTAINS.forEach((row, y) => {
+    for (let x = 0; x < w; x++) {
+      const c = row[x];
+      if (c === '.') continue;
+      img.set(x, y, shades[+c]);
+      img.set(w * 2 - 1 - x, y, shades[+c]);
     }
-  }
+  });
   return img;
 }
 
