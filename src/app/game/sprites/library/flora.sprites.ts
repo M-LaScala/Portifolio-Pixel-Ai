@@ -1,5 +1,5 @@
 import { bush, oak, pine } from '../procedural/flora';
-import { boulder, caveRock } from '../procedural/rocks';
+import { boulder } from '../procedural/rocks';
 import type { ProceduralSpriteDef } from '../sprite.model';
 
 /**
@@ -27,6 +27,5 @@ export const FLORA_SPRITES: ProceduralSpriteDef[] = [
   proc('tree.bush.1', 'tree', (season, t) => [bush(909, season, t, { w: 20, h: 12, leaf: 'leafC' })]),
   proc('tree.bush.2', 'tree', (season, t) => [bush(1010, season, t, { w: 32, h: 17, leaf: 'leafB' })]),
   proc('prop.boulder.0', 'prop', (_season, t) => [boulder(1111, t, 24, 15)]),
-  proc('prop.boulder.1', 'prop', (_season, t) => [boulder(1212, t, 16, 11)]),
-  proc('landmark.cave', 'landmark', (season, t) => [caveRock(1313, season, t, 84, 58)])
+  proc('prop.boulder.1', 'prop', (_season, t) => [boulder(1212, t, 16, 11)])
 ];

@@ -29,7 +29,7 @@ export const pt = {
     contact: 'Contato',
     cv: 'Currículo',
     notFound: 'Página não encontrada',
-    cave: 'Caverna'
+    fishing: 'Ponte de pesca'
   },
   common: {
     close: 'Fechar',
@@ -112,7 +112,10 @@ export const pt = {
   },
   world: {
     interact: 'Interagir',
-    cave: 'Caverna',
+    fishing: 'Ponte de pesca',
+    sit: 'Sentar',
+    bench: 'Banco',
+    cat: 'Michael Jackson',
     label: 'Mundo em pixel art. Use A/D ou as setas para andar, W/S para olhar para cima e para baixo, Espaço para pular e E para interagir com os lugares.',
     /** Painted on the billboard at the west end of the map (pixel font: letters, accents and spaces only). */
     billboard: {
@@ -218,7 +221,7 @@ export const pt = {
   },
   contact: {
     title: 'Correio do vilarejo',
-    lead: 'Escreva uma carta e o pombo-correio leva direto para o meu e-mail.',
+    lead: 'Escreva uma carta e coloque na caixa de correio: ela vai direto para o meu e-mail.',
     name: 'Seu nome',
     email: 'Seu e-mail',
     subject: 'Assunto',
@@ -258,10 +261,46 @@ export const pt = {
     quickLook: 'Resumo rápido',
     size: '{{n}} KB · PDF'
   },
-  cave: {
+  fishing: {
     soon: 'Em breve',
-    text: 'Um mini game vai morar nesta caverna. Volte daqui a pouco, viajante!',
-    leave: 'Sair da caverna'
+    text: 'A vara já está aqui esperando: um mini game de pesca vai chegar nesta ponte. Volte daqui a pouco, viajante!',
+    leave: 'Voltar para a trilha'
+  },
+  villagers: {
+    guard: {
+      name: 'Guarda',
+      lines: [
+        'Bem-vindo à vila, viajante!',
+        'Tudo tranquilo por aqui. Nenhum bug passou pela torre hoje.',
+        'Dizem que tem um baú enterrado depois da ponte...',
+        'Minha lança nunca precisou de refatoração.'
+      ]
+    },
+    vendor: {
+      name: 'Vendedor',
+      lines: [
+        'Café quentinho! Compila mais rápido!',
+        'Pão de queijo saindo do forno!',
+        'Energético com raio: para aquele deploy de madrugada.',
+        'Aceito pagamento em commits.'
+      ]
+    },
+    dev: {
+      name: 'Dev cansado',
+      lines: [
+        'A IA vai roubar nosso emprego...',
+        'Notação Big O... notação Big O...',
+        'O(n²)... meu sono é O(1).',
+        'Na minha máquina funciona!',
+        'Deploy na sexta? Nunca mais.',
+        'Não é bug, é feature.',
+        'Saiu outro framework de JavaScript enquanto eu falava.',
+        'Qual é o framework da semana?',
+        'Café é meu runtime.',
+        'git push --force... o que eu fiz?',
+        'Esqueci o ponto e vírgula. De novo.'
+      ]
+    }
   },
   notFound: {
     title: 'Você se perdeu na floresta!',

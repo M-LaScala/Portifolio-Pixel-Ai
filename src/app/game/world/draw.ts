@@ -1,17 +1,18 @@
 import type { RGB } from '../engine/color';
 import type { PixelImage } from '../engine/pixel-image';
 import type { BakedSprite } from '../sprites/sprite.model';
-import type { LocationId } from './layout';
+import type { LocationId, VillagerId } from './layout';
 
 /** Shared drawing pieces of the world: off-screen canvases, flipped blits and what one frame collects. */
 
-export type HitKind = 'location' | 'cat' | 'tree' | 'pigeon' | 'sparrow';
+export type HitKind = 'location' | 'cat' | 'tree' | 'sparrow' | 'villager' | 'bench';
 
 /** Something drawn this frame that can be hovered or tapped. Screen-space box, internal pixels. */
 export interface Hit {
   kind: HitKind;
   id?: LocationId;
   index?: number;
+  villager?: VillagerId;
   x: number;
   y: number;
   w: number;

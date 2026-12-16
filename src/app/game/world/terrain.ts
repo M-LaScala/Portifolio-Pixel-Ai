@@ -2,7 +2,7 @@ import type { Season } from '../../core/atmosphere/atmosphere.model';
 import { PixelImage } from '../engine/pixel-image';
 import { hash2, mulberry32, periodicFbm, range } from '../engine/random';
 import type { SeasonTokens } from '../sprites/palettes';
-import { LOCATIONS, WORLD_PAD, WORLD_WIDTH } from './layout';
+import { LOCATIONS, RIVER, WORLD_PAD, WORLD_WIDTH } from './layout';
 
 /**
  * Procedural scenery that is too big to hand-draw: the distant mountains, cliffs, hills and forest,
@@ -214,6 +214,27 @@ export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
       img.set(x, cy, dx === 0 ? tokens.stone1 : tokens.stone2);
       img.set(x, cy + 1, dx === w - 1 ? tokens.stone0 : tokens.stone1);
       if (dx > 0 && dx < w - 1) img.set(x, cy - 1, tokens.stone3);
+    }
+  }
+  // The river under the fishing bridge: the bank drops away and the water flows down to the lake.
+  const r0 = RIVER.x0 - x0;
+  const r1 = RIVER.x1 - x0;
+  const surface = T + 4;
+  const frozen = season === 'winter';
+  for (let x = r0; x <= r1; x++) {
+    for (let y = 0; y < T; y++) img.clear(x, y);
+    for (let y = T; y < H; y++) {
+      const edge = x - r0 < 2 || r1 - x < 2;
+      if (edge) {
+        img.set(x, y, y < surface ? tokens.dirt0 : tokens.stone1);
+      } else if (y < surface) {
+        img.set(x, y, '#1c1a22');
+      } else if (y === surface) {
+        img.set(x, y, frozen ? '#e6f2fa' : tokens.water2);
+      } else {
+        const n = hash2(x, y, 79);
+        img.set(x, y, frozen ? (n < 0.2 ? '#cfe4f0' : tokens.water2) : n < 0.08 ? tokens.water2 : n < 0.5 ? tokens.water1 : tokens.water0);
+      }
     }
   }
   return { canvas: img.toCanvas(), x0 };

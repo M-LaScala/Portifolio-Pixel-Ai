@@ -2,13 +2,16 @@ import { clamp } from '../engine/random';
 import { ART } from '../sprites/catalog';
 import type { BakedSprite } from '../sprites/sprite.model';
 import { DrawSprite, blit } from './draw';
-import { LOCATIONS, loopScreenX } from './layout';
+import { loopScreenX } from './layout';
 import type { Mood } from './mood';
 
-/** The cat naps on the cabin porch, at this map x. */
-export const CAT_X = 430;
-/** Where the pigeon perches: on the mailbox, this far above the ground line. */
-const PERCH_Y = -27;
+/** Michael Jackson roams the cabin's yard, between these map x. */
+const CAT_MIN = 452;
+const CAT_MAX = 624;
+const CAT_WALK = 14;
+/** Sprite frames: 0-1 walk, 2 sit, 3 lie, 4 lick a paw, 5 stretch. */
+type CatPose = 'walk' | 'sit' | 'lie' | 'lick' | 'stretch';
+const CAT_FRAME: Record<Exclude<CatPose, 'walk'>, number> = { sit: 2, lie: 3, lick: 4, stretch: 5 };
 /** Seconds a fish takes to jump out of the lake and dive back in. */
 const FISH_JUMP = 0.9;
 
@@ -32,35 +35,32 @@ export interface CritterWorld {
   camX: number;
   W: number;
   groundY: number;
+  /** Reduced motion: the cat stays put. */
+  reduced: boolean;
   /** A fish dives in or out of the lake here. */
   ripple(x: number, depth: number, max: number): void;
   splash(): void;
 }
 
 /**
- * The animals of the world: the cat on the porch, the sparrows pecking by the path, the pigeon on
- * the mailbox, the butterflies by the flowers and the fish that jumps out of the lake.
+ * The animals of the world: Michael Jackson the cat around the cabin, the sparrows pecking by the
+ * path, the butterflies by the flowers and the fish that jumps out of the lake.
  */
 export class Critters {
-  private readonly cat = { flick: 0, blink: 0, purr: 0, next: 2 };
-  private readonly sparrows: Sparrow[] = [612, 628, 646].map((x, i) => ({
+  /** The cat strolls to a spot, then sits, naps, licks a paw or stretches for a while. */
+  private readonly cat = { x: 540, facing: 1 as 1 | -1, pose: 'sit' as CatPose, target: 540, time: 4, purr: 0, walk: 0 };
+  private readonly sparrows: Sparrow[] = [712, 728, 746].map((x, i) => ({
     homeX: x, x, y: 0, vx: 0, vy: 0, flying: false, facing: i % 2 ? 1 : -1, hop: Math.random() * 3, away: 0
   }));
-  private pigeon = { state: 'perch' as 'perch' | 'fly' | 'away' | 'land', x: 0, y: 0, t: 0 };
   private readonly fish = { active: false, x: 0, t: 0, dir: 1 as 1 | -1, next: 5 };
 
+  /** Map x of the cat (for the hearts and its name tag). */
+  get catX(): number {
+    return this.cat.x;
+  }
+
   update(dt: number, w: CritterWorld): void {
-    // Cat: flicks its tail or blinks now and then.
-    const cat = this.cat;
-    cat.next -= dt;
-    cat.flick = Math.max(0, cat.flick - dt);
-    cat.blink = Math.max(0, cat.blink - dt);
-    cat.purr = Math.max(0, cat.purr - dt);
-    if (cat.next <= 0) {
-      if (Math.random() < 0.5) cat.flick = 0.35;
-      else cat.blink = 0.18;
-      cat.next = 1.5 + Math.random() * 4;
-    }
+    this.updateCat(dt, w.reduced);
 
     // Sparrows: peck around, flee when the hero comes close, come back later.
     const hidden = w.mood.darkness > 0.6 || w.mood.rain > 0.2;
@@ -94,22 +94,6 @@ export class Critters {
       }
     }
 
-    // Pigeon: flies off with a letter, comes back to the mailbox later.
-    const p = this.pigeon;
-    p.t += dt;
-    if (p.state === 'fly') {
-      p.x += 70 * dt;
-      p.y -= (34 + p.t * 20) * dt;
-      if (p.y < -w.groundY - 20) this.pigeon = { state: 'away', x: 0, y: 0, t: 0 };
-    } else if (p.state === 'away' && p.t > 9) {
-      this.pigeon = { state: 'land', x: LOCATIONS.contact.x - 90, y: -120, t: 0 };
-    } else if (p.state === 'land') {
-      const tx = LOCATIONS.contact.x;
-      p.x += (tx - p.x) * Math.min(1, dt * 2.2);
-      p.y += (PERCH_Y - p.y) * Math.min(1, dt * 2.2);
-      if (Math.abs(p.x - tx) < 0.6 && Math.abs(p.y - PERCH_Y) < 0.6) this.pigeon = { state: 'perch', x: tx, y: PERCH_Y, t: 0 };
-    }
-
     // Fish jumping out of the lake (not in winter: it is frozen)
     const f = this.fish;
     if (f.active) {
@@ -132,21 +116,56 @@ export class Critters {
     }
   }
 
-  /** Petting the cat makes it hop and purr. */
+  /** Petting the cat makes it hop and purr; it stops to enjoy it (sitting down if it was walking). */
   pet(): void {
-    this.cat.purr = 1.2;
+    const cat = this.cat;
+    cat.purr = 1.2;
+    if (cat.pose === 'walk') {
+      cat.pose = 'sit';
+      cat.target = cat.x;
+    }
+    cat.time = Math.max(cat.time, 3);
+  }
+
+  private updateCat(dt: number, reduced: boolean): void {
+    const cat = this.cat;
+    cat.purr = Math.max(0, cat.purr - dt);
+    if (reduced) {
+      // Reduced motion: it naps in place.
+      if (cat.pose === 'walk') cat.pose = 'sit';
+      return;
+    }
+    if (cat.pose === 'walk') {
+      const d = cat.target - cat.x;
+      cat.walk += dt;
+      if (Math.abs(d) < 0.5) {
+        cat.x = cat.target;
+        const roll = Math.random();
+        cat.pose = roll < 0.35 ? 'sit' : roll < 0.6 ? 'lie' : roll < 0.85 ? 'lick' : 'stretch';
+        cat.time = cat.pose === 'lie' ? 9 + Math.random() * 8 : cat.pose === 'stretch' ? 1.6 : 3 + Math.random() * 4;
+      } else {
+        cat.facing = d < 0 ? -1 : 1;
+        cat.x += Math.sign(d) * Math.min(Math.abs(d), CAT_WALK * dt);
+      }
+      return;
+    }
+    cat.time -= dt;
+    if (cat.time > 0) return;
+    // Done resting: now and then a stretch before moving on, otherwise off to another spot.
+    if (cat.pose === 'lie' && Math.random() < 0.6) {
+      cat.pose = 'stretch';
+      cat.time = 1.6;
+      return;
+    }
+    cat.pose = 'walk';
+    const span = 30 + Math.random() * 60;
+    const dir = cat.x - CAT_MIN < 40 ? 1 : CAT_MAX - cat.x < 40 ? -1 : Math.random() < 0.5 ? -1 : 1;
+    cat.target = clamp(cat.x + dir * span, CAT_MIN, CAT_MAX);
   }
 
   /** Every sparrow on the ground takes off, away from the hero. */
   scareAll(heroX: number): void {
     this.sparrows.forEach((s) => this.scare(s, heroX));
-  }
-
-  /** The pigeon takes off from the mailbox with a letter. */
-  sendLetter(): void {
-    if (this.pigeon.state === 'perch' || this.pigeon.state === 'land') {
-      this.pigeon = { state: 'fly', x: LOCATIONS.contact.x, y: PERCH_Y, t: 0 };
-    }
   }
 
   draw(
@@ -159,14 +178,27 @@ export class Critters {
     m: Mood,
     catHovered: boolean
   ): void {
-    // Cat on the cabin porch
-    const catFrame = this.cat.blink > 0 ? 2 : this.cat.flick > 0 ? 1 : 0;
-    const catHop = this.cat.purr > 0.6 ? -Math.round(Math.sin((this.cat.purr - 0.6) * 8) * 2) : 0;
-    sprite(ctx, ART.critters.cat, catFrame, CAT_X, catHop, camX, groundY, {
-      flip: true,
+    // Michael Jackson
+    const cat = this.cat;
+    const frame = cat.pose === 'walk' ? Math.floor(cat.walk * 6) % 2 : CAT_FRAME[cat.pose];
+    const hop = cat.purr > 0.6 ? -Math.round(Math.sin((cat.purr - 0.6) * 8) * 2) : 0;
+    sprite(ctx, ART.critters.cat, frame, cat.x, hop, camX, groundY, {
+      flip: cat.facing < 0,
       hit: { kind: 'cat' },
       outline: catHovered
     });
+    if (cat.pose === 'lie') {
+      // A little "z" drifting up from the nap
+      const t = (time * 0.6) % 1;
+      const zx = Math.round(loopScreenX(cat.x + cat.facing * 5, camX, W) + t * 4);
+      const zy = Math.round(groundY - 12 - t * 10);
+      ctx.globalAlpha = 1 - t;
+      ctx.fillStyle = '#f4ecd6';
+      ctx.fillRect(zx, zy, 3, 1);
+      ctx.fillRect(zx + 1, zy + 1, 1, 1);
+      ctx.fillRect(zx, zy + 2, 3, 1);
+      ctx.globalAlpha = 1;
+    }
 
     // Sparrows
     for (const s of this.sparrows) {
@@ -190,28 +222,9 @@ export class Critters {
       sprite(ctx, ART.critters.sparrow, peck, s.x, 0, camX, groundY, { flip: s.facing < 0, hit: { kind: 'sparrow' } });
     }
 
-    // Pigeon on the mailbox
-    const p = this.pigeon;
-    if (p.state !== 'away') {
-      const perched = p.state === 'perch';
-      const x = perched ? LOCATIONS.contact.x : p.x;
-      const y = perched ? PERCH_Y : p.y;
-      const frame = perched ? 0 : 1 + (Math.floor(time * 12) % 2);
-      sprite(ctx, ART.critters.pigeon, frame, x, y, camX, groundY, { hit: perched ? { kind: 'pigeon' } : undefined });
-      if (p.state === 'fly') {
-        // The letter it carries
-        const lx = Math.round(loopScreenX(x, camX, W) + 1);
-        const ly = Math.round(groundY + y + 1);
-        ctx.fillStyle = '#f4ecd6';
-        ctx.fillRect(lx, ly, 4, 3);
-        ctx.fillStyle = '#c43a3a';
-        ctx.fillRect(lx + 1, ly + 1, 2, 1);
-      }
-    }
-
     // Butterflies near the flowers
     if (m.butterflies > 0.5) {
-      [140, 540, 812].forEach((bx, i) => {
+      [140, 640, 912].forEach((bx, i) => {
         const t = time * (0.7 + i * 0.13) + i * 2;
         const x = bx + Math.sin(t) * 16 + Math.sin(t * 2.3) * 5;
         const y = -12 - Math.sin(t * 1.7) * 7 - Math.abs(Math.sin(t * 6)) * 2;

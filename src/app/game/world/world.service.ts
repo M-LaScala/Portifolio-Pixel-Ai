@@ -7,12 +7,15 @@ import { AudioService } from '../../core/audio/audio.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { localStore, sessionStore } from '../../core/platform/storage';
 import { SpriteRegistry } from '../sprites/sprite-registry.service';
-import { LOCATIONS, LocationId, MAIN_LOCATIONS } from './layout';
-import { ViewInsets, WorldEngine } from './world-engine';
+import { LOCATIONS, LocationId, MAIN_LOCATIONS, VillagerId } from './layout';
+import { Thing, ViewInsets, WorldEngine } from './world-engine';
 
 const MOTION_KEY = 'reduced-motion';
 const TALKED_KEY = 'talked';
 const EXPLORED_KEY = 'explored';
+const DUG_KEY = 'chest-dug';
+/** Seconds a villager's speech balloon stays up. */
+const SPEECH_TIME = 4200;
 
 /** Navigation state for "go back to the world without walking anywhere" (closing a window, talking from afar). */
 const STAY = { stay: true } as const;
@@ -37,6 +40,17 @@ export class WorldService {
   readonly location = signal<LocationId | null>(null);
   readonly hovered = signal<LocationId | null>(null);
   readonly nearby = signal<LocationId | null>(null);
+  /** The bench or a villager within reach (only when no place is). */
+  readonly nearbyThing = signal<Thing | null>(null);
+  /** Hovering Michael Jackson: his name tag shows. */
+  readonly catHovered = signal(false);
+  /** What a villager is saying (one balloon at a time). */
+  readonly speech = signal<{ id: VillagerId; text: string } | null>(null);
+  /** "Press E" for the bench or a villager; hidden while that villager's balloon is up (it sits there). */
+  readonly thingPrompt = computed(() => {
+    const thing = this.nearbyThing();
+    return thing && this.speech()?.id !== thing ? thing : null;
+  });
   readonly visited = signal<ReadonlySet<LocationId>>(new Set());
   readonly chestOpen = signal(false);
   readonly keyboard = signal(true);
@@ -63,6 +77,10 @@ export class WorldService {
   /** The visitor has walked around on their own this session: the controls hint can go. */
   readonly explored = signal(sessionStore.get(EXPLORED_KEY) === '1');
   private talked = sessionStore.get(TALKED_KEY) === '1';
+  private chestDug = sessionStore.get(DUG_KEY) === '1';
+  /** Which line each villager says next when you talk to them. */
+  private readonly nextLine: Record<VillagerId, number> = { guard: 0, vendor: 0, dev: 0 };
+  private speechTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     let first = true;
@@ -72,7 +90,7 @@ export class WorldService {
       const stay = (history.state as { stay?: boolean } | null)?.stay === true;
       this.location.set(id);
       if (id) this.visit(id);
-      // Leaving a place's window (or the page) brings the hero out of the cabin or the cave.
+      // Leaving a place's window (or the page) brings the hero out of the cabin.
       this.engine?.exitPlace(false, id);
       if (!stay) this.travel(id, first);
       if (id !== 'home') this.endTalk();
@@ -140,9 +158,16 @@ export class WorldService {
         },
         sfx: (sfx) => this.audio.play(sfx),
         ambience: (ambience) => this.audio.setAmbience(ambience),
-        // Walking out of the cabin or the cave closes its window.
+        // Walking out of the cabin closes its window.
         leftPlace: (id) => {
           if (this.location() === id) this.closeWindow();
+        },
+        nearbyThing: (thing) => this.nearbyThing.set(thing),
+        hoverCat: (hovered) => this.catHovered.set(hovered),
+        say: (id, line) => this.say(id, line),
+        dug: () => {
+          this.chestDug = true;
+          sessionStore.set(DUG_KEY, '1');
         }
       },
       this.atmosphere.current()
@@ -151,6 +176,7 @@ export class WorldService {
     engine.setReducedMotion(this.reducedMotion());
     engine.setLang(this.i18n.lang());
     engine.setVisited(this.visited());
+    engine.setChestDug(this.chestDug);
     engine.setChestOpen(this.chestOpen());
     engine.setKeyboardEnabled(this.keyboard());
     engine.setTalking(this.talking());
@@ -200,6 +226,27 @@ export class WorldService {
       return;
     }
     void this.router.navigateByUrl('/' + LOCATIONS[id].route);
+  }
+
+  /** Uses the bench or talks to the villager next to the hero (E, or the prompt button). */
+  useThing(): void {
+    const thing = this.nearbyThing();
+    if (thing) this.engine?.useThing(thing);
+  }
+
+  /** A villager says a line: `line` -1 is a random one (muttering), otherwise their next one in order. */
+  private say(id: VillagerId, line: number): void {
+    const lines = this.i18n.dict().villagers[id].lines;
+    let index = line;
+    if (line < 0) index = Math.floor(Math.random() * lines.length);
+    else {
+      index = this.nextLine[id] % lines.length;
+      this.nextLine[id] = index + 1;
+      this.audio.play('click');
+    }
+    this.speech.set({ id, text: this.i18n.format(lines[index]) });
+    clearTimeout(this.speechTimer);
+    this.speechTimer = setTimeout(() => this.speech.set(null), SPEECH_TIME);
   }
 
   /** Talk to Matheus wherever he is (his speech balloon). The hero stays where they are. */

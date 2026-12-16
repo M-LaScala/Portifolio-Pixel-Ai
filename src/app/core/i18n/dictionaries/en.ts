@@ -26,7 +26,7 @@ export const en: Dictionary = {
     contact: 'Contact',
     cv: 'Resume',
     notFound: 'Page not found',
-    cave: 'Cave'
+    fishing: 'Fishing bridge'
   },
   common: {
     close: 'Close',
@@ -109,7 +109,10 @@ export const en: Dictionary = {
   },
   world: {
     interact: 'Interact',
-    cave: 'Cave',
+    fishing: 'Fishing bridge',
+    sit: 'Sit',
+    bench: 'Bench',
+    cat: 'Michael Jackson',
     label: 'Pixel-art world. Use A/D or the arrow keys to walk, W/S to look up and down, Space to jump and E to interact with places.',
     billboard: {
       lines: ['Interactive pixel art', 'portfolio'],
@@ -214,7 +217,7 @@ export const en: Dictionary = {
   },
   contact: {
     title: 'Village post office',
-    lead: 'Write a letter and the carrier pigeon takes it straight to my inbox.',
+    lead: 'Write a letter and drop it in the mailbox: it goes straight to my inbox.',
     name: 'Your name',
     email: 'Your e-mail',
     subject: 'Subject',
@@ -254,10 +257,46 @@ export const en: Dictionary = {
     quickLook: 'Quick look',
     size: '{{n}} KB · PDF'
   },
-  cave: {
+  fishing: {
     soon: 'Coming soon',
-    text: 'A mini game is moving into this cave. Come back in a while, traveler!',
-    leave: 'Leave the cave'
+    text: 'The rod is already waiting: a fishing mini game is coming to this bridge. Come back in a while, traveler!',
+    leave: 'Back to the trail'
+  },
+  villagers: {
+    guard: {
+      name: 'Guard',
+      lines: [
+        'Welcome to the village, traveler!',
+        'All quiet here. No bug got past the tower today.',
+        'They say there is a chest buried past the bridge...',
+        'My spear never needed a refactor.'
+      ]
+    },
+    vendor: {
+      name: 'Vendor',
+      lines: [
+        'Hot coffee! Makes your code compile faster!',
+        'Fresh cheese bread out of the oven!',
+        'Lightning energy drink: for that late-night deploy.',
+        'I take payment in commits.'
+      ]
+    },
+    dev: {
+      name: 'Tired dev',
+      lines: [
+        'AI is going to take our jobs...',
+        'Big O notation... Big O notation...',
+        'O(n²)... my sleep is O(1).',
+        'It works on my machine!',
+        'Deploy on a Friday? Never again.',
+        "It's not a bug, it's a feature.",
+        'Another JavaScript framework came out while I was talking.',
+        "What's the framework of the week?",
+        'Coffee is my runtime.',
+        'git push --force... what have I done?',
+        'Forgot the semicolon. Again.'
+      ]
+    }
   },
   notFound: {
     title: 'You got lost in the forest!',

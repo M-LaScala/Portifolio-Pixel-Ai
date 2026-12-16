@@ -7,12 +7,13 @@ import { bayer, clamp, mulberry32 } from '../engine/random';
 import { SEASON_TOKENS } from '../sprites/palettes';
 import { outline } from '../sprites/sprite-baker';
 import type { SpriteRegistry } from '../sprites/sprite-registry.service';
-import { CAT_X, Critters } from './critters';
+import { Critters } from './critters';
 import { DrawSprite, GlowDraw, Hit, Light, SpriteBox, SpriteOptions, blit, canvas2d } from './draw';
 import { Hero, RUN_SPEED } from './hero';
 import { WorldInput } from './input';
 import { Npc } from './npc';
 import {
+  BENCH_X,
   HIDDEN_GEM,
   LOCATIONS,
   LOCATION_ORDER,
@@ -22,7 +23,10 @@ import {
   LOOP_WIDTH,
   LOOP_X0,
   loopScreenX,
-  backForest
+  backForest,
+  STALL_X,
+  VILLAGERS,
+  VillagerId
 } from './layout';
 import { Mood, lerpMood, moodFor } from './mood';
 import { ParticleSystem, WeatherSystem } from './particles';
@@ -31,10 +35,21 @@ import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, buildBackdrop, bu
 import { ART } from '../sprites/catalog';
 import { Lake } from './water';
 
+/** Things by the path you can use with E besides the places: the bench and the villagers. */
+export type Thing = 'bench' | VillagerId;
+
 export interface EngineCallbacks {
   navigate(id: LocationId): void;
   hover(id: LocationId | null): void;
   nearby(id: LocationId | null): void;
+  /** The bench or a villager is within reach (when no place is). */
+  nearbyThing(thing: Thing | null): void;
+  /** Hovering Michael Jackson (his name tag). */
+  hoverCat(hovered: boolean): void;
+  /** A villager says something: `line` is an index into their lines, or -1 for a random one. */
+  say(id: VillagerId, line: number): void;
+  /** The chest was dug up (once per visit). */
+  dug(): void;
   achievement(id: AchievementId): void;
   sfx(sfx: Sfx): void;
   ambience(ambience: Ambience): void;
@@ -55,6 +70,16 @@ const OUTLINE_COLOR = '#ffd84a';
 const CAMPFIRE_LIGHT: RGB = [255, 170, 90];
 const LAMP_LIGHT: RGB = [255, 214, 140];
 const WINDOW_LIGHT: RGB = [255, 196, 110];
+/** Seconds the hero digs before the buried chest shows up. */
+const DIG_TIME = 1.1;
+/** How close the hero must stand to use the bench or talk to a villager. */
+const THING_REACH = 16;
+/** The chest sits this deep in the dug hole. */
+const CHEST_SINK = 8;
+/** Lantern light, and where the lights are found in each sprite (glow pixels, measured once). */
+const LANTERN_LIGHT: RGB = [255, 200, 120];
+const LIT_SPRITES = new Set<string>([ART.props.tower, ART.props.guild, ART.props.stall, ART.places.fishing]);
+
 /** Seconds up / down must be held before the view pans, so a quick tap only changes the pose. */
 const LOOK_DELAY = 0.25;
 /** How far the view pans when looking up / down, as a share of the screen height. */
@@ -137,7 +162,18 @@ export class WorldEngine {
   private readonly lake = new Lake();
   private gem = { found: false, pop: 0 };
   private chestOpen = false;
+  /** The chest is dug up this visit; `digging` counts down the digging. */
+  private chestDug = false;
+  private digging = 0;
   private mailFlag = 0;
+  private nearbyThingId: Thing | null = null;
+  /** A tap on the bench: sit down on arriving there. */
+  private sitOnArrival = false;
+  private catHovered = false;
+  /** Seconds to the next time a villager mutters something. */
+  private chatter = 4;
+  /** Light spots of the lit sprites (centres of their glowing pixels), per sprite and frame. */
+  private readonly lightSpots = new Map<HTMLCanvasElement, { x: number; y: number }[]>();
   private visited = new Set<LocationId>();
   private hoverId: LocationId | null = null;
   private hoverHit: Hit | null = null;
@@ -267,14 +303,18 @@ export class WorldEngine {
   }
 
   setChestOpen(open: boolean): void {
-    if (open && !this.chestOpen) this.burst(LOCATIONS.cv.x, -14, 18, ['#fff6c8', '#ffd36b', '#8affff'], true);
+    if (open && !this.chestOpen && this.chestDug) this.burst(LOCATIONS.cv.x, -6, 18, ['#fff6c8', '#ffd36b', '#8affff'], true);
     this.chestOpen = open;
   }
 
-  /** The pigeon takes off with a letter and the mailbox flag goes up. */
+  /** The chest was already dug up earlier this visit. */
+  setChestDug(dug: boolean): void {
+    this.chestDug = dug;
+  }
+
+  /** A letter was sent: the mailbox flag goes up for a while. */
   sendLetter(): void {
     this.mailFlag = 8;
-    this.critters.sendLetter();
   }
 
   celebrate(): void {
@@ -317,6 +357,7 @@ export class WorldEngine {
   /** Walks (or runs, if far) to a landmark. `instant` places the hero there directly. */
   travelTo(id: LocationId | null, instant = false): void {
     if (!id) return;
+    this.sitOnArrival = false;
     const loc = LOCATIONS[id];
     // Places like the cabin and the cave are entered: walk up to the entrance and go in.
     const enter = loc.enter === true;
@@ -491,6 +532,9 @@ export class WorldEngine {
       },
       arrived: () => {
         if (this.goingIn && Math.abs(this.hero.x - LOCATIONS[this.goingIn].x) < 1) this.goIn(this.goingIn);
+        if (!this.chestDug && !this.digging && Math.abs(this.hero.x - LOCATIONS.cv.standX) < 2) this.startDig();
+        if (this.sitOnArrival && Math.abs(this.hero.x - BENCH_X) < 1) this.useThing('bench');
+        this.sitOnArrival = false;
       }
     });
     if (!this.stepsAwarded && this.hero.playerDistance > 24) {
@@ -519,6 +563,13 @@ export class WorldEngine {
       this.nearbyId = near;
       this.callbacks.nearby(near);
     }
+    const thing = near || this.inside || this.hero.sitting ? null : this.thingNear();
+    if (thing !== this.nearbyThingId) {
+      this.nearbyThingId = thing;
+      this.callbacks.nearbyThing(thing);
+    }
+    this.updateVillagers(dt);
+    if (this.digging > 0) this.updateDig(dt);
 
     this.critters.update(dt, {
       heroX: this.hero.x,
@@ -527,6 +578,7 @@ export class WorldEngine {
       camX: this.camX,
       W: this.W,
       groundY: this.groundY,
+      reduced: this.reduced,
       ripple: (x, depth, max) => this.lake.ripple(x, depth, max),
       splash: () => this.callbacks.sfx('splash')
     });
@@ -692,6 +744,8 @@ export class WorldEngine {
     const groundX = ((((this.ground.x0 - camX) % groundW) + groundW) % groundW) - groundW;
     for (let x = groundX; x < W; x += groundW) w.drawImage(this.ground.canvas, x, groundY - GROUND_LIP);
     this.drawGem(w, camX, groundY);
+    this.drawScenery(w, 'behind', camX, groundY);
+    this.drawVillagers(w, camX, groundY);
     this.drawLandmarks(w, camX, groundY);
     this.drawScenery(w, 'main', camX, groundY);
     // The campfire's smoke rises behind whoever stands by the fire.
@@ -699,7 +753,7 @@ export class WorldEngine {
     const worldGlows = this.glows.length;
     const actors = this.actors;
     actors.clearRect(0, 0, W, H);
-    this.critters.draw(actors, this.drawSprite, camX, groundY, W, this.time, m, this.hoverHit?.kind === 'cat');
+    this.critters.draw(actors, this.drawSprite, camX, groundY, W, this.time, m, this.catHovered);
     this.npcTop = this.drawCharacter(actors, this.npc.body, camX, groundY);
     if (!this.inside) this.drawCharacter(actors, this.hero, camX, groundY);
     this.particles.draw(actors, camX, groundY, false);
@@ -755,7 +809,8 @@ export class WorldEngine {
 
     // DOM overlay sync (labels positioned with CSS variables)
     const npcX = Math.round(this.npc.body.x);
-    const vars = `${this.scale}|${camX}|${this.loopShift}|${groundY}|${Math.round(this.hero.x)}|${npcX}|${this.npcTop}`;
+    const catX = Math.round(this.critters.catX);
+    const vars = `${this.scale}|${camX}|${this.loopShift}|${groundY}|${Math.round(this.hero.x)}|${npcX}|${this.npcTop}|${catX}`;
     if (vars !== this.cssVars) {
       this.cssVars = vars;
       const style = this.host.style;
@@ -766,6 +821,7 @@ export class WorldEngine {
       style.setProperty('--hero', `${loopScreenX(Math.round(this.hero.x), camX, W) * this.scale}px`);
       style.setProperty('--npc', `${loopScreenX(npcX, camX, W) * this.scale}px`);
       style.setProperty('--npc-top', `${this.npcTop * this.scale}px`);
+      style.setProperty('--cat', `${loopScreenX(catX, camX, W) * this.scale}px`);
     }
   }
 
@@ -934,12 +990,14 @@ export class WorldEngine {
       if (item.sprite === ART.props.flowers && this.season === 'winter') return;
       const shake = this.shakes.get(index) ?? 0;
       const wobble = shake > 0 ? Math.round(Math.sin(shake * 40) * Math.min(1, shake * 3)) : 0;
-      const box = this.sprite(ctx, item.sprite, 0, item.x + wobble, item.dy ?? 0, camX, groundY, {
+      const frame = item.sprite === ART.props.fountain && !this.reduced ? Math.floor(this.time * 6) : 0;
+      const box = this.sprite(ctx, item.sprite, frame, item.x + wobble, item.dy ?? 0, camX, groundY, {
         flip: item.flip,
         parallax,
-        hit: item.shake && plane === 'main' ? { kind: 'tree', index } : undefined,
+        hit: item.shake && plane === 'main' ? { kind: 'tree', index } : item.sprite === ART.props.bench ? { kind: 'bench' } : undefined,
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
+      if (LIT_SPRITES.has(item.sprite)) this.lanternLights(box, frame);
       if (item.sprite === ART.props.lamp && box.x < this.W && box.x + box.w > 0) {
         this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
       }
@@ -950,7 +1008,11 @@ export class WorldEngine {
     for (const id of LOCATION_ORDER) {
       const loc = LOCATIONS[id];
       let frame = 0;
-      if (id === 'cv') frame = this.chestOpen ? 1 : 0;
+      if (id === 'cv') {
+        const marker = this.drawDigSpot(ctx, camX, groundY);
+        if (!this.visited.has(id)) this.marker(ctx, loc.x, marker, camX, groundY);
+        continue;
+      }
       if (id === 'contact') frame = this.mailFlag > 0 ? 1 : 0;
       if (id === 'about') frame = this.doorOpen > 0 ? 1 : 0;
       const box = this.sprite(ctx, loc.sprite, frame, loc.x, loc.dy ?? 0, camX, groundY, {
@@ -958,6 +1020,7 @@ export class WorldEngine {
         outline: this.hoverId === id
       });
       const cx = box.x + box.w / 2;
+      if (LIT_SPRITES.has(loc.sprite)) this.lanternLights(box, frame);
       if (id === 'home') {
         const flicker = 0.85 + Math.sin(this.time * 13) * 0.08 + Math.sin(this.time * 7.3) * 0.07;
         this.lights.push({ x: cx, y: box.y + 2, r: 78, color: CAMPFIRE_LIGHT, power: flicker });
@@ -968,10 +1031,119 @@ export class WorldEngine {
         this.lights.push({ x: box.x + 58, y: box.y + 24, r: 18, color: WINDOW_LIGHT, power: 0.45 });
       }
       // Quest marker over places not visited yet this session
-      if (!this.visited.has(id) && id !== 'home') {
-        const bob = Math.round(Math.sin(this.time * 3 + loc.x) * 1.5);
-        this.sprite(ctx, ART.props.marker, 0, loc.x, -box.h - 6 + bob, camX, groundY, { glow: 1.2 });
+      if (!this.visited.has(id) && id !== 'home') this.marker(ctx, loc.x, box.h - (loc.sprite === ART.places.fishing ? 21 : 0), camX, groundY);
+    }
+  }
+
+  /** The "!" over a place not visited yet, `height` px above the ground. */
+  private marker(ctx: CanvasRenderingContext2D, x: number, height: number, camX: number, groundY: number): void {
+    const bob = Math.round(Math.sin(this.time * 3 + x) * 1.5);
+    this.sprite(ctx, ART.props.marker, 0, x, -height - 6 + bob, camX, groundY, { glow: 1.2 });
+  }
+
+  /**
+   * The buried chest (CV): a mound with the shovel until the hero digs, then the hole with the chest
+   * in it (the hole's near wall drawn over the chest). Returns the height for the quest marker.
+   */
+  private drawDigSpot(ctx: CanvasRenderingContext2D, camX: number, groundY: number): number {
+    const loc = LOCATIONS.cv;
+    const hit = { kind: 'location' as const, id: 'cv' as const };
+    const outline = this.hoverId === 'cv';
+    if (!this.chestDug) {
+      const box = this.sprite(ctx, ART.props.digSpot, 0, loc.x, 0, camX, groundY, { hit, outline });
+      return box.h - (box.s.h - box.s.ay);
+    }
+    const hole = this.sprite(ctx, ART.props.digSpot, 1, loc.x, 0, camX, groundY);
+    const chest = this.sprites.get(loc.sprite, this.season);
+    const chestX = loc.x - hole.s.ax + 2 + chest.ax;
+    this.sprite(ctx, loc.sprite, this.chestOpen ? 1 : 0, chestX, CHEST_SINK, camX, groundY, { hit, outline });
+    this.sprite(ctx, ART.props.digSpot, 2, loc.x, 0, camX, groundY);
+    return chest.h - CHEST_SINK;
+  }
+
+  /** Lights at the glowing pixels (lanterns, lit windows) of a lit sprite, at night. */
+  private lanternLights(box: SpriteBox, frame: number): void {
+    if (this.mood.darkness < 0.25 || box.x > this.W || box.x + box.w < 0) return;
+    const s = box.s;
+    const f = ((frame % s.frames.length) + s.frames.length) % s.frames.length;
+    let spots = this.lightSpots.get(s.frames[f]);
+    if (!spots) {
+      // Group the glow pixels in 10 px cells; each cell with glow is one light.
+      const img = s.images[f];
+      const cells = new Map<string, { x: number; y: number; n: number }>();
+      for (let y = 0; y < img.h; y++) {
+        for (let x = 0; x < img.w; x++) {
+          if (!img.isGlow(x, y)) continue;
+          const key = `${Math.floor(x / 10)},${Math.floor(y / 10)}`;
+          const c = cells.get(key) ?? { x: 0, y: 0, n: 0 };
+          c.x += x;
+          c.y += y;
+          c.n++;
+          cells.set(key, c);
+        }
       }
+      spots = [...cells.values()].filter((c) => c.n >= 2).map((c) => ({ x: c.x / c.n, y: c.y / c.n }));
+      this.lightSpots.set(s.frames[f], spots);
+    }
+    for (const spot of spots) {
+      this.lights.push({ x: box.x + spot.x, y: box.y + spot.y, r: 30, color: LANTERN_LIGHT, power: 0.7 });
+    }
+  }
+
+  /** The guard, the vendor (behind his stall's counter) and the tired dev, standing at their posts. */
+  private drawVillagers(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    for (const v of VILLAGERS) {
+      this.sprite(ctx, v.sprite, 0, v.x, 0, camX, groundY, { flip: v.flip, hit: { kind: 'villager', villager: v.id } });
+      if (v.id === 'vendor') this.sprite(ctx, ART.props.stall, 1, STALL_X, 0, camX, groundY);
+    }
+  }
+
+  /** The bench or a villager within reach of the hero. */
+  private thingNear(): Thing | null {
+    const x = this.hero.x;
+    if (Math.abs(x - BENCH_X) < THING_REACH) return 'bench';
+    const v = VILLAGERS.find((v) => Math.abs(x - v.x) < THING_REACH);
+    return v ? v.id : null;
+  }
+
+  /** Now and then a villager near the hero mutters one of their lines. */
+  private updateVillagers(dt: number): void {
+    this.chatter -= dt;
+    if (this.chatter > 0) return;
+    this.chatter = 6 + Math.random() * 6;
+    const near = VILLAGERS.filter((v) => Math.abs(v.x - this.hero.x) < 150);
+    if (near.length) this.callbacks.say(near[Math.floor(Math.random() * near.length)].id, -1);
+  }
+
+  private startDig(): void {
+    this.digging = this.reduced ? 0.01 : DIG_TIME;
+  }
+
+  /** Dirt flies while the hero digs; then the chest shows up in the hole. */
+  private updateDig(dt: number): void {
+    const before = this.digging;
+    this.digging = Math.max(0, this.digging - dt);
+    const tokens = SEASON_TOKENS[this.season];
+    // A shovelful every 0.28 s
+    if (Math.floor(before / 0.28) !== Math.floor(this.digging / 0.28)) {
+      this.callbacks.sfx('step');
+      for (let i = 0; i < 6; i++) {
+        this.particles.emit({
+          x: LOCATIONS.cv.x + (Math.random() - 0.5) * 8,
+          y: -3,
+          vx: 10 + Math.random() * 24,
+          vy: -34 - Math.random() * 22,
+          gravity: 160,
+          life: 0.7,
+          color: [tokens.dirt1, tokens.dirt2, tokens.dirt3][i % 3]
+        });
+      }
+    }
+    if (this.digging === 0) {
+      this.chestDug = true;
+      this.callbacks.sfx('chest');
+      this.burst(LOCATIONS.cv.x, -6, 14, ['#fff6c8', '#ffd36b', '#8affff'], true);
+      this.callbacks.dug();
     }
   }
 
@@ -1098,8 +1270,29 @@ export class WorldEngine {
   // ───────────────────────────── Input ─────────────────────────────
 
   private interact(): void {
+    // E on the bench stands back up.
+    if (this.hero.sitting) {
+      this.hero.sitting = false;
+      return;
+    }
     const id = this.nearbyId;
     if (id) this.callbacks.navigate(id);
+    else if (this.nearbyThingId) this.useThing(this.nearbyThingId);
+  }
+
+  /** E by the bench sits down; E by a villager hears their next line. */
+  useThing(thing: Thing): void {
+    if (thing === 'bench') {
+      this.hero.teleport(BENCH_X, this.hero.facing);
+      this.hero.sitting = true;
+      this.callbacks.sfx('step');
+      return;
+    }
+    const v = VILLAGERS.find((v) => v.id === thing);
+    if (!v) return;
+    this.hero.facing = v.x < this.hero.x ? -1 : 1;
+    this.chatter = Math.max(this.chatter, 6);
+    this.callbacks.say(v.id, 0);
   }
 
   private toWorld(e: PointerEvent): { x: number; y: number } {
@@ -1122,6 +1315,11 @@ export class WorldEngine {
 
   private setHover(hit: Hit | null): void {
     this.hoverHit = hit;
+    const cat = hit?.kind === 'cat';
+    if (cat !== this.catHovered) {
+      this.catHovered = cat;
+      this.callbacks.hoverCat(cat);
+    }
     const id = hit?.kind === 'location' ? (hit.id ?? null) : null;
     if (id !== this.hoverId) {
       this.hoverId = id;
@@ -1147,7 +1345,7 @@ export class WorldEngine {
         case 'cat':
           this.critters.pet();
           for (let i = 0; i < 3; i++) {
-            this.particles.emit({ x: CAT_X - 4 + i * 4, y: -14 - i * 3, vy: -12, life: 1.1 + i * 0.2, color: '#ff5a7a', shape: 'heart', sway: 4 });
+            this.particles.emit({ x: this.critters.catX - 4 + i * 4, y: -12 - i * 3, vy: -12, life: 1.1 + i * 0.2, color: '#ff5a7a', shape: 'heart', sway: 4 });
           }
           this.callbacks.sfx('meow');
           this.callbacks.achievement('cat-friend');
@@ -1158,8 +1356,16 @@ export class WorldEngine {
         case 'sparrow':
           this.critters.scareAll(this.hero.x);
           return;
-        case 'pigeon':
-          this.callbacks.navigate('contact');
+        case 'villager':
+          if (hit.villager) this.callbacks.say(hit.villager, 0);
+          return;
+        case 'bench':
+          this.exitPlace(true);
+          if (Math.abs(this.hero.x - BENCH_X) < 1) this.useThing('bench');
+          else {
+            this.hero.travelTo(BENCH_X, 56);
+            this.sitOnArrival = true;
+          }
           return;
       }
     }
@@ -1200,6 +1406,7 @@ export class WorldEngine {
 
     // Anywhere else: walk there (in the hero's lap, so a tap past the seam walks across it).
     this.exitPlace(true);
+    this.sitOnArrival = false;
     const target = wx - this.loopShift;
     const distance = Math.abs(target - this.hero.x);
     this.hero.travelTo(target, distance > 90 ? RUN_SPEED : 56);

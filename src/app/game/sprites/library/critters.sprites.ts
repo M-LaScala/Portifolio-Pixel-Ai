@@ -2,74 +2,6 @@ import type { PixelSpriteDef } from '../sprite.model';
 
 /** Living things and small props. Small enough to edit comfortably by hand. */
 
-/** Frames: 0 tail down · 1 tail flick · 2 blink. The engine picks frames, so fps is 0. */
-export const CAT: PixelSpriteDef = {
-  id: 'critter.cat',
-  group: 'critter',
-  fps: 0,
-  palette: {
-    C: '#f4b46a',
-    c: '#e08a3a',
-    d: '#b8662a',
-    e: '#2a1d1a',
-    g: '#7ac24a',
-    n: '#f08ac0',
-    o: '#2a1d1a',
-    p: '#f08ac0',
-    w: '#fff3e0'
-  },
-  frames: [
-    `
-      ................o...o....
-      ...............opo.opo...
-      ..............ocpcccpcco.
-      .............oCCcdcdcccco
-      .......oooooooCcgeccgecco
-      ......oCCCCCCoCccwnnwccdo
-      .....oCCdCCdCocccwwwwcddo
-      ....oCdCCdCcccoowwwwwdo..
-      ....ocdccdcccccccwwwwdo..
-      ....ocdccdcccccccwwwwdo..
-      .oo.occdccdcccccccwwwdo..
-      oCCCcdccccccccccccwwwwo..
-      oddd.oddddddddddddooooo..
-      .ooo..ooooooooooooo......
-    `,
-    `
-      ................o...o....
-      ...............opo.opo...
-      .oo...........ocpcccpcco.
-      oCo..........oCCcdcdcccco
-      oco....oooooooCcgeccgecco
-      oco...oCCCCCCoCccwnnwccdo
-      oco..oCCdCCdCocccwwwwcddo
-      .ocooCdCCdCcccoowwwwwdo..
-      .oc.ocdccdcccccccwwwwdo..
-      ..ococdccdcccccccwwwwdo..
-      ....occdccdcccccccwwwdo..
-      ....odccccccccccccwwwwo..
-      .....oddddddddddddooooo..
-      ......ooooooooooooo......
-    `,
-    `
-      ................o...o....
-      ...............opo.opo...
-      ..............ocpcccpcco.
-      .............oCCcdcdcccco
-      .......oooooooCcooccoocco
-      ......oCCCCCCoCccwnnwccdo
-      .....oCCdCCdCocccwwwwcddo
-      ....oCdCCdCcccoowwwwwdo..
-      ....ocdccdcccccccwwwwdo..
-      ....ocdccdcccccccwwwwdo..
-      .oo.occdccdcccccccwwwdo..
-      oCCCcdccccccccccccwwwwo..
-      oddd.oddddddddddddooooo..
-      .ooo..ooooooooooooo......
-    `
-  ]
-};
-
 /** Ground sparrow. Frames: 0 standing · 1 hop. In flight the engine draws a tiny flapping silhouette. */
 export const SPARROW: PixelSpriteDef = {
   id: 'critter.sparrow',
@@ -106,62 +38,6 @@ export const SPARROW: PixelSpriteDef = {
       ...oBBBBoy
       ....ooooo.
       ....l.l...
-    `
-  ]
-};
-
-/** Carrier pigeon. Frames: 0 perched · 1 wings up · 2 wings down. */
-export const PIGEON: PixelSpriteDef = {
-  id: 'critter.pigeon',
-  group: 'critter',
-  fps: 0,
-  palette: {
-    e: '#1d1626',
-    G: '#6a6a84',
-    g: '#a4a4ba',
-    l: '#c4605a',
-    N: '#4a8a7a',
-    o: '#2a1d1a',
-    P: '#7a5a9a',
-    w: '#d4d4e4',
-    y: '#e0a62a'
-  },
-  frames: [
-    `
-      .............
-      .........ooo.
-      ........ogeoy
-      ........oNNo.
-      .oooooooNNPo.
-      oGGGwwwwgggo.
-      .oGGGgGgggggo
-      ..oGGGGggggGo
-      ...ooooooooo.
-      .......l.l...
-    `,
-    `
-      ..oooo.......
-      .owwwGo......
-      ..owgGGo.ooo.
-      ...ogGGoogeoy
-      .oooooGGoNNo.
-      oGGggggggPPo.
-      .oooGgggggGo.
-      ....ooooooo..
-      .............
-      .............
-    `,
-    `
-      .............
-      .............
-      .........ooo.
-      ........ogeoy
-      .ooooooooNNo.
-      oGGggggggPPo.
-      .oooGggGgggo.
-      ...oGgGGoooo.
-      ....oGGo.....
-      .....oo......
     `
   ]
 };
@@ -380,4 +256,4 @@ export const ROCK_SMALL: PixelSpriteDef = {
   ]
 };
 
-export const CRITTER_SPRITES = [CAT, SPARROW, PIGEON, BUTTERFLY, BUTTERFLY_BLUE, FISH, MARKER, GEM, FLOWERS, MUSHROOMS, LEAF_PILE, ROCK_SMALL];
+export const CRITTER_SPRITES = [SPARROW, BUTTERFLY, BUTTERFLY_BLUE, FISH, MARKER, GEM, FLOWERS, MUSHROOMS, LEAF_PILE, ROCK_SMALL];

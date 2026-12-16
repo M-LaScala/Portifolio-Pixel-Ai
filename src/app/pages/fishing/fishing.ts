@@ -4,21 +4,21 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { GameWindow } from '../../layout/game-window';
 import { PixelIcon } from '../../shared/pixel-icon';
 
-/** The cave at the east end of the map. A placeholder until its mini game moves in. */
+/** The fishing bridge past the village. A placeholder until the fishing mini game arrives. */
 @Component({
-  selector: 'app-cave',
+  selector: 'app-fishing',
   imports: [GameWindow, PixelIcon, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-game-window [title]="'pages.cave' | t" icon="gamepad">
+    <app-game-window [title]="'pages.fishing' | t" icon="gamepad">
       <div class="soon">
-        <app-icon name="landmark.cave" [scale]="2" [seasonal]="true" />
-        <h2>{{ 'cave.soon' | t }}</h2>
-        <p>{{ 'cave.text' | t }}</p>
-        <!-- Like the window's X: back to the world, and the hero walks out of the cave. -->
+        <app-icon name="landmark.bridge" [scale]="2" [seasonal]="true" />
+        <h2>{{ 'fishing.soon' | t }}</h2>
+        <p>{{ 'fishing.text' | t }}</p>
+        <!-- Like the window's X: back to the world, and the hero steps back onto the trail. -->
         <a class="px-btn px-btn--leaf" routerLink="/" [state]="stay">
           <app-icon name="map" [scale]="2" />
-          {{ 'cave.leave' | t }}
+          {{ 'fishing.leave' | t }}
         </a>
       </div>
     </app-game-window>
@@ -38,6 +38,6 @@ import { PixelIcon } from '../../shared/pixel-icon';
     }
   `
 })
-export class Cave {
+export class Fishing {
   protected readonly stay = { stay: true };
 }

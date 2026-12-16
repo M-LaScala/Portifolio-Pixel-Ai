@@ -5,6 +5,7 @@ import { HERO_SPRITES } from './hero.sprites';
 import { ICON_SPRITES } from './icons.sprites';
 import { LANDMARK_SPRITES } from './landmarks.sprites';
 import { NPC_SPRITES } from './npc.sprites';
+import { VILLAGE_SPRITES } from './village.sprites';
 
 /** Every sprite the game knows about. Add a definition to one of these files and it shows up everywhere (and in the Sprite Lab). */
 export const ALL_SPRITES: readonly SpriteDef[] = [
@@ -13,5 +14,6 @@ export const ALL_SPRITES: readonly SpriteDef[] = [
   ...LANDMARK_SPRITES,
   ...CRITTER_SPRITES,
   ...FLORA_SPRITES,
-  ...ICON_SPRITES
+  ...ICON_SPRITES,
+  ...VILLAGE_SPRITES
 ];

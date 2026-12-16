@@ -15,7 +15,7 @@ type Field = 'name' | 'email' | 'subject' | 'message';
 
 /**
  * "Village post office". GitHub Pages has no backend, so the letter is delivered through the
- * visitor's e-mail app (mailto:) — and the pigeon on the mailbox flies away with it.
+ * visitor's e-mail app (mailto:) — and the mailbox flag goes up.
  */
 @Component({
   selector: 'app-contact',

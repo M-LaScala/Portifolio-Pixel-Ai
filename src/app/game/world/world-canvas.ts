@@ -3,7 +3,7 @@ import { TranslationKey } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { UiService } from '../../core/ui/ui.service';
 import { SpriteRegistry } from '../sprites/sprite-registry.service';
-import { LOCATIONS, LOCATION_ORDER, LocationId } from './layout';
+import { LOCATIONS, LOCATION_ORDER, LocationId, VILLAGERS, VillagerId } from './layout';
 import { WorldService } from './world.service';
 
 const LABEL_KEY: Record<LocationId, TranslationKey> = {
@@ -13,7 +13,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
   projects: 'nav.projects',
   contact: 'nav.contact',
   cv: 'nav.cv',
-  cave: 'world.cave'
+  fishing: 'world.fishing'
 };
 
 /** Full-screen canvas with the living world, plus DOM name tags that follow the camera. */
@@ -43,7 +43,20 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
         <kbd class="px-kbd">E</kbd>
         {{ 'world.interact' | t }} · {{ (near === 'home' ? 'home.speaker' : labelKey(near)) | t }}
       </button>
+    } @else if (world.thingPrompt(); as thing) {
+      <button type="button" class="world__prompt" tabindex="-1" aria-hidden="true" (click)="world.useThing()">
+        <kbd class="px-kbd">E</kbd>
+        @if (thing === 'bench') {
+          {{ 'world.sit' | t }} · {{ 'world.bench' | t }}
+        } @else {
+          {{ 'world.interact' | t }} · {{ villagerName(thing) | t }}
+        }
+      </button>
     }
+    @if (world.speech(); as speech) {
+      <p class="world__say" [style.--x]="villagerX(speech.id)" aria-live="polite">{{ speech.text }}</p>
+    }
+    <span class="world__tag world__tag--cat" [class.is-hover]="world.catHovered()" aria-hidden="true">{{ 'world.cat' | t }}</span>
     @if (ui.booted() && !world.talking()) {
       <!-- Matheus waiting for a chat. Pointer/touch shortcut only: keyboard users press 1 (Home). -->
       <button
@@ -113,6 +126,47 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
     }
     .world__tag.is-prompted {
       opacity: 0;
+    }
+    /* Michael Jackson's name tag follows him around the yard. */
+    .world__tag--cat {
+      left: var(--cat);
+      top: calc(var(--gy) - 26 * var(--s) * 1px);
+    }
+    @media (hover: none) {
+      .world__tag.world__tag--cat:not(.is-hover) {
+        opacity: 0;
+      }
+    }
+    /* A villager's speech balloon, over their head. */
+    .world__say {
+      position: absolute;
+      left: calc(var(--x) * var(--s) * 1px - var(--cam));
+      top: calc(var(--gy) - 30 * var(--s) * 1px);
+      translate: -50% -100%;
+      max-width: min(240px, 70vw);
+      width: max-content;
+      margin: 0;
+      padding: 6px 10px;
+      font-family: var(--font-body);
+      font-size: var(--fs-sm);
+      line-height: 1.35;
+      color: var(--ink);
+      background: var(--parchment);
+      border: 2px solid var(--ink);
+      box-shadow: inset 0 -3px 0 var(--parchment-3);
+      pointer-events: none;
+      animation: px-pop-in 240ms steps(4) both;
+    }
+    .world__say::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 8px;
+      height: 4px;
+      translate: -50% 0;
+      background: var(--ink);
+      box-shadow: 0 4px 0 -2px var(--ink);
     }
     .world__prompt {
       position: absolute;
@@ -223,5 +277,13 @@ export class WorldCanvas {
 
   protected labelKey(id: LocationId): TranslationKey {
     return LABEL_KEY[id];
+  }
+
+  protected villagerName(id: VillagerId): TranslationKey {
+    return `villagers.${id}.name`;
+  }
+
+  protected villagerX(id: VillagerId): number {
+    return VILLAGERS.find((v) => v.id === id)?.x ?? 0;
   }
 }

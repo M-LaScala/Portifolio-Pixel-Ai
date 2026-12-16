@@ -15,13 +15,19 @@ export const ART = {
   /** Sprite prefixes: every pose is `<prefix>.idle`, `.walk`, `.walk-up`, `.walk-down`, `.jump`, `.look-up`, `.look-down`. */
   characters: {
     player: 'hero',
-    matheus: 'npc'
+    matheus: 'npc',
+    /** The villagers stand still (one pose each). */
+    guard: 'npc.guard',
+    vendor: 'npc.vendor',
+    dev: 'npc.dev'
   },
   /** Worn over the characters by the weather and the time of day. */
   accessories: {
     winter: 'hero.winter',
     umbrella: 'hero.umbrella',
-    lantern: 'hero.lantern'
+    lantern: 'hero.lantern',
+    /** The player sitting on the bench. */
+    sit: 'hero.sit'
   },
   /** One landmark per place on the map. */
   places: {
@@ -31,12 +37,11 @@ export const ART = {
     career: 'landmark.statue',
     projects: 'landmark.board',
     cv: 'landmark.chest',
-    cave: 'landmark.cave'
+    fishing: 'landmark.bridge'
   },
   critters: {
     cat: 'critter.cat',
     sparrow: 'critter.sparrow',
-    pigeon: 'critter.pigeon',
     butterfly: 'critter.butterfly',
     butterflyBlue: 'critter.butterfly-blue',
     fish: 'critter.fish'
@@ -55,6 +60,17 @@ export const ART = {
     mushrooms: 'prop.mushrooms',
     leafpile: 'prop.leafpile',
     pebbles: 'prop.pebbles',
+    /** The village: the guild house behind the quest board, a watchtower at each end and the fence between. */
+    guild: 'landmark.guild',
+    tower: 'prop.tower',
+    villageFence: ['prop.village-fence.a', 'prop.village-fence.b', 'prop.village-fence.c'],
+    /** The square around the statue. */
+    bench: 'prop.bench',
+    fountain: 'prop.fountain',
+    /** The vendor's coffee stall (frame 1: its counter front, drawn over him). */
+    stall: 'prop.stall',
+    /** Where the chest is buried (mound with the shovel, the dug hole, the hole's near wall). */
+    digSpot: 'prop.dig-spot',
     /** The "!" over places not visited yet. */
     marker: 'prop.marker',
     /** The hidden gem (secret achievement). */

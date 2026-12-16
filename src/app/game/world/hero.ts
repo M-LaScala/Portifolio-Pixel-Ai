@@ -4,13 +4,14 @@ import { ART } from '../sprites/catalog';
  * only decides where the hero is and which frame to show.
  */
 
-export const WALK_SPEED = 48;
-export const RUN_SPEED = 96;
+export const WALK_SPEED = 56;
+export const RUN_SPEED = 112;
 const GRAVITY = 420;
-const JUMP_VELOCITY = -128;
+/** About 24 px high: over the cat, and a good look at the taller village. */
+const JUMP_VELOCITY = -142;
 
 /** Rows the head moves down in each frame (keeps the winter hat glued to the head). */
-const HEAD_OFFSET = { idle: [0, 1], walk: [1, 0, 1, 0], jump: [0], look: [0] } as const;
+const HEAD_OFFSET = { idle: [0, 1], walk: [1, 0, 1, 0], jump: [0], look: [0], sit: [0] } as const;
 
 export interface HeroInput {
   left: boolean;
@@ -41,6 +42,8 @@ export class Hero {
   readonly input: HeroInput = { left: false, right: false, run: false, up: false, down: false };
   /** Distance moved because of the player (feeds the "first steps" achievement). */
   playerDistance = 0;
+  /** Sitting on the bench: any move (or a jump) stands the hero up. */
+  sitting = false;
 
   private animTime = 0;
   private stepTime = 0;
@@ -58,7 +61,8 @@ export class Hero {
     return this.y >= 0 && this.vy >= 0;
   }
 
-  get anim(): 'idle' | 'walk' | 'jump' | 'look-up' | 'look-down' {
+  get anim(): 'idle' | 'walk' | 'jump' | 'look-up' | 'look-down' | 'sit' {
+    if (this.sitting) return 'sit';
     if (!this.onGround) return 'jump';
     if (this.speed > 1) return 'walk';
     if (this.gaze < 0) return 'look-up';
@@ -78,12 +82,14 @@ export class Hero {
 
   jump(): boolean {
     if (!this.onGround) return false;
+    this.sitting = false;
     this.vy = JUMP_VELOCITY;
     this.y = -0.01;
     return true;
   }
 
   travelTo(x: number, speed: number, arrivalFacing: 1 | -1 | null = null): void {
+    this.sitting = false;
     this.target = x;
     this.travelSpeed = speed;
     this.arrivalFacing = arrivalFacing;
@@ -100,6 +106,7 @@ export class Hero {
     let dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
     let speed = 0;
     if (dir !== 0) {
+      this.sitting = false;
       this.target = null;
       speed = this.input.run ? RUN_SPEED : WALK_SPEED;
       this.facing = dir as 1 | -1;
@@ -154,6 +161,8 @@ export class Hero {
 
   frame(): { sprite: string; frame: number; head: number } {
     switch (this.anim) {
+      case 'sit':
+        return { sprite: `${this.skin}.sit`, frame: 0, head: HEAD_OFFSET.sit[0] };
       case 'jump':
         return { sprite: `${this.skin}.jump`, frame: 0, head: HEAD_OFFSET.jump[0] };
       case 'look-up':
