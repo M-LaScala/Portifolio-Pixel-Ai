@@ -31,7 +31,7 @@
       <h3 class="px-heading">{{ i18n.dict().lab.group[g.group] }} ({{ g.sprites.length }})</h3>
       <ul class="grid">
         @for (s of g.sprites; track s.id) {
-          <li class="card">
+          <li class="card" [class.card--wide]="s.w > 160">
             <div class="card__art">
               @for (src of s.frames; track $index) {
                 <img [src]="src" [width]="s.w * zoom()" [height]="s.h * zoom()" alt="" />

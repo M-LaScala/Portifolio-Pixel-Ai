@@ -86,6 +86,13 @@ export const ART = {
    * Interface icons by name (`<app-icon name="close">`, hotbar, achievements, skills...).
    * Point a name to another sprite to change that icon everywhere.
    */
+  /** The big scenery (sprites too, so a PNG can replace them). */
+  sky: {
+    sun: 'scenery.sun',
+    moon: 'scenery.moon',
+    cloud: 'scenery.cloud',
+    ground: 'scenery.ground'
+  },
   icons: {
     matheus: 'icon.matheus',
     campfire: 'icon.campfire',

@@ -11,7 +11,8 @@ import { LOCATIONS, RIVER, WORLD_PAD, WORLD_WIDTH } from './layout';
  */
 
 export interface BackdropLayer {
-  canvas: HTMLCanvasElement;
+  /** Sprite id (the art lives in the sprite registry, so it can be replaced by a PNG). */
+  id: string;
   /** 0 = fixed to the screen, 1 = moves with the ground. */
   parallax: number;
   /** How far below the ground line the bottom edge sits. */
@@ -149,14 +150,13 @@ function farForest(tokens: SeasonTokens, season: Season): PixelImage {
   return img;
 }
 
-export function buildBackdrop(tokens: SeasonTokens, season: Season): BackdropLayer[] {
-  return [
-    { canvas: mountains(tokens, season).toCanvas(), parallax: 0.06, sink: 2, haze: 0.42 },
-    { canvas: cliffs(tokens, season).toCanvas(), parallax: 0.16, sink: 0, haze: 0.3 },
-    { canvas: hills(tokens, season).toCanvas(), parallax: 0.3, sink: 0, haze: 0.18 },
-    { canvas: farForest(tokens, season).toCanvas(), parallax: 0.52, sink: 2, haze: 0.1 }
-  ];
-}
+/** The distant layers, back to front, with the generator of each one's art. */
+export const BACKDROP: readonly (BackdropLayer & { build: (tokens: SeasonTokens, season: Season) => PixelImage })[] = [
+  { id: 'scenery.mountains', build: mountains, parallax: 0.06, sink: 2, haze: 0.42 },
+  { id: 'scenery.cliffs', build: cliffs, parallax: 0.16, sink: 0, haze: 0.3 },
+  { id: 'scenery.hills', build: hills, parallax: 0.3, sink: 0, haze: 0.18 },
+  { id: 'scenery.forest', build: farForest, parallax: 0.52, sink: 2, haze: 0.1 }
+];
 
 /** Height of the ground strip below the ground line (the lake starts right after it). */
 export const GROUND_DEPTH = 13;
@@ -171,8 +171,12 @@ export interface GroundStrip {
   x0: number;
 }
 
-export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
-  const x0 = -WORLD_PAD;
+/** World x of the ground strip's left edge (the strip runs the whole map plus the padding). */
+export const GROUND_X0 = -WORLD_PAD;
+
+/** The ground strip: grass lip, dirt bank, the paths to each place and the river gap under the bridge. */
+export function groundImage(tokens: SeasonTokens, season: Season): PixelImage {
+  const x0 = GROUND_X0;
   const W = WORLD_WIDTH + WORLD_PAD * 2;
   const H = GROUND_LIP + GROUND_DEPTH;
   const img = new PixelImage(W, H);
@@ -240,7 +244,7 @@ export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
       }
     }
   }
-  return { canvas: img.toCanvas(), x0 };
+  return img;
 }
 
 /**
@@ -268,14 +272,21 @@ export function buildSnowCover(cover: number): GroundStrip {
   return { canvas: img.toCanvas(), x0 };
 }
 
-/** Puffy cloud shapes (white body, grey underside). Tinted by the mood at draw time. */
-export function buildClouds(): HTMLCanvasElement[] {
+/** Size of every cloud frame: the shapes sit on its bottom edge, centred. */
+export const CLOUD_W = 84;
+export const CLOUD_H = 22;
+export const CLOUD_COUNT = 9;
+
+/** Puffy cloud shapes (white body, grey underside), one per frame. Tinted by the mood at draw time. */
+export function cloudImages(): PixelImage[] {
   const random = mulberry32(91);
-  const clouds: HTMLCanvasElement[] = [];
-  for (let c = 0; c < 9; c++) {
+  const clouds: PixelImage[] = [];
+  for (let c = 0; c < CLOUD_COUNT; c++) {
     const w = Math.round(range(random, 34, 84));
     const h = Math.round(range(random, 12, 22));
-    const img = new PixelImage(w, h);
+    const img = new PixelImage(CLOUD_W, CLOUD_H);
+    const ox = Math.floor((CLOUD_W - w) / 2);
+    const oy = CLOUD_H - h;
     const puffs = Array.from({ length: 3 + Math.floor(random() * 4) }, () => ({
       x: range(random, w * 0.2, w * 0.8),
       y: range(random, h * 0.35, h * 0.7),
@@ -288,10 +299,10 @@ export function buildClouds(): HTMLCanvasElement[] {
           (y > h * 0.62 && y < h - 1 && x > w * 0.08 && x < w * 0.92);
         if (!inside) continue;
         const under = y > h * 0.66 || (y > h * 0.55 && (x + y) % 2 === 0);
-        img.set(x, y, under ? '#c4cad6' : '#ffffff');
+        img.set(ox + x, oy + y, under ? '#c4cad6' : '#ffffff');
       }
     }
-    clouds.push(img.toCanvas());
+    clouds.push(img);
   }
   return clouds;
 }

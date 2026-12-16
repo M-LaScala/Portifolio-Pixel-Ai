@@ -343,6 +343,7 @@ export const pt = {
       prop: 'Objetos',
       critter: 'Bichos',
       tree: 'Árvores',
+      scenery: 'Cenário',
       icon: 'Ícones'
     }
   }

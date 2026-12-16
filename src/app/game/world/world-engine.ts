@@ -32,7 +32,7 @@ import {
 import { Mood, lerpMood, moodFor } from './mood';
 import { ParticleSystem, WeatherSystem } from './particles';
 import { SkyRenderer } from './sky';
-import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, RIVER_ROWS, buildBackdrop, buildClouds, buildGround, buildSnowCover } from './terrain';
+import { BACKDROP, CLOUD_COUNT, GROUND_DEPTH, GROUND_LIP, GROUND_X0, GroundStrip, RIVER_ROWS, buildSnowCover } from './terrain';
 import { ART } from '../sprites/catalog';
 import { Lake } from './water';
 
@@ -151,9 +151,8 @@ export class WorldEngine {
   private moodFrom: Mood;
   private moodTo: Mood;
   private moodT = 1;
-  private backdrop: BackdropLayer[] = [];
-  private ground!: GroundStrip;
-  private readonly cloudShapes = buildClouds();
+  /** The cloud frames the tinted copies were made from (they change if a PNG replaces them). */
+  private cloudSource: HTMLCanvasElement[] = [];
   private readonly cloudTinted: HTMLCanvasElement[] = [];
   private cloudKey = '';
   private readonly cloudSlots: { x: number; y: number; shape: number; speed: number }[] = [];
@@ -245,7 +244,7 @@ export class WorldEngine {
     }
     const random = mulberry32(3);
     for (let i = 0; i < 9; i++) {
-      this.cloudSlots.push({ x: random() * 900, y: random(), shape: i % this.cloudShapes.length, speed: 0.6 + random() * 0.8 });
+      this.cloudSlots.push({ x: random() * 900, y: random(), shape: i % CLOUD_COUNT, speed: 0.6 + random() * 0.8 });
     }
 
     this.atmosphere = atmosphere;
@@ -253,7 +252,6 @@ export class WorldEngine {
     this.mood = this.moodFrom = this.moodTo = moodFor(atmosphere);
     Object.assign(this.windMood, this.mood);
     this.snowCover = this.snowTarget() * 0.6;
-    this.buildSeason();
     this.resize();
     this.camX = this.cameraTarget();
     this.input = new WorldInput(canvas, {
@@ -374,7 +372,6 @@ export class WorldEngine {
       }
       this.season = next.season;
       this.sprites.trim(next.season);
-      this.buildSeason();
     }
   }
 
@@ -472,12 +469,6 @@ export class WorldEngine {
   }
 
   // ───────────────────────────── Setup ─────────────────────────────
-
-  private buildSeason(): void {
-    const tokens = SEASON_TOKENS[this.season];
-    this.backdrop = buildBackdrop(tokens, this.season);
-    this.ground = buildGround(tokens, this.season);
-  }
 
   /**
    * Height of the ground line. With nothing covering the bottom of the screen the lake gets ~30%;
@@ -740,7 +731,7 @@ export class WorldEngine {
 
     // 1. Sky + clouds
     ctx.globalCompositeOperation = 'source-over';
-    this.sky.draw(ctx, m, W, waterTop, this.time, camX);
+    this.sky.draw(ctx, m, W, waterTop, this.time, camX, this.sprites.get(ART.sky.sun, this.season), this.sprites.get(ART.sky.moon, this.season));
     this.drawClouds(ctx, m, camX, groundY);
     this.sky.drawBolts(ctx);
 
@@ -752,8 +743,8 @@ export class WorldEngine {
     // Each distant layer is hazed on its own buffer (aerial perspective), then stacked.
     const hazeAmount = 0.5 + m.hazeStrength;
     const layerCtx = this.dissolve;
-    for (const layer of this.backdrop) {
-      const tile = layer.canvas;
+    for (const layer of BACKDROP) {
+      const tile = this.sprites.get(layer.id, this.season).frames[0];
       const offset = ((Math.round(camX * layer.parallax) % tile.width) + tile.width) % tile.width;
       const y = groundY + layer.sink - tile.height;
       layerCtx.clearRect(0, 0, W, H);
@@ -766,9 +757,10 @@ export class WorldEngine {
     this.drawScenery(layerCtx, 'back', camX, groundY);
     this.haze(layerCtx, m.haze, 0.07 * hazeAmount);
     w.drawImage(layerCtx.canvas, 0, 0);
-    const groundW = this.ground.canvas.width;
-    const groundX = ((((this.ground.x0 - camX) % groundW) + groundW) % groundW) - groundW;
-    for (let x = groundX; x < W; x += groundW) w.drawImage(this.ground.canvas, x, groundY - GROUND_LIP);
+    const ground = this.sprites.get(ART.sky.ground, this.season).frames[0];
+    const groundW = ground.width;
+    const groundX = ((((GROUND_X0 - camX) % groundW) + groundW) % groundW) - groundW;
+    for (let x = groundX; x < W; x += groundW) w.drawImage(ground, x, groundY - GROUND_LIP);
     this.drawSnowCover(w, camX, groundY);
     this.drawRiver(w, camX, groundY);
     this.drawScenery(w, 'behind', camX, groundY);
@@ -864,9 +856,11 @@ export class WorldEngine {
 
   private drawClouds(ctx: CanvasRenderingContext2D, m: Mood, camX: number, groundY: number): void {
     const key = css(m.cloudTint);
-    if (key !== this.cloudKey) {
+    const shapes = this.sprites.get(ART.sky.cloud, this.season).frames;
+    if (key !== this.cloudKey || shapes !== this.cloudSource) {
       this.cloudKey = key;
-      this.cloudShapes.forEach((shape, i) => {
+      this.cloudSource = shapes;
+      shapes.forEach((shape, i) => {
         const c = this.cloudTinted[i] ?? canvas2d(shape.width, shape.height)[0];
         const g = c.getContext('2d')!;
         g.globalCompositeOperation = 'copy';
@@ -885,7 +879,7 @@ export class WorldEngine {
     const drift = this.time * (3 + Math.abs(m.wind) * 14);
     for (let i = 0; i < count; i++) {
       const slot = this.cloudSlots[i];
-      const cloud = this.cloudTinted[slot.shape];
+      const cloud = this.cloudTinted[slot.shape % this.cloudTinted.length];
       const x = ((((slot.x + drift * slot.speed - camX * 0.04) % span) + span) % span) - 100;
       const y = Math.round(4 + slot.y * groundY * 0.42);
       ctx.globalAlpha = Math.min(1, 0.55 + m.cloudCover * 0.5);
@@ -896,7 +890,7 @@ export class WorldEngine {
       ctx.globalAlpha = (m.cloudCover - 0.75) * 3;
       const ceiling = this.cloudTinted[0];
       for (let x = -((Math.round(drift * 0.5) % 60) + 60); x < this.W; x += 40) {
-        ctx.drawImage(ceiling, x, -8 + (x % 3));
+        ctx.drawImage(ceiling, x, -14 + (x % 3));
       }
     }
     ctx.globalAlpha = 1;

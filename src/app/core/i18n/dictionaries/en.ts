@@ -339,6 +339,7 @@ export const en: Dictionary = {
       prop: 'Props',
       critter: 'Critters',
       tree: 'Trees',
+      scenery: 'Scenery',
       icon: 'Icons'
     }
   }

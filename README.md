@@ -87,6 +87,10 @@ Para redesenhar um sprite, há três caminhos, do mais rápido ao mais livre:
      lado a lado na horizontal. `glowFile` (opcional) tem o mesmo layout e só os pixels que acendem à noite.
 3. **Árvores, arbustos e pedras** são procedurais (`sprites/procedural`) e mudam sozinhos com a
    estação. Dá para trocar qualquer um deles por PNG do mesmo jeito do item 2.
+4. **Cenário** (grupo "Cenário" na aba Sprites): as montanhas, os penhascos, os morros, a floresta
+   distante, o chão, as nuvens, o sol e a lua são gerados por código (`world/terrain.ts` e
+   `library/scenery.sprites.ts`), mas também aceitam PNG do mesmo jeito do item 2. O degradê do céu,
+   as estrelas, a aurora, o brilho do sol, a água e o clima continuam só no código.
 
 O herói é um avatar genérico; redesenhe `hero.*` para ficar com a sua cara.
 
