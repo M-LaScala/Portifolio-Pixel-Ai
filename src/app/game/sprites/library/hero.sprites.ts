@@ -563,18 +563,6 @@ const UMBRELLA = `
   ........onnna...........
   .........aaa............
 `;
-const LANTERN_PALETTE: Palette = { a: '#161d28', b: '#242f38', c: '#02000a', d: '#090e1f', e: '#070918', f: '#04040d', g: '#060613', h: '#2a3842', i: { color: '#fc7d10', glow: true }, j: { color: '#faeb4e', glow: true }, k: { color: '#f99f09', glow: true }, l: '#111929', m: { color: '#fea414', glow: true }, n: { color: '#f1a800', glow: true }, o: '#010006', p: { color: '#f9630d', glow: true } };
-const LANTERN = `
-  ..oaao..
-  ..b..b..
-  ..cdef..
-  ghijkiag
-  glmnkmlg
-  fepjjplg
-  geeeeegg
-  .fccfff.
-`;
-
 /** Beanie and scarf worn in winter, cut out of the hero wearing them (top-left at rigs.ts → beanie). */
 export const HERO_WINTER: PixelSpriteDef = {
   id: 'hero.winter',
@@ -593,14 +581,40 @@ export const HERO_UMBRELLA: PixelSpriteDef = {
   frames: [UMBRELLA]
 };
 
-/** Lantern the hero carries at night, hung from its ring. The flame pixels glow and flicker. */
+/**
+ * Lantern the hero carries at night, hung from its ring (5x6, drawn by hand in the colours of the
+ * PixelLab one, which came out half the hero's height). The flame pixels glow and flicker.
+ */
 export const HERO_LANTERN: PixelSpriteDef = {
   id: 'hero.lantern',
   group: 'hero',
-  anchor: [3, 0],
+  anchor: [2, 0],
   fps: 4,
-  palette: LANTERN_PALETTE,
-  frames: [LANTERN, LANTERN.replace(/[jk]/g, (c) => (c === 'j' ? 'k' : 'j'))]
+  palette: {
+    o: '#04040d',
+    m: '#2a3842',
+    f: { color: '#fc7d10', glow: true },
+    F: { color: '#f99f09', glow: true },
+    y: { color: '#faeb4e', glow: true }
+  },
+  frames: [
+    `
+      .ooo.
+      .o.o.
+      ommmo
+      ofyfo
+      oFyFo
+      ooooo
+    `,
+    `
+      .ooo.
+      .o.o.
+      ommmo
+      oFyFo
+      ofFfo
+      ooooo
+    `
+  ]
 };
 
 export const HERO_SPRITES = [

@@ -1,5 +1,5 @@
 import { ART } from '../sprites/catalog';
-import { rigOf, type CharacterRig } from '../sprites/rigs';
+import { rigOf, type CharacterRig, type Hands } from '../sprites/rigs';
 /**
  * The player character's movement and animation state. Rendering lives in the engine; this class
  * only decides where the hero is and which frame to show.
@@ -155,22 +155,23 @@ export class Hero {
     }
   }
 
-  frame(): { sprite: string; frame: number; head: number } {
-    const { head, walkFrames, walkFps } = this.rig;
+  /** The sprite and frame to draw, with where the head and the hands are in it (for the accessories). */
+  frame(): { sprite: string; frame: number; head: number; hands: Hands } {
+    const { head, hands, walkFrames, walkFps } = this.rig;
     switch (this.anim) {
       case 'jump':
-        return { sprite: `${this.skin}.jump`, frame: 0, head: head.jump };
+        return { sprite: `${this.skin}.jump`, frame: 0, head: head.jump, hands: hands.jump };
       case 'look-up':
       case 'look-down':
-        return { sprite: `${this.skin}.${this.anim}`, frame: 0, head: head.look };
+        return { sprite: `${this.skin}.${this.anim}`, frame: 0, head: head.look, hands: hands.look };
       case 'walk': {
         const frame = Math.floor(this.animTime * walkFps) % walkFrames;
         const look = this.gaze < 0 ? '-up' : this.gaze > 0 ? '-down' : '';
-        return { sprite: `${this.skin}.walk${look}`, frame, head: head.walk[frame] ?? 0 };
+        return { sprite: `${this.skin}.walk${look}`, frame, head: head.walk[frame] ?? 0, hands: hands.walk[frame] ?? hands.look };
       }
       default: {
         const frame = Math.floor(this.animTime * 2) % head.idle.length;
-        return { sprite: `${this.skin}.idle`, frame, head: head.idle[frame] ?? 0 };
+        return { sprite: `${this.skin}.idle`, frame, head: head.idle[frame] ?? 0, hands: hands.idle[frame] ?? hands.look };
       }
     }
   }

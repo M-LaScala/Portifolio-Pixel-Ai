@@ -1353,18 +1353,28 @@ export class WorldEngine {
    */
   private drawCharacter(ctx: CanvasRenderingContext2D, who: Hero, camX: number, groundY: number): number {
     const flip = who.facing < 0;
-    const { sprite, frame, head } = who.frame();
-    const box = this.sprite(ctx, sprite, frame, who.x, Math.round(who.y), camX, groundY, { flip });
-    const top = box.y;
-    const left = box.x;
-    let highest = top + head + 1;
+    const { sprite, frame, head, hands } = who.frame();
     const rig = who.rig;
-    // Mirrored, a point at x lands at w - 1 - x.
-    const handFront = flip ? left + box.w - 1 - rig.handFront[0] : left + rig.handFront[0];
-    const handBack = flip ? left + box.w - 1 - rig.handBack[0] : left + rig.handBack[0];
+    // Where the body will land (as this.sprite places it), so the umbrella can go behind it.
+    const body = this.sprites.get(sprite, this.season);
+    const left = Math.round(loopScreenX(who.x, camX, this.W)) - (flip ? body.w - body.ax : body.ax);
+    const top = Math.round(groundY + Math.round(who.y)) - body.ay;
+    // The hands of this very frame (they move with every pose); mirrored, a point at x lands at w - 1 - x.
+    const handFront = flip ? left + body.w - 1 - hands.front[0] : left + hands.front[0];
+    const handBack = flip ? left + body.w - 1 - hands.back[0] : left + hands.back[0];
+    let highest = top + head + 1;
+    // The umbrella is held from behind: its handle passes behind the head instead of across the face.
+    if (this.mood.rain > 0.3) {
+      const umbrella = this.sprites.get(rig.umbrella, this.season);
+      const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
+      const uy = top + hands.front[1] - umbrella.ay;
+      blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
+      highest = Math.min(highest, uy);
+    }
+    this.sprite(ctx, sprite, frame, who.x, Math.round(who.y), camX, groundY, { flip });
     if (this.season === 'winter') {
       const winter = this.sprites.get(rig.winter, this.season);
-      const wx = flip ? left + box.w - rig.beanie[0] - winter.w : left + rig.beanie[0];
+      const wx = flip ? left + body.w - rig.beanie[0] - winter.w : left + rig.beanie[0];
       blit(ctx, winter.frames[0], wx, top + head + rig.beanie[1], winter.w, flip);
       highest = Math.min(highest, top + head + rig.beanie[1]);
     }
@@ -1373,18 +1383,11 @@ export class WorldEngine {
       const lantern = this.sprites.get(rig.lantern, this.season);
       const f = Math.floor(Math.abs(this.time) * 4) % lantern.frames.length;
       const lx = handBack - lantern.ax;
-      const ly = top + rig.handBack[1] + head - lantern.ay;
+      const ly = top + hands.back[1] - lantern.ay;
       blit(ctx, lantern.frames[f], lx, ly, lantern.w, false);
       const glow = lantern.glow[f];
       if (glow) this.glows.push({ canvas: glow, x: lx, y: ly, w: lantern.w, flip: false, power: 1 });
-      this.lights.push({ x: lx + 2, y: ly + 3, r: 38, color: [255, 210, 130], power: 0.75 });
-    }
-    if (this.mood.rain > 0.3) {
-      const umbrella = this.sprites.get(rig.umbrella, this.season);
-      const ux = handFront - (flip ? umbrella.w - umbrella.ax : umbrella.ax);
-      const uy = top + rig.handFront[1] + head - umbrella.ay;
-      blit(ctx, umbrella.frames[0], ux, uy, umbrella.w, flip);
-      highest = Math.min(highest, uy);
+      this.lights.push({ x: lx + lantern.ax, y: ly + lantern.h - 2, r: 38, color: [255, 210, 130], power: 0.75 });
     }
     return highest;
   }
