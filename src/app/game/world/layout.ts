@@ -27,7 +27,7 @@ export interface LocationDef {
   dy?: number;
 }
 
-export const WORLD_WIDTH = 1440;
+export const WORLD_WIDTH = 1320;
 /** Decorated forest beyond the first and last landmark; the two ends meet where the world loops. */
 export const WORLD_PAD = 240;
 
@@ -146,16 +146,16 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.scenery.bush[0], x: 122, plane: 'main', shake: true },
   { sprite: ART.props.flowers, x: 140, plane: 'main', seasons: WARM },
   { sprite: ART.props.mushrooms, x: 110, plane: 'main', seasons: ['autumn', 'spring'] },
+  { sprite: ART.props.snowman, x: 152, plane: 'main', seasons: ['winter'] },
   // Campfire (home): Matheus' camp outside the village
   { sprite: ART.props.log, x: 214, plane: 'main' },
   { sprite: ART.props.lamp, x: 240, plane: 'main' },
-  { sprite: ART.props.snowman, x: 258, plane: 'main', seasons: ['winter'] },
   { sprite: ART.props.sign, x: 262, plane: 'main' },
-  { sprite: ART.props.leafpile, x: 236, plane: 'main', seasons: FALLISH },
+  { sprite: ART.props.leafpile, x: 229, plane: 'main', seasons: FALLISH },
   // The trail from the camp to the village
   { sprite: ART.scenery.oak[0], x: 300, plane: 'main', shake: true },
-  { sprite: ART.props.flowers, x: 330, plane: 'main', seasons: WARM, flip: true },
-  { sprite: ART.scenery.bush[2], x: 352, plane: 'main', shake: true },
+  { sprite: ART.props.flowers, x: 318, plane: 'main', seasons: WARM, flip: true },
+  { sprite: ART.scenery.bush[1], x: 340, plane: 'main', shake: true },
   // The village: towers at both ends, the fence along the back, the guild house behind the board
   { sprite: ART.props.tower, x: TOWERS.west, plane: 'behind' },
   { sprite: ART.props.tower, x: TOWERS.east, plane: 'behind' },
@@ -164,18 +164,22 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.stall, x: STALL_X, plane: 'behind' },
   // Cabin (about) and the mailbox (contact)
   { sprite: ART.scenery.bush[1], x: 444, plane: 'main', shake: true, seasons: ['spring', 'summer', 'autumn'] },
-  { sprite: ART.props.pumpkin, x: 580, plane: 'main', seasons: FALLISH },
-  { sprite: ART.props.sunflower, x: 588, plane: 'main', seasons: ['summer'] },
-  { sprite: ART.props.sunflower, x: 596, plane: 'main', seasons: ['summer'] },
+  { sprite: ART.props.pumpkin, x: 590, plane: 'main', seasons: FALLISH },
+  { sprite: ART.props.sunflower, x: 589, plane: 'main', seasons: ['summer'] },
+  { sprite: ART.props.flowers, x: 589, plane: 'main', seasons: ['spring'] },
   { sprite: ART.props.lamp, x: 608, plane: 'main' },
+  // Between the stall and the bench
+  { sprite: ART.props.flowers, x: 691, plane: 'main', seasons: WARM },
+  { sprite: ART.props.pumpkin, x: 691, plane: 'main', seasons: FALLISH, flip: true },
   // The square (career): bench, statue, fountain
   { sprite: ART.props.bench, x: BENCH_X, plane: 'main' },
   { sprite: ART.props.fountain, x: FOUNTAIN_X, plane: 'main' },
-  { sprite: ART.props.flowers, x: 860, plane: 'main', seasons: WARM, flip: true },
+  { sprite: ART.props.flowers, x: 863, plane: 'main', seasons: WARM, flip: true },
   { sprite: ART.props.lamp, x: 900, plane: 'main' },
   { sprite: ART.props.leafpile, x: 892, plane: 'main', seasons: FALLISH, flip: true },
   // Guild house and quest board (projects)
-  { sprite: ART.props.flowers, x: 1020, plane: 'main', seasons: WARM },
+  { sprite: ART.props.flowers, x: 1017, plane: 'main', seasons: WARM },
+  { sprite: ART.props.sunflower, x: 1035, plane: 'main', seasons: ['summer'] },
   // Past the east tower: the wild, the fishing bridge and the buried chest
   { sprite: ART.scenery.pine[1], x: 1090, plane: 'main', shake: true },
   { sprite: ART.scenery.bush[0], x: 1110, plane: 'main', shake: true, flip: true },
@@ -185,9 +189,7 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.scenery.boulder[1], x: 1396, plane: 'front', dy: 2 },
   { sprite: ART.scenery.pine[0], x: 1430, plane: 'main', shake: true },
   { sprite: ART.scenery.oak[2], x: 1484, plane: 'main', shake: true },
-  { sprite: ART.scenery.pine[1], x: 1540, plane: 'main', shake: true },
-  { sprite: ART.scenery.bush[2], x: 1580, plane: 'main', shake: true },
-  { sprite: ART.scenery.pine[2], x: 1630, plane: 'main', shake: true },
+  { sprite: ART.scenery.pine[1], x: 1536, plane: 'main', shake: true },
   // Foreground tufts that pass in front of the hero (the rocks above sit in front of it too)
   { sprite: ART.scenery.bush[1], x: 66, plane: 'front' },
   { sprite: ART.scenery.bush[1], x: 1354, plane: 'front' }
