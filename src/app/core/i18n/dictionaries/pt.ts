@@ -321,7 +321,6 @@ export const pt = {
       'four-seasons': { title: 'Quatro estações', desc: 'Veja o mundo nas quatro estações (vale entre visitas).' },
       'cat-friend': { title: 'Amigo dos gatos', desc: 'Faça carinho no gato da cabana.' },
       splash: { title: 'Tchibum!', desc: 'Toque na água do lago.' },
-      miner: { title: 'Minerador', desc: 'Encontre o cristal escondido na terra.' },
       polyglot: { title: 'Poliglota', desc: 'Troque o idioma do site.' },
       loot: { title: 'Saque lendário', desc: 'Pegue o currículo no baú.' },
       stargazer: { title: 'Desejo concedido', desc: 'Faça surgir uma estrela cadente no céu noturno.' },

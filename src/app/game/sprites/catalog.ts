@@ -72,9 +72,7 @@ export const ART = {
     /** Where the chest is buried (mound with the shovel, the dug hole, the hole's near wall). */
     digSpot: 'prop.dig-spot',
     /** The "!" over places not visited yet. */
-    marker: 'prop.marker',
-    /** The hidden gem (secret achievement). */
-    gem: 'prop.gem'
+    marker: 'prop.marker'
   },
   /** Trees, bushes and rocks: each kind has a few variations. */
   scenery: {
@@ -101,7 +99,6 @@ export const ART = {
     star: 'icon.star',
     heart: 'icon.heart',
     drop: 'icon.drop',
-    gem: 'icon.gem',
     boot: 'icon.boot',
     map: 'icon.map',
     storm: 'icon.storm',

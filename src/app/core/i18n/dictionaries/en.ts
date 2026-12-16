@@ -317,7 +317,6 @@ export const en: Dictionary = {
       'four-seasons': { title: 'Four seasons', desc: 'See the world in all four seasons (counts across visits).' },
       'cat-friend': { title: 'Cat friend', desc: 'Pet the cabin cat.' },
       splash: { title: 'Splash!', desc: 'Touch the lake water.' },
-      miner: { title: 'Miner', desc: 'Find the crystal hidden in the dirt.' },
       polyglot: { title: 'Polyglot', desc: 'Switch the site language.' },
       loot: { title: 'Legendary loot', desc: 'Grab the resume from the chest.' },
       stargazer: { title: 'Wish granted', desc: 'Summon a shooting star in the night sky.' },

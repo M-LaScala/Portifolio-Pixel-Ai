@@ -9,7 +9,6 @@ export type AchievementId =
   | 'four-seasons'
   | 'cat-friend'
   | 'splash'
-  | 'miner'
   | 'polyglot'
   | 'loot'
   | 'stargazer'
@@ -32,7 +31,6 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'four-seasons', icon: 'leaf' },
   { id: 'cat-friend', icon: 'heart' },
   { id: 'splash', icon: 'drop' },
-  { id: 'miner', icon: 'gem', secret: true },
   { id: 'polyglot', icon: 'globe' },
   { id: 'loot', icon: 'chest' },
   { id: 'stargazer', icon: 'star', secret: true },

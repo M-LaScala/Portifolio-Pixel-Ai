@@ -14,7 +14,6 @@ import { WorldInput } from './input';
 import { Npc } from './npc';
 import {
   BENCH_X,
-  HIDDEN_GEM,
   LOCATIONS,
   LOCATION_ORDER,
   LocationId,
@@ -160,7 +159,6 @@ export class WorldEngine {
   private readonly sky = new SkyRenderer();
   private readonly critters = new Critters();
   private readonly lake = new Lake();
-  private gem = { found: false, pop: 0 };
   private chestOpen = false;
   /** The chest is dug up this visit; `digging` counts down the digging. */
   private chestDug = false;
@@ -672,11 +670,6 @@ export class WorldEngine {
     if (this.chestOpen && Math.random() < dt * 8) {
       this.particles.emit({ x: LOCATIONS.cv.x + (Math.random() - 0.5) * 14, y: -10 - Math.random() * 6, vy: -8, life: 0.9, color: Math.random() < 0.5 ? '#fff6c8' : '#8affff', glow: true, shape: 'spark' });
     }
-    // Hidden gem twinkle hint
-    if (!this.gem.found && Math.random() < dt * 0.6) {
-      this.particles.emit({ x: HIDDEN_GEM.x + (Math.random() - 0.5) * 3, y: HIDDEN_GEM.y - 1, life: 0.5, color: '#bffcff', glow: true, shape: 'spark' });
-    }
-    if (this.gem.found) this.gem.pop += dt;
   }
 
   private updateAmbientParticles(dt: number): void {
@@ -743,7 +736,6 @@ export class WorldEngine {
     const groundW = this.ground.canvas.width;
     const groundX = ((((this.ground.x0 - camX) % groundW) + groundW) % groundW) - groundW;
     for (let x = groundX; x < W; x += groundW) w.drawImage(this.ground.canvas, x, groundY - GROUND_LIP);
-    this.drawGem(w, camX, groundY);
     this.drawScenery(w, 'behind', camX, groundY);
     this.drawVillagers(w, camX, groundY);
     this.drawLandmarks(w, camX, groundY);
@@ -1147,14 +1139,6 @@ export class WorldEngine {
     }
   }
 
-  private drawGem(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
-    if (this.gem.found && this.gem.pop > 1.2) return;
-    const lift = this.gem.found ? -Math.sin(Math.min(1, this.gem.pop) * Math.PI * 0.5) * 16 : 0;
-    ctx.globalAlpha = this.gem.found ? Math.max(0, 1 - (this.gem.pop - 0.8) * 2.5) : 0.85;
-    this.sprite(ctx, ART.props.gem, Math.floor(this.time * 3), HIDDEN_GEM.x, HIDDEN_GEM.y + 3 + lift, camX, groundY, { glow: 0.8 });
-    ctx.globalAlpha = 1;
-  }
-
   /**
    * Draws the player or Matheus (same body) with the weather accessories: beanie and scarf in winter,
    * a lantern at night, an umbrella in the rain. Returns the screen y of the topmost pixel drawn.
@@ -1368,18 +1352,6 @@ export class WorldEngine {
           }
           return;
       }
-    }
-
-    // The hidden crystal
-    const gx = loopScreenX(HIDDEN_GEM.x, camX, this.W);
-    const gy = groundY + HIDDEN_GEM.y;
-    if (!this.gem.found && Math.abs(x - gx) < 6 && Math.abs(y - gy) < 6) {
-      this.gem.found = true;
-      this.gem.pop = 0;
-      this.burst(HIDDEN_GEM.x, HIDDEN_GEM.y - 4, 20, ['#8affff', '#ffffff', '#4ad6ff'], true);
-      this.callbacks.sfx('chest');
-      this.callbacks.achievement('miner');
-      return;
     }
 
     if (y > waterTop) {

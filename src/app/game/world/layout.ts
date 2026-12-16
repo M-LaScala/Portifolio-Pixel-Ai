@@ -203,5 +203,3 @@ export function backForest(seed = 7): SceneryItem[] {
   return items;
 }
 
-/** The hidden crystal in the dirt bank (secret achievement). x in world px, y below the ground line. */
-export const HIDDEN_GEM = { x: 1414, y: 7 };
