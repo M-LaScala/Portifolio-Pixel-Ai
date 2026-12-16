@@ -32,7 +32,7 @@ import {
 import { Mood, lerpMood, moodFor } from './mood';
 import { ParticleSystem, WeatherSystem } from './particles';
 import { SkyRenderer } from './sky';
-import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, buildBackdrop, buildClouds, buildGround, buildSnowCover } from './terrain';
+import { BackdropLayer, GROUND_DEPTH, GROUND_LIP, GroundStrip, RIVER_ROWS, buildBackdrop, buildClouds, buildGround, buildSnowCover } from './terrain';
 import { ART } from '../sprites/catalog';
 import { Lake } from './water';
 
@@ -758,6 +758,7 @@ export class WorldEngine {
       const y = groundY + layer.sink - tile.height;
       layerCtx.clearRect(0, 0, W, H);
       for (let x = -offset; x < W; x += tile.width) layerCtx.drawImage(tile, x, y);
+      this.underBridge(layerCtx, tile, offset, y, camX, groundY, layer.parallax);
       this.haze(layerCtx, m.haze, layer.haze * hazeAmount);
       w.drawImage(layerCtx.canvas, 0, 0);
     }
@@ -1247,16 +1248,34 @@ export class WorldEngine {
     }
   }
 
+  /**
+   * Seen through the open gap under the bridge: the nearer backdrop layers again, lower, so the far
+   * bank's trees fill it down to the river.
+   */
+  private underBridge(ctx: CanvasRenderingContext2D, tile: HTMLCanvasElement, offset: number, y: number, camX: number, groundY: number, parallax: number): void {
+    if (parallax < 0.25) return;
+    const x0 = Math.round(loopScreenX(RIVER.x0, camX, this.W)) + 2;
+    const width = RIVER.x1 - RIVER.x0 - 3;
+    if (x0 > this.W || x0 + width < 0) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0, groundY, width, GROUND_DEPTH - RIVER_ROWS);
+    ctx.clip();
+    const drop = GROUND_DEPTH - RIVER_ROWS + 2;
+    for (let x = -offset; x < this.W; x += tile.width) ctx.drawImage(tile, x, y + drop);
+    ctx.restore();
+  }
+
   /** The river under the bridge flows: light streaks drift downstream (frozen in winter). */
   private drawRiver(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
     if (this.mood.frozen > 0.5) return;
     const x0 = Math.round(loopScreenX(RIVER.x0, camX, this.W));
     const width = RIVER.x1 - RIVER.x0 - 4;
     if (x0 > this.W || x0 + width < 0) return;
-    const top = groundY + 5;
-    const depth = GROUND_DEPTH - 6;
+    const top = groundY + GROUND_DEPTH - RIVER_ROWS + 1;
+    const depth = RIVER_ROWS - 1;
     ctx.fillStyle = '#d6ecf8';
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 8; i++) {
       const speed = 10 + (i % 4) * 4;
       const x = x0 + 2 + ((i * 37 + this.time * speed) % width);
       const y = top + ((i * 5) % depth);

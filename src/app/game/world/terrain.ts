@@ -162,6 +162,8 @@ export function buildBackdrop(tokens: SeasonTokens, season: Season): BackdropLay
 export const GROUND_DEPTH = 13;
 /** Rows of grass blades drawn above the ground line. */
 export const GROUND_LIP = 4;
+/** Rows of river water at the bottom of the gap under the bridge. */
+export const RIVER_ROWS = 3;
 
 export interface GroundStrip {
   canvas: HTMLCanvasElement;
@@ -216,10 +218,11 @@ export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
       if (dx > 0 && dx < w - 1) img.set(x, cy - 1, tokens.stone3);
     }
   }
-  // The river under the fishing bridge: the bank drops away and the water flows down to the lake.
+  // The river under the fishing bridge: the banks drop away, the gap is open (the far trees show
+  // through, drawn by the engine) and the river runs along the bottom.
   const r0 = RIVER.x0 - x0;
   const r1 = RIVER.x1 - x0;
-  const surface = T + 4;
+  const surface = H - RIVER_ROWS;
   const frozen = season === 'winter';
   for (let x = r0; x <= r1; x++) {
     for (let y = 0; y < T; y++) img.clear(x, y);
@@ -228,7 +231,7 @@ export function buildGround(tokens: SeasonTokens, season: Season): GroundStrip {
       if (edge) {
         img.set(x, y, y < surface ? tokens.dirt0 : tokens.stone1);
       } else if (y < surface) {
-        img.set(x, y, '#1c1a22');
+        img.clear(x, y);
       } else if (y === surface) {
         img.set(x, y, frozen ? '#e6f2fa' : tokens.water2);
       } else {

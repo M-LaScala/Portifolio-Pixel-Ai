@@ -177,7 +177,7 @@ export class SpriteRegistry {
       source = 'pixels';
     }
     if (def.snow && season === 'winter' && source !== 'override') {
-      images.forEach((img, i) => applySnow(img, tokens, i + id.length));
+      images.forEach((img, i) => applySnow(img, tokens, i + id.length, def.snowAbove));
     }
 
     const [ax, ay] = anchorOf(def.anchor, images);

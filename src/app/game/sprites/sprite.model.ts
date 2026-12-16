@@ -27,6 +27,8 @@ interface SpriteBase {
   fps?: number;
   /** Paint snow on upward-facing surfaces in winter. */
   snow?: boolean;
+  /** Only rows above this one get snow (e.g. not the braces under a bridge's deck). */
+  snowAbove?: number;
 }
 
 /** Hand-authored pixel map — edit the strings to redraw the sprite. */
