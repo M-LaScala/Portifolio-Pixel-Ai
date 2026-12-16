@@ -18,7 +18,7 @@ interface Slot {
 
 const SLOTS: Slot[] = [
   { id: 'home', key: '1', icon: 'campfire', label: 'nav.home', link: '/' },
-  { id: 'about', key: '2', icon: 'matheus', label: 'nav.about', link: '/' + LOCATIONS.about.route },
+  { id: 'about', key: '2', icon: 'cabin', label: 'nav.about', link: '/' + LOCATIONS.about.route },
   { id: 'career', key: '3', icon: 'statue', label: 'nav.career', link: '/' + LOCATIONS.career.route },
   { id: 'projects', key: '4', icon: 'sword', label: 'nav.projects', link: '/' + LOCATIONS.projects.route },
   { id: 'cv', key: '5', icon: 'chest', label: 'nav.cv', link: '/' + LOCATIONS.cv.route }

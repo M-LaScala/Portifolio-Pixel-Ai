@@ -96,6 +96,7 @@ export const ART = {
   icons: {
     matheus: 'icon.matheus',
     campfire: 'icon.campfire',
+    cabin: 'icon.cabin',
     hero: 'icon.hero',
     sword: 'icon.sword',
     statue: 'icon.statue',

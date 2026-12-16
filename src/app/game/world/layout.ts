@@ -73,7 +73,7 @@ export const MAIN_LOCATIONS: readonly LocationId[] = ['home', 'about', 'career',
 export const LOCATION_ORDER: readonly LocationId[] = ['home', 'about', 'contact', 'career', 'projects', 'fishing', 'cv'];
 
 /** The village's watchtowers; the fence runs along the back between them. */
-export const TOWERS = { west: 390, east: 1062 } as const;
+export const TOWERS = { west: 372, east: 1062 } as const;
 /** The river the bridge spans: a gap in the ground strip between these world x. */
 export const RIVER = { x0: 1130, x1: 1242 } as const;
 /** The bench by the statue (E to sit) and the stall of the coffee vendor. */
@@ -95,7 +95,7 @@ export interface VillagerDef {
 
 /** The villagers stand at their posts; they mutter now and then, and say a line when you press E. */
 export const VILLAGERS: readonly VillagerDef[] = [
-  { id: 'guard', sprite: ART.characters.guard, x: TOWERS.west + 18, flip: true, lines: 4 },
+  { id: 'guard', sprite: ART.characters.guard, x: TOWERS.west + 36, flip: true, lines: 4 },
   { id: 'vendor', sprite: ART.characters.vendor, x: STALL_X, flip: true, lines: 4 },
   { id: 'dev', sprite: ART.characters.dev, x: 880, flip: true, lines: 12 }
 ];
@@ -127,7 +127,7 @@ const FALLISH: readonly Season[] = ['autumn'];
 function villageFence(): SceneryItem[] {
   const order = [0, 1, 2, 0, 2, 1, 1, 0, 2];
   const items: SceneryItem[] = [];
-  for (let x = TOWERS.west + 14, i = 0; x < TOWERS.east - 12; x += 24, i++) {
+  for (let x = TOWERS.west + 32, i = 0; x < TOWERS.east - 12; x += 24, i++) {
     items.push({ sprite: ART.props.villageFence[order[i % order.length]], x, plane: 'behind' });
   }
   return items;
