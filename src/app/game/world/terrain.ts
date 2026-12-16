@@ -3,7 +3,7 @@ import { PixelImage } from '../engine/pixel-image';
 import { hash2, mulberry32, periodicFbm, range } from '../engine/random';
 import type { SeasonTokens } from '../sprites/palettes';
 import { LOCATIONS, RIVER, WORLD_PAD, WORLD_WIDTH } from './layout';
-import { MOUNTAINS } from './scenery-art';
+import { FOREST, MOUNTAINS } from './scenery-art';
 
 /**
  * Procedural scenery that is too big to hand-draw: the distant mountains, cliffs, hills and forest,
@@ -102,42 +102,29 @@ function hills(tokens: SeasonTokens, season: Season): PixelImage {
   return img;
 }
 
+/**
+ * The far forest, drawn with PixelLab (scenery-art.ts) and mirrored into a seamless 512 px strip:
+ * its pines, leafy trees and trunks take the season's colours (the leaves go orange in autumn and
+ * grey in winter, when the pines also catch some snow).
+ */
 function farForest(tokens: SeasonTokens, season: Season): PixelImage {
-  const W = 512;
-  const H = 64;
-  const img = new PixelImage(W, H);
-  const random = mulberry32(61);
-  const base = H - 10;
-  for (let x = 0; x < W; x++) for (let y = base; y < H; y++) img.set(x, y, tokens.pine0);
-  for (let x = -8; x < W + 8; x += Math.round(range(random, 4, 8))) {
-    const isPine = season === 'winter' || random() < 0.6;
-    const h = Math.round(range(random, 22, 50));
-    if (isPine) {
-      const half = Math.round(h * 0.2);
-      for (let i = 0; i < h; i++) {
-        const w = Math.round((i / h) * half) + (i % 4 === 3 ? 1 : 0);
-        for (let d = -w; d <= w; d++) {
-          const xx = (((x + d) % W) + W) % W;
-          const lit = d < 0 && d > -w;
-          let color = lit ? tokens.pine2 : tokens.pine1;
-          if (season === 'winter' && i % 4 === 0 && hash2(xx, i, 62) < 0.6) color = tokens.snow0;
-          img.set(xx, base - h + i + 1, color);
-        }
-      }
-    } else {
-      const r = Math.round(h * 0.28);
-      const cy = base - h + r + 2;
-      for (let dy = -r; dy <= H; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          const inBlob = dx * dx + dy * dy * 1.3 <= r * r || (dy > 0 && Math.abs(dx) <= r - dy * 0.15);
-          if (!inBlob || cy + dy >= H) continue;
-          const xx = (((x + dx) % W) + W) % W;
-          const color = dx + dy < -r * 0.5 ? tokens.leaf2 : dx + dy > r * 0.6 ? tokens.leaf0 : tokens.leaf1;
-          img.set(xx, cy + dy, color);
-        }
-      }
+  const colors: Record<string, string> = {
+    a: tokens.pine0, b: tokens.pine1, c: tokens.pine2,
+    d: tokens.leaf0, e: tokens.leaf1, f: tokens.leaf2,
+    g: tokens.trunk0, h: tokens.trunk1
+  };
+  const w = FOREST[0].length;
+  const img = new PixelImage(w * 2, FOREST.length);
+  FOREST.forEach((row, y) => {
+    for (let x = 0; x < w; x++) {
+      const c = row[x];
+      if (c === '.') continue;
+      const snowy = season === 'winter' && c === 'c' && hash2(x, y, 62) < 0.6;
+      const color = snowy ? tokens.snow0 : colors[c];
+      img.set(x, y, color);
+      img.set(w * 2 - 1 - x, y, color);
     }
-  }
+  });
   return img;
 }
 
