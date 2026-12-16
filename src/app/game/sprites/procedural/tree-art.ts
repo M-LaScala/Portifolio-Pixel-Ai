@@ -87,9 +87,6 @@ export const TREE_ART: Readonly<Record<string, readonly string[]>> = {
     '................oacccbaaaaacccaabccaaaaabcco................',
     '...............oaaaaaaaaaacccaaaaacccaaaaaaaao..............',
     '..............oooooooooooaccbaoooaacccoooooooo..............',
-    '........................oacbao...oooaaao....................',
-    '........................oaaao.......oooo....................',
-    '........................oooo................................',
   ],
   'oak-winter': [
     '..................................a.........................',
@@ -174,9 +171,6 @@ export const TREE_ART: Readonly<Record<string, readonly string[]>> = {
     '................obcccbbbbabcccaabccaaaabccco................',
     '...............obbbbbbbbaacccaaaabcccabbbabbao..............',
     '..............oooooooooooaccbaooobbcccoooooooo..............',
-    '........................obcbbo...ooobbbo....................',
-    '........................obbbo.......oooo....................',
-    '........................oooo................................',
   ],
   'pine': [
     '................oo..................',

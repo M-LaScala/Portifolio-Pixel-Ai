@@ -3,7 +3,7 @@ import { PixelImage } from '../engine/pixel-image';
 import { hash2, mulberry32, periodicFbm, range } from '../engine/random';
 import type { SeasonTokens } from '../sprites/palettes';
 import { LOCATIONS, RIVER, WORLD_PAD, WORLD_WIDTH } from './layout';
-import { FOREST, MOUNTAINS } from './scenery-art';
+import { CLIFFS, FOREST, MOUNTAINS } from './scenery-art';
 import { SKY_ART } from './sky-art';
 
 /**
@@ -22,11 +22,6 @@ export interface BackdropLayer {
   /** Atmospheric haze applied after the layer is drawn (stacks with the following layers). */
   haze: number;
 }
-
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 /**
  * The far mountains, drawn with PixelLab (scenery-art.ts): a 256 px range and its mirror image, so
@@ -49,32 +44,27 @@ function mountains(tokens: SeasonTokens): PixelImage {
 }
 
 /** Craggy rock spires between the mountains and the hills (sharp ridged noise, layered strata). */
+/**
+ * The rocky cliffs between the mountains and the hills, drawn with PixelLab (scenery-art.ts) and
+ * mirrored into a seamless strip: rock in the season's four rock tones, grass on the ledges in spring
+ * and summer (dry in autumn), and snow on the ledges and the top of every crag in winter.
+ */
 function cliffs(tokens: SeasonTokens, season: Season): PixelImage {
-  const W = 640;
-  const H = 120;
-  const img = new PixelImage(W, H);
-  const heights: number[] = [];
-  for (let x = 0; x < W; x++) {
-    const n = periodicFbm(x, W, 120, 3, 31);
-    const ridge = 1 - Math.abs(n * 2 - 1);
-    const jag = periodicFbm(x, W, 9, 2, 32);
-    heights.push(22 + 92 * Math.pow(smoothstep(0.35, 0.95, ridge), 1.6) + jag * 8);
-  }
-  for (let x = 0; x < W; x++) {
-    const h = Math.round(heights[x]);
-    const slope = heights[(x + 1) % W] - heights[(x - 1 + W) % W];
-    for (let y = H - h; y < H; y++) {
-      const depth = y - (H - h);
-      let color = slope > 0.9 ? tokens.rock2 : slope < -0.9 ? tokens.rock0 : tokens.rock1;
-      // Horizontal strata, broken up so they read as rock layers rather than stripes.
-      const strata = (y + Math.floor(hash2(Math.floor(x / 6), 0, 41) * 5)) % 8 === 0;
-      if (strata && hash2(x, y, 45) < 0.7) color = tokens.rock0;
-      if (depth === 0) color = season === 'winter' ? tokens.snow1 : slope < -0.9 ? tokens.rock2 : tokens.rock3;
-      else if (season === 'winter' && depth < 3 && hash2(x, y, 47) < 0.7) color = tokens.snow0;
-      else if ((season === 'spring' || season === 'summer') && depth < 2 && hash2(x, 3, 46) < 0.4) color = tokens.hill2;
+  const rock = [tokens.rock0, tokens.rock1, tokens.rock2, tokens.rock3];
+  const grass = season === 'winter' ? tokens.snow1 : season === 'autumn' ? tokens.hill1 : tokens.hill2;
+  const w = CLIFFS[0].length;
+  const img = new PixelImage(w * 2, CLIFFS.length);
+  CLIFFS.forEach((row, y) => {
+    for (let x = 0; x < w; x++) {
+      const c = row[x];
+      if (c === '.') continue;
+      const top = y === 0 || CLIFFS[y - 1][x] === '.';
+      let color = c === 'g' ? grass : rock[+c];
+      if (season === 'winter' && top) color = tokens.snow0;
       img.set(x, y, color);
+      img.set(w * 2 - 1 - x, y, color);
     }
-  }
+  });
   return img;
 }
 
