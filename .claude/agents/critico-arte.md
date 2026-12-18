@@ -42,6 +42,10 @@ Use `computer` `zoom` o tempo todo: pixel art só se julga de perto. Para cada p
 - **Composição e cenário:** profundidade (parallax, camadas), ritmo de detalhe, áreas vazias ou poluídas, elementos flutuando (sem contato com o chão), sobreposição errada (personagem atrás do que deveria estar na frente).
 - **Interface e tipografia:** legibilidade da fonte pixel, alinhamento à grade, coerência de molduras e ícones com o mundo.
 
+## Decisões de arte já tomadas (não apontar como problema)
+
+- **Miudezas aumentadas de propósito:** gato, pássaros, cogumelos, flores, abóboras, baú e itens pequenos parecidos são maiores que no real para ficarem legíveis na tela. Não critique o tamanho deles, a menos que um esteja tão grande que confunda o que é (ex.: um cogumelo do tamanho de uma árvore).
+
 ## Postura
 
 Seja específico e técnico, como numa revisão de arte de estúdio: "a sombra do poço cai para a esquerda e a das árvores para a direita", não "a luz poderia melhorar". Elogie com o porquê. Diferencie problema real de gosto pessoal (marque gosto como tal). Dê sugestões que um artista consiga executar.
