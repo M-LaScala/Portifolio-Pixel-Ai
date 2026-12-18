@@ -161,8 +161,9 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.flowers, x: 318, plane: 'main', seasons: WARM, flip: true },
   { sprite: ART.scenery.bush[1], x: 340, plane: 'main', shake: true },
   // The village: towers at both ends, the fence along the back, the guild house behind the board
-  { sprite: ART.props.tower, x: TOWERS.west, plane: 'behind' },
-  { sprite: ART.props.tower, x: TOWERS.east, plane: 'behind' },
+  // Each tower faces out of the village: the art faces right, so the west one is mirrored.
+  { sprite: ART.props.tower, x: TOWERS.west, plane: 'behind', flip: true, dy: 1, inGround: true },
+  { sprite: ART.props.tower, x: TOWERS.east, plane: 'behind', dy: 1, inGround: true },
   // A lamp so the west guard isn't standing in the dark at night
   { sprite: ART.props.lamp, x: TOWERS.west + 54, plane: 'main' },
   ...villageFence(),

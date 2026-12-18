@@ -1068,7 +1068,7 @@ export class WorldEngine {
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
       if (item.inGround) this.groundOver(ctx, box.x, box.x + box.w, box.y + box.h, camX, groundY);
-      if (LIT_SPRITES.has(item.sprite)) this.lanternLights(box, frame);
+      if (LIT_SPRITES.has(item.sprite)) this.lanternLights(box, frame, item.flip);
       if (item.sprite === ART.props.lamp && box.x < this.W && box.x + box.w > 0) {
         this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
       }
@@ -1246,7 +1246,7 @@ export class WorldEngine {
   }
 
   /** Lights at the glowing pixels (lanterns, lit windows) of a lit sprite, at night. */
-  private lanternLights(box: SpriteBox, frame: number): void {
+  private lanternLights(box: SpriteBox, frame: number, flip = false): void {
     if (this.mood.darkness < 0.25 || box.x > this.W || box.x + box.w < 0) return;
     const s = box.s;
     const f = ((frame % s.frames.length) + s.frames.length) % s.frames.length;
@@ -1270,7 +1270,9 @@ export class WorldEngine {
       this.lightSpots.set(s.frames[f], spots);
     }
     for (const spot of spots) {
-      this.lights.push({ x: box.x + spot.x, y: box.y + spot.y, r: 30, color: LANTERN_LIGHT, power: 0.7 });
+      // A mirrored sprite has its lights on the other side.
+      const x = flip ? box.x + box.w - 1 - spot.x : box.x + spot.x;
+      this.lights.push({ x, y: box.y + spot.y, r: 30, color: LANTERN_LIGHT, power: 0.7 });
     }
   }
 
