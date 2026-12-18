@@ -1024,12 +1024,15 @@ export class WorldEngine {
     return { x: sx, y: sy, w: s.w, h: s.h, s };
   }
 
-  /** Draws the ground's grass lip and the top of its soil again between x0 and x1, over what stands there. */
-  private groundOver(ctx: CanvasRenderingContext2D, x0: number, x1: number, camX: number, groundY: number): void {
+  /**
+   * Draws the ground's grass lip and its soil again between x0 and x1, down to `bottom` (the foot of
+   * what stands there), so the thing seems to stand in the ground and none of its base shows below.
+   */
+  private groundOver(ctx: CanvasRenderingContext2D, x0: number, x1: number, bottom: number, camX: number, groundY: number): void {
     const ground = this.sprites.get(ART.sky.ground, this.season).frames[0];
     const gw = ground.width;
-    const rows = GROUND_LIP + IN_GROUND_SOIL;
     const top = groundY - GROUND_LIP;
+    const rows = Math.max(GROUND_LIP + IN_GROUND_SOIL, bottom - top);
     const start = ((((GROUND_X0 - camX) % gw) + gw) % gw) - gw;
     ctx.save();
     ctx.beginPath();
@@ -1064,7 +1067,7 @@ export class WorldEngine {
         hit: item.shake && plane === 'main' ? { kind: 'tree', index } : undefined,
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
-      if (item.inGround) this.groundOver(ctx, box.x, box.x + box.w, camX, groundY);
+      if (item.inGround) this.groundOver(ctx, box.x, box.x + box.w, box.y + box.h, camX, groundY);
       if (LIT_SPRITES.has(item.sprite)) this.lanternLights(box, frame);
       if (item.sprite === ART.props.lamp && box.x < this.W && box.x + box.w > 0) {
         this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
