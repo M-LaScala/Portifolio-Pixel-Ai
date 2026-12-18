@@ -124,20 +124,20 @@ export const ICON_SPRITES: PixelSpriteDef[] = [
     ................
     ................
   `),
-  icon('chest', { L: '#c4904e', W: '#9a6436', w: '#6e4426', v: '#45291a', m: '#c9952e', y: '#ffd36b' }, `
+  icon('chest', { L: '#dc7248', M: '#a1562a', d: '#753725', D: '#411d1c', G: '#feea81', Y: '#fab845', y: '#d08633' }, `
     ................
     ................
-    ...oooooooooo...
-    ..oLLLLLLLLLLo..
-    .oLWWmWWWWmWWLo.
-    .oWWWmWWWWmWWWo.
-    .ovvvmvvvvmvvvo.
-    .oooooyyyyooooo.
-    .owwwmwyywmwwwo.
-    .owwwmwoowmwwwo.
-    .owwwmwwwwmwwwo.
-    .owwwmwwwwmwwwo.
-    .ovvvmvvvvmvvvo.
+    ..oooooooooooo..
+    .oGLLLLLLLLLLGo.
+    .oYMMMMMMMMMMYo.
+    .oyddddddddddyo.
+    .ooooooGYoooooo.
+    .oGMMMMYyMMMMGo.
+    .oYMMMMyoMMMMYo.
+    .oyddddddddddyo.
+    .oYMMMMMMMMMMYo.
+    .oyddddddddddyo.
+    .oGDDDDDDDDDDGo.
     .oooooooooooooo.
     ................
     ................
