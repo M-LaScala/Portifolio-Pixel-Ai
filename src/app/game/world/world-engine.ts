@@ -467,15 +467,20 @@ export class WorldEngine {
     const rect = this.host.getBoundingClientRect();
     const vw = Math.max(1, rect.width || window.innerWidth);
     const vh = Math.max(1, rect.height || window.innerHeight);
-    let scale = clamp(Math.round(vh / 270), 2, 6);
-    while (scale > 2 && vw / scale < 200) scale--;
+    // Each game pixel is a whole number of *screen* pixels (2x, 3x, 4x...), counting the display's
+    // pixel ratio: with Windows at 125% or 150%, or on phones, a whole number of CSS pixels would
+    // still land on uneven screen pixels and the art would come out with rows of different sizes.
+    const dpr = window.devicePixelRatio || 1;
+    let device = clamp(Math.round((vh * dpr) / 270), 2, 12);
+    while (device > 2 && (vw * dpr) / device < 200) device--;
+    const scale = device / dpr;
     this.scale = scale;
     this.W = Math.ceil(vw / scale);
     this.H = Math.ceil(vh / scale);
     this.canvas.width = this.W;
     this.canvas.height = this.H;
-    this.canvas.style.width = `${this.W * scale}px`;
-    this.canvas.style.height = `${this.H * scale}px`;
+    this.canvas.style.width = `${(this.W * device) / dpr}px`;
+    this.canvas.style.height = `${(this.H * device) / dpr}px`;
     for (const ctx of [this.world, this.actors, this.mask, this.light, this.snowLift, this.clouds, this.dissolve]) {
       ctx.canvas.width = this.W;
       ctx.canvas.height = this.H;
@@ -1180,7 +1185,8 @@ export class WorldEngine {
 
   private drawScenery(ctx: CanvasRenderingContext2D, plane: SceneryItem['plane'], camX: number, groundY: number): void {
     // The foreground tufts move with the ground (no parallax): they sit still in front of the characters.
-    const parallax = plane === 'back' ? 0.9 : 1;
+    // The middle row of trees sits further back (proportion critique: parallax about 0.8).
+    const parallax = plane === 'back' ? 0.8 : 1;
     this.scenery.forEach((item, index) => {
       if (item.plane !== plane) return;
       if (item.seasons && !item.seasons.includes(this.season)) return;

@@ -1,4 +1,5 @@
 import type { Season } from '../../../core/atmosphere/atmosphere.model';
+import { type RGB, hex, mix } from '../../engine/color';
 import { PixelImage } from '../../engine/pixel-image';
 import { hash2, mulberry32 } from '../../engine/random';
 import type { SeasonTokens } from '../palettes';
@@ -249,9 +250,10 @@ export function artTree(
   name: string,
   season: Season,
   tokens: SeasonTokens,
-  o: { leaf: LeafSet | 'pine'; flip?: boolean; blossom?: boolean; flowers?: boolean; seed?: number }
+  o: TreeOptions
 ): PixelImage {
-  const art = (season === 'winter' && TREE_ART[`${name}-winter`]) || TREE_ART[name];
+  const key = season === 'winter' && TREE_ART[`${name}-winter`] ? `${name}-winter` : name;
+  const art = reshape(TREE_ART[key], o.grow?.[key] ?? []);
   const h = art.length;
   const w = art[0].length;
   const img = new PixelImage(w, h);
@@ -264,22 +266,71 @@ export function artTree(
       const c = row[i];
       if (c === '.') continue;
       const x = o.flip ? w - 1 - i : i;
-      let color = c === 'o' ? TREE_OUTLINE : c >= 'a' ? bark[c.charCodeAt(0) - 97] : leaves[+c];
+      let color: string | RGB = c === 'o' ? TREE_OUTLINE : c >= 'a' ? bark[c.charCodeAt(0) - 97] : leaves[+c];
       if (o.blossom && season === 'spring' && c >= '1' && c <= '3' && hash2(x, y, seed + 11) < 0.07) color = tokens.flowerC;
       // Bushes flower in spring and summer, like the procedural ones did
       if (o.flowers && c >= '1' && c <= '3' && hash2(x, y, seed + 11) < 0.05) {
         if (season === 'spring') color = tokens.flowerA;
         else if (season === 'summer') color = tokens.flowerB;
       }
-      img.set(x, y, color);
+      img.set(x, y, o.cool ? cooled(color) : color);
     }
   });
   if (season === 'winter' && o.leaf === 'pine') {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        if (img.opaque(x, y) && !img.opaque(x, y - 1) && hash2(x, y, seed + 8) < 0.5) img.set(x, y, tokens.snow0);
+        if (img.opaque(x, y) && !img.opaque(x, y - 1) && hash2(x, y, seed + 8) < 0.5) img.set(x, y, o.cool ? cooled(tokens.snow0) : tokens.snow0);
       }
     }
   }
-  return img;
+  return o.scale ? shrink(img, o.scale) : img;
+}
+
+/** Rows to repeat in a tree drawing to make it taller: [first row, row after the last, extra copies]. A negative count cuts those rows out instead. */
+export type TreeGrow = readonly [number, number, number];
+
+export interface TreeOptions {
+  leaf: LeafSet | 'pine';
+  flip?: boolean;
+  blossom?: boolean;
+  flowers?: boolean;
+  seed?: number;
+  /** Per drawing (`oak`, `oak-winter`...): rows repeated or cut to set the tree's height without resampling it. */
+  grow?: Readonly<Record<string, readonly TreeGrow[]>>;
+  /** Shrinks the tree (nearest pixel), for the smaller trees of the middle row. */
+  scale?: number;
+  /** Pulls the colours toward a cool haze, for trees further away. */
+  cool?: boolean;
+}
+
+/** Repeats or cuts whole rows (bottom ones first, so the row numbers of the others stay valid). */
+function reshape(art: readonly string[], ops: readonly TreeGrow[]): readonly string[] {
+  const rows = [...art];
+  for (const [start, end, times] of [...ops].sort((a, b) => b[0] - a[0])) {
+    const block = rows.slice(start, end);
+    if (times < 0) rows.splice(start, end - start);
+    else for (let i = 0; i < times; i++) rows.splice(end, 0, ...block);
+  }
+  return rows;
+}
+
+const HAZE = hex('#7f95b5');
+
+function cooled(color: string | RGB): RGB {
+  return mix(typeof color === 'string' ? hex(color) : color, HAZE, 0.22);
+}
+
+function shrink(src: PixelImage, k: number): PixelImage {
+  const w = Math.round(src.w * k);
+  const h = Math.round(src.h * k);
+  const out = new PixelImage(w, h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      // Sample from the bottom up, so the trunk's foot stays on the last row
+      const sx = Math.min(src.w - 1, Math.floor((x + 0.5) / k));
+      const sy = src.h - 1 - Math.min(src.h - 1, Math.floor((h - 1 - y + 0.5) / k));
+      if (src.opaque(sx, sy)) out.set(x, y, src.get(sx, sy));
+    }
+  }
+  return out;
 }

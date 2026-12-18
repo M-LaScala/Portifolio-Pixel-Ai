@@ -81,9 +81,12 @@ export const ART = {
   /** Trees, bushes and rocks: each kind has a few variations. */
   scenery: {
     pine: ['tree.pine.0', 'tree.pine.1', 'tree.pine.2'],
-    oak: ['tree.oak.0', 'tree.oak.1', 'tree.oak.2'],
+    /** 84, 100 and 116 px; [2] is the pink cherry. */
+    oak: ['tree.oak.0', 'tree.oak.1', 'tree.oak.2', 'tree.oak.3'],
     blossom: ['tree.blossom.0'],
     bush: ['tree.bush.0', 'tree.bush.1', 'tree.bush.2'],
+    /** The smaller, cooler trees of the middle row, behind the buildings. */
+    mid: ['tree.mid.oak', 'tree.mid.pine'],
     boulder: ['prop.boulder.0', 'prop.boulder.1']
   },
   /**

@@ -201,6 +201,8 @@ export class WorldService {
     const onResize = () => engine.resize();
     const observer = new ResizeObserver(onResize);
     observer.observe(host);
+    // Moving to a screen with another pixel ratio changes the scale without resizing the host.
+    window.addEventListener('resize', onResize);
     const onVisibility = () => (document.hidden ? engine.stop() : engine.start());
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -208,6 +210,7 @@ export class WorldService {
 
     destroyRef.onDestroy(() => {
       observer.disconnect();
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
       engine.destroy();
       if (this.engine === engine) this.engine = null;

@@ -144,11 +144,12 @@ export const SCENERY: readonly SceneryItem[] = [
   // Billboard by the west end, just past the seam where the world loops
   { sprite: ART.props.billboard.pt, x: -168, plane: 'main', lang: 'pt' },
   { sprite: ART.props.billboard.en, x: -168, plane: 'main', lang: 'en' },
-  // West woods
-  { sprite: ART.scenery.pine[2], x: -40, plane: 'main', shake: true },
+  // West woods. Tree heights (proportion critique): the short ones stand by the towers, the tallest
+  // pine (136 px) and oak (116 px) out in the wild, and no two equal trees side by side.
+  { sprite: ART.scenery.oak[3], x: -40, plane: 'main', shake: true },
   { sprite: ART.scenery.oak[2], x: 34, plane: 'main', shake: true },
   { sprite: ART.scenery.pine[0], x: 92, plane: 'main', shake: true },
-  { sprite: ART.scenery.bush[0], x: 122, plane: 'main', shake: true },
+  { sprite: ART.scenery.bush[2], x: 122, plane: 'main', shake: true },
   { sprite: ART.props.flowers, x: 140, plane: 'main', seasons: WARM },
   { sprite: ART.props.mushrooms, x: 110, plane: 'main', seasons: ['autumn', 'spring'] },
   { sprite: ART.props.snowman, x: 152, plane: 'main', seasons: ['winter'] },
@@ -170,7 +171,7 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.guild, x: 960, plane: 'behind' },
   { sprite: ART.props.stall, x: STALL_X, plane: 'behind' },
   // Cabin (about) and the mailbox (contact)
-  { sprite: ART.scenery.bush[1], x: 444, plane: 'main', shake: true, seasons: ['spring', 'summer', 'autumn'] },
+  { sprite: ART.scenery.bush[0], x: 444, plane: 'main', shake: true, seasons: ['spring', 'summer', 'autumn'] },
   { sprite: ART.props.pumpkin, x: 590, plane: 'main', seasons: FALLISH },
   { sprite: ART.props.sunflower, x: 589, plane: 'main', seasons: ['summer'] },
   { sprite: ART.props.flowers, x: 589, plane: 'main', seasons: ['spring'] },
@@ -187,13 +188,13 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.flowers, x: 1017, plane: 'main', seasons: WARM },
   { sprite: ART.props.sunflower, x: 1035, plane: 'main', seasons: ['summer'] },
   // Past the east tower: the wild, the fishing bridge and the buried chest
-  { sprite: ART.scenery.pine[1], x: 1090, plane: 'main', shake: true },
+  { sprite: ART.scenery.pine[0], x: 1090, plane: 'main', shake: true },
   { sprite: ART.scenery.bush[0], x: 1110, plane: 'main', shake: true, flip: true },
   { sprite: ART.scenery.boulder[0], x: 1264, plane: 'front', dy: 2 },
   { sprite: ART.props.mushrooms, x: 1286, plane: 'main', seasons: ['autumn'] },
   { sprite: ART.scenery.oak[1], x: 1368, plane: 'main', shake: true },
   { sprite: ART.scenery.boulder[1], x: 1396, plane: 'front', dy: 2 },
-  { sprite: ART.scenery.pine[0], x: 1430, plane: 'main', shake: true },
+  { sprite: ART.scenery.pine[2], x: 1430, plane: 'main', shake: true },
   { sprite: ART.scenery.oak[2], x: 1484, plane: 'main', shake: true },
   { sprite: ART.scenery.pine[1], x: 1536, plane: 'main', shake: true },
   // Foreground tufts that pass in front of the hero (the rocks above sit in front of it too)
@@ -201,13 +202,19 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.scenery.bush[1], x: 1354, plane: 'front' }
 ];
 
-/** A row of trees behind the landmarks (seeded, so it is the same on every visit). */
+/**
+ * The middle row behind the landmarks (seeded, so it is the same on every visit): only the smaller,
+ * cooler trees, so they read as further away than the buildings. Never the same tree twice in a row.
+ */
 export function backForest(seed = 7): SceneryItem[] {
   const random = mulberry32(seed);
-  const trees = [ART.scenery.pine[0], ART.scenery.pine[1], ART.scenery.pine[2], ART.scenery.oak[0], ART.scenery.oak[1], ART.scenery.oak[2]];
+  const trees = ART.scenery.mid;
   const items: SceneryItem[] = [];
-  for (let x = -WORLD_PAD; x < WORLD_WIDTH + WORLD_PAD; x += range(random, 44, 96)) {
-    items.push({ sprite: pick(random, trees), x: Math.round(x), plane: 'back', flip: random() < 0.5 });
+  for (let x = -WORLD_PAD; x < WORLD_WIDTH + WORLD_PAD; x += range(random, 34, 70)) {
+    const sprite = pick(random, trees);
+    const last = items[items.length - 1];
+    const flip = last && last.sprite === sprite ? !last.flip : random() < 0.5;
+    items.push({ sprite, x: Math.round(x), plane: 'back', flip });
   }
   return items;
 }
