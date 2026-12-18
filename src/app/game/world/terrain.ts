@@ -106,11 +106,23 @@ function farForest(tokens: SeasonTokens, season: Season): PixelImage {
   };
   const w = FOREST[0].length;
   const img = new PixelImage(w * 2, FOREST.length);
+  // In winter the snow settles in clumps on top of each layer of pine branches: the top pixel of
+  // every pine run (and the one under it, on wider runs), in the darker snow tone so it sits back
+  // behind the foreground snow instead of reading as scattered 1 px noise.
+  const pine = (x: number, y: number): boolean => {
+    const c = FOREST[y]?.[x];
+    return c === 'a' || c === 'b' || c === 'c';
+  };
+  const snowAt = (x: number, y: number): boolean => {
+    if (!pine(x, y)) return false;
+    if (!pine(x, y - 1)) return pine(x - 1, y) || pine(x + 1, y);
+    return !pine(x, y - 2) && pine(x - 1, y - 1) && pine(x + 1, y - 1) && pine(x - 1, y) && pine(x + 1, y);
+  };
   FOREST.forEach((row, y) => {
     for (let x = 0; x < w; x++) {
       const c = row[x];
       if (c === '.') continue;
-      const snowy = season === 'winter' && c === 'c' && hash2(x, y, 62) < 0.6;
+      const snowy = season === 'winter' && snowAt(x, y);
       const color = snowy ? tokens.snow0 : colors[c];
       img.set(x, y, color);
       img.set(w * 2 - 1 - x, y, color);

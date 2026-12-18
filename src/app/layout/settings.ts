@@ -195,10 +195,26 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
       font-size: var(--fs-sm);
       cursor: pointer;
     }
+    /* Pixel checkbox: an empty outlined square when off, filled with a pixel tick when on. */
     .toggle input {
+      appearance: none;
+      flex: none;
       width: 18px;
       height: 18px;
-      accent-color: var(--leaf-dark);
+      margin: 0;
+      background: var(--parchment);
+      box-shadow: inset 0 0 0 2px var(--ink);
+      cursor: pointer;
+    }
+    .toggle input:checked {
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff6d8' d='M6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM2 4h1v1H2zM3 5h1v1H3z'/%3E%3C/svg%3E")
+          center / 100% 100% no-repeat,
+        var(--leaf-dark);
+    }
+    .toggle input:focus-visible {
+      outline: 2px solid var(--gold-dark, #b8860b);
+      outline-offset: 2px;
     }
     .volumes {
       display: grid;

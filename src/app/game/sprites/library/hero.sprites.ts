@@ -460,7 +460,12 @@ const FRAMES_SIT = [
 ];
 
 export const HERO_IDLE: PixelSpriteDef = { id: 'hero.idle', group: 'hero', fps: 2, palette: HERO_PALETTE, frames: FRAMES_IDLE };
-export const HERO_WALK: PixelSpriteDef = { id: 'hero.walk', group: 'hero', fps: 12, palette: HERO_PALETTE, frames: FRAMES_WALK };
+/**
+ * The walk runs on the four side-view frames twice: PixelLab's other four (wide steps) drew the hoodie
+ * wider and the hair in another shape, so the body seemed to swell with every step. Same head and torso
+ * in every frame now; only the legs, the arms and the 1 px bob move.
+ */
+export const HERO_WALK: PixelSpriteDef = { id: 'hero.walk', group: 'hero', fps: 12, palette: HERO_PALETTE, frames: [...FRAMES_WALK.slice(0, 4), ...FRAMES_WALK.slice(0, 4)] };
 export const HERO_JUMP: PixelSpriteDef = { id: 'hero.jump', group: 'hero', palette: HERO_PALETTE, frames: FRAMES_JUMP };
 /** Standing still and holding up (W / ↑): head tilted back, eyes on the sky. */
 export const HERO_LOOK_UP: PixelSpriteDef = { id: 'hero.look-up', group: 'hero', palette: HERO_PALETTE, frames: FRAMES_LOOK_UP };

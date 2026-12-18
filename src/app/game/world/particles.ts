@@ -133,6 +133,15 @@ interface Flake {
   size: number;
 }
 
+/** A gust streak (or, in winter, a blown snowflake) crossing the screen on a windy day. */
+interface Streak {
+  x: number;
+  y: number;
+  v: number;
+  len: number;
+  life: number;
+}
+
 interface Firefly {
   x: number;
   y: number;
@@ -147,6 +156,8 @@ interface Firefly {
 export class WeatherSystem {
   private drops: Drop[] = [];
   private flakes: Flake[] = [];
+  private streaks: Streak[] = [];
+  private gustFlakes = false;
   readonly fireflies: Firefly[] = [];
   private fogTiles: HTMLCanvasElement[] = [];
   private readonly fogTinted: HTMLCanvasElement[] = [];
@@ -206,7 +217,50 @@ export class WeatherSystem {
       else if (f.x > w + 4) f.x -= w + 8;
     }
 
+    // Wind: fast horizontal streaks in strong wind; in winter, snowflakes blown on a diagonal.
+    this.gustFlakes = mood.frozen > 0.5;
+    const wantStreaks = mood.wind < 0.5 ? 0 : Math.round((mood.wind - 0.4) * w * (this.gustFlakes ? 0.35 : 0.08) * density);
+    while (this.streaks.length < wantStreaks) this.streaks.push(this.newStreak(w, groundY, true));
+    if (this.streaks.length > wantStreaks) this.streaks.length = wantStreaks;
+    for (const s of this.streaks) {
+      s.x += s.v * dt - shift;
+      if (this.gustFlakes) s.y += s.v * 0.3 * dt;
+      s.life -= dt;
+      if (s.life <= 0 || s.x > w + 12 || s.y > groundY + 6) Object.assign(s, this.newStreak(w, groundY, false));
+      else if (s.x < -12) s.x += w + 24;
+    }
+
     for (const fly of this.fireflies) fly.phase += dt * fly.speed;
+  }
+
+  drawWind(ctx: CanvasRenderingContext2D): void {
+    if (!this.streaks.length) return;
+    if (this.gustFlakes) {
+      ctx.fillStyle = '#ffffff';
+      for (const s of this.streaks) {
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(Math.round(s.x) - 2, Math.round(s.y) - 1, 2, 1);
+      }
+    } else {
+      ctx.fillStyle = '#eef3f8';
+      for (const s of this.streaks) {
+        ctx.globalAlpha = 0.3 * Math.min(1, s.life * 2);
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), s.len, 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  private newStreak(w: number, groundY: number, anywhere: boolean): Streak {
+    return {
+      x: anywhere ? Math.random() * w : -10 - Math.random() * 60,
+      y: 8 + Math.random() * (groundY - 2),
+      v: 150 + Math.random() * 110,
+      len: 4 + Math.floor(Math.random() * 6),
+      life: 0.8 + Math.random() * 1.6
+    };
   }
 
   drawRain(ctx: CanvasRenderingContext2D, mood: Mood): void {
@@ -251,8 +305,9 @@ export class WeatherSystem {
 
   drawFog(ctx: CanvasRenderingContext2D, mood: Mood, w: number, groundY: number, time: number, camX: number): void {
     if (mood.fog < 0.02) return;
-    // Fog takes the colour of the haze, darkened by the time of day.
-    const key = css(multiply(mix(mood.haze, [236, 240, 246], 0.45), mood.ambient));
+    // Fog takes the colour of the haze, darkened by the time of day, but never as dark as the
+    // scene around it: at night it reads as pale mist instead of vanishing into the dark.
+    const key = css(multiply(mix(mood.haze, [236, 240, 246], 0.55), mix(mood.ambient, [255, 255, 255], 0.45)));
     if (key !== this.fogKey) {
       this.fogKey = key;
       this.fogTiles.forEach((tile, i) => {
@@ -269,10 +324,11 @@ export class WeatherSystem {
         this.fogTinted[i] = c;
       });
     }
+    // Two slow bands: one at the height of the treetops, one along the ground. The tiles are
+    // dithered, so the mist has stepped edges instead of a smooth gradient.
     const bands = [
-      { y: groundY - 46, speed: 4, parallax: 0.3, alpha: 0.32 },
-      { y: groundY - 22, speed: -6, parallax: 0.6, alpha: 0.42 },
-      { y: groundY - 2, speed: 9, parallax: 1, alpha: 0.38 }
+      { y: groundY - 44, speed: 3, parallax: 0.4, alpha: 0.5 },
+      { y: groundY - 4, speed: -5, parallax: 1, alpha: 0.62 }
     ];
     bands.forEach((band, i) => {
       const tile = this.fogTinted[i];

@@ -118,6 +118,9 @@ export class WorldEngine {
   private readonly actors: CanvasRenderingContext2D;
   private readonly mask: CanvasRenderingContext2D;
   private readonly light: CanvasRenderingContext2D;
+  /** Where the mountain snow shows (winter, dusk and night): it is lifted in the light map so it stays pale. */
+  private readonly snowLift: CanvasRenderingContext2D;
+  private readonly snowMasks = new WeakMap<CanvasImageSource, HTMLCanvasElement>();
   private readonly clouds: CanvasRenderingContext2D;
   private readonly dissolve: CanvasRenderingContext2D;
   private readonly dissolveFrom: CanvasRenderingContext2D;
@@ -218,6 +221,8 @@ export class WorldEngine {
   // Per-frame scratch
   private hits: Hit[] = [];
   private lights: Light[] = [];
+  /** Screen x of the campfire this frame (NaN when it is off screen), for the rim light on characters. */
+  private fireX = NaN;
   private glows: GlowDraw[] = [];
 
   // Loop / input
@@ -241,6 +246,7 @@ export class WorldEngine {
     this.actors = canvas2d()[1];
     this.mask = canvas2d()[1];
     this.light = canvas2d()[1];
+    this.snowLift = canvas2d()[1];
     this.clouds = canvas2d()[1];
     this.dissolve = canvas2d()[1];
     this.dissolveFrom = canvas2d()[1];
@@ -470,7 +476,7 @@ export class WorldEngine {
     this.canvas.height = this.H;
     this.canvas.style.width = `${this.W * scale}px`;
     this.canvas.style.height = `${this.H * scale}px`;
-    for (const ctx of [this.world, this.actors, this.mask, this.light, this.clouds, this.dissolve]) {
+    for (const ctx of [this.world, this.actors, this.mask, this.light, this.snowLift, this.clouds, this.dissolve]) {
       ctx.canvas.width = this.W;
       ctx.canvas.height = this.H;
       ctx.imageSmoothingEnabled = false;
@@ -744,6 +750,7 @@ export class WorldEngine {
     this.hits = [];
     this.lights = [];
     this.glows = [];
+    this.fireX = NaN;
 
     // 1. Sky + clouds
     ctx.globalCompositeOperation = 'source-over';
@@ -759,12 +766,22 @@ export class WorldEngine {
     // Each distant layer is hazed on its own buffer (aerial perspective), then stacked.
     const hazeAmount = 0.5 + m.hazeStrength;
     const layerCtx = this.dissolve;
+    // Winter dusk and night darken the whole scene, which would turn the snowy peak into brown
+    // rock: record where the snow shows (nearer layers cut it out) and lift it in the light map.
+    const liftSnow = this.season === 'winter' && m.darkness > 0.15;
+    if (liftSnow) this.snowLift.clearRect(0, 0, W, H);
     for (const layer of BACKDROP) {
       const tile = this.sprites.get(layer.id, this.season).frames[0];
       const offset = ((Math.round(camX * layer.parallax) % tile.width) + tile.width) % tile.width;
       const y = groundY + layer.sink - tile.height;
       layerCtx.clearRect(0, 0, W, H);
       for (let x = -offset; x < W; x += tile.width) layerCtx.drawImage(tile, x, y);
+      if (liftSnow) {
+        const snow = layer.id === 'scenery.mountains' ? this.snowMask(tile) : null;
+        this.snowLift.globalCompositeOperation = snow ? 'source-over' : 'destination-out';
+        for (let x = -offset; x < W; x += tile.width) this.snowLift.drawImage(snow ?? tile, x, y);
+        this.snowLift.globalCompositeOperation = 'source-over';
+      }
       this.underBridge(layerCtx, tile, offset, y, camX, groundY, layer.parallax);
       this.haze(layerCtx, m.haze, layer.haze * hazeAmount);
       w.drawImage(layerCtx.canvas, 0, 0);
@@ -797,14 +814,19 @@ export class WorldEngine {
     const front = this.dissolve;
     front.clearRect(0, 0, W, H);
     this.drawScenery(front, 'front', camX, groundY);
-    if (this.buildLightMap(m)) for (const layer of [w, actors, front]) this.applyLightMap(layer);
+    if (this.buildLightMap(m)) {
+      if (liftSnow) this.liftSnowInLightMap(m);
+      for (const layer of [w, actors, front]) this.applyLightMap(layer);
+    }
 
     // 3. Layers and their emissive glows (lights stay bright in the dark)
     ctx.drawImage(w.canvas, 0, 0);
+    this.drawGroundPools(ctx, m, groundY);
     this.drawGlows(ctx, m, 0, worldGlows);
     // Flames and sparks are emissive but belong to the campfire: characters pass in front of them.
     this.particles.draw(ctx, camX, groundY, true, true);
     ctx.drawImage(actors.canvas, 0, 0);
+    this.drawFireRim(ctx, m);
     this.drawGlows(ctx, m, worldGlows, actorGlows);
     ctx.drawImage(front.canvas, 0, 0);
     this.drawGlows(ctx, m, actorGlows, this.glows.length);
@@ -823,6 +845,7 @@ export class WorldEngine {
     // 5. Weather, fog, flashes
     this.weather.drawRain(ctx, this.windMood);
     this.weather.drawSnow(ctx);
+    this.weather.drawWind(ctx);
     this.weather.drawFog(ctx, m, W, groundY, this.time, camX);
     if (this.sky.flashLevel > 0) {
       ctx.globalAlpha = this.sky.flashLevel * 0.45;
@@ -943,6 +966,36 @@ export class WorldEngine {
     return true;
   }
 
+  /** The snow pixels of a mountain tile (its brightest, near-white tone), as a white mask. */
+  private snowMask(tile: HTMLCanvasElement): HTMLCanvasElement {
+    const cached = this.snowMasks.get(tile);
+    if (cached) return cached;
+    const [c, g] = canvas2d(tile.width, tile.height);
+    g.drawImage(tile, 0, 0);
+    const img = g.getImageData(0, 0, c.width, c.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const snow = d[i + 3] > 0 && Math.min(d[i], d[i + 1], d[i + 2]) > 210;
+      d[i] = d[i + 1] = d[i + 2] = 255;
+      d[i + 3] = snow ? 255 : 0;
+    }
+    g.putImageData(img, 0, 0);
+    this.snowMasks.set(tile, c);
+    return c;
+  }
+
+  /** Paints the visible mountain snow into the light map in a pale tint (rosy at dusk, lavender at night). */
+  private liftSnowInLightMap(m: Mood): void {
+    const lift = this.snowLift;
+    lift.globalCompositeOperation = 'source-in';
+    lift.fillStyle = css(mix(m.ambient, [255, 236, 240], 0.7));
+    lift.fillRect(0, 0, this.W, this.H);
+    lift.globalCompositeOperation = 'source-over';
+    this.light.globalCompositeOperation = 'lighten';
+    this.light.drawImage(lift.canvas, 0, 0);
+    this.light.globalCompositeOperation = 'source-over';
+  }
+
   /** Multiplies a layer by the light map, keeping the layer's own transparency. */
   private applyLightMap(layer: CanvasRenderingContext2D): void {
     const mask = this.mask;
@@ -963,6 +1016,82 @@ export class WorldEngine {
       ctx.globalAlpha = Math.min(1, m.darkness * 1.3 * g.power);
       blit(ctx, g.canvas, g.x, g.y, g.w, g.flip);
     }
+    ctx.globalAlpha = 1;
+  }
+
+  /**
+   * Pools of light on the ground under lamps, lit windows, lanterns and the campfire: flat
+   * ellipses in three dithered rings, brighter toward the middle (the porch light in a storm is the
+   * model). Only lights that hang low enough to reach the ground cast one.
+   */
+  private drawGroundPools(ctx: CanvasRenderingContext2D, m: Mood, groundY: number): void {
+    if (m.darkness < 0.25) return;
+    ctx.globalCompositeOperation = 'lighter';
+    for (const light of this.lights) {
+      const height = groundY - light.y;
+      if (height < -4 || height > 64) continue;
+      const power = light.power * m.darkness * (1 - Math.max(0, height) / 140);
+      if (power < 0.05) continue;
+      const rx = Math.round(light.r * 0.62);
+      ctx.fillStyle = css(light.color);
+      for (let ring = 0; ring < 3; ring++) {
+        const outer = (3 - ring) / 3;
+        const inner = (2 - ring) / 3;
+        ctx.globalAlpha = Math.min(0.5, power * (0.14 + ring * 0.1));
+        for (let dy = -1; dy <= 4; dy++) {
+          const ny = (dy - 1.5) / 3.2;
+          for (let dx = -rx; dx <= rx; dx++) {
+            const d = Math.hypot(dx / rx, ny);
+            if (d > outer || d <= inner) continue;
+            const x = Math.round(light.x) + dx;
+            const y = groundY + dy;
+            // The outer ring is dithered so the pool fades in steps instead of a hard edge.
+            if (ring === 0 && bayer(x, y) > 0.5) continue;
+            ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /** A 1 px warm rim on the side of each character (and the cat) that faces the campfire, close by. */
+  private drawFireRim(ctx: CanvasRenderingContext2D, m: Mood): void {
+    if (m.darkness < 0.25 || Number.isNaN(this.fireX)) return;
+    const reach = 40;
+    const fx = Math.round(this.fireX);
+    const rim = this.mask;
+    const src = this.actors.canvas;
+    rim.globalCompositeOperation = 'copy';
+    rim.drawImage(src, 0, 0);
+    rim.globalCompositeOperation = 'source-over';
+    // Left of the fire the lit edge faces right, and the other way round: keep the pixels whose
+    // neighbour toward the fire is empty.
+    rim.save();
+    rim.beginPath();
+    rim.rect(fx - reach, 0, reach, this.H);
+    rim.clip();
+    rim.globalCompositeOperation = 'destination-out';
+    rim.drawImage(src, -1, 0);
+    rim.restore();
+    rim.save();
+    rim.beginPath();
+    rim.rect(fx, 0, reach, this.H);
+    rim.clip();
+    rim.globalCompositeOperation = 'destination-out';
+    rim.drawImage(src, 1, 0);
+    rim.restore();
+    rim.globalCompositeOperation = 'destination-in';
+    rim.fillStyle = '#000';
+    rim.fillRect(fx - reach, 0, reach * 2, this.H);
+    rim.globalCompositeOperation = 'source-in';
+    rim.fillStyle = '#ffb25a';
+    rim.fillRect(0, 0, this.W, this.H);
+    rim.globalCompositeOperation = 'source-over';
+    const flicker = 0.85 + Math.sin(this.time * 13) * 0.08;
+    ctx.globalAlpha = Math.min(1, m.darkness * 0.9 * flicker);
+    ctx.drawImage(rim.canvas, 0, 0);
     ctx.globalAlpha = 1;
   }
 
@@ -1208,6 +1337,7 @@ export class WorldEngine {
       if (id === 'home') {
         const flicker = 0.85 + Math.sin(this.time * 13) * 0.08 + Math.sin(this.time * 7.3) * 0.07;
         this.lights.push({ x: cx, y: box.y + 2, r: 78, color: CAMPFIRE_LIGHT, power: flicker });
+        this.fireX = cx;
       }
       if (id === 'about') {
         this.lights.push({ x: box.x + 21, y: box.y + 48, r: 28, color: WINDOW_LIGHT, power: 0.6 });
@@ -1279,14 +1409,27 @@ export class WorldEngine {
   /** The guard, the vendor (behind his stall's counter) and the tired dev, standing at their posts. */
   private drawVillagers(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
     const rain = this.mood.rain > 0.3;
-    for (const v of VILLAGERS) {
+    VILLAGERS.forEach((v, i) => {
       const flip = !!v.flip;
       // In the rain the dev holds the hero's umbrella (his own frame); the vendor has his awning and
       // the guard holds his spear.
       const sprite = rain && v.id === 'dev' ? ART.characters.devRain : v.sprite;
-      this.sprite(ctx, sprite, 0, v.x, 0, camX, groundY, { flip, hit: { kind: 'villager', villager: v.id } });
+      this.sprite(ctx, sprite, this.villagerFrame(i), v.x, 0, camX, groundY, { flip, hit: { kind: 'villager', villager: v.id } });
       if (v.id === 'vendor') this.sprite(ctx, ART.props.stall, 1, STALL_X, 0, camX, groundY);
-    }
+    });
+  }
+
+  /**
+   * Idle cycle of a villager: breathing in and out (frames 0 and 1, about a second each) with a
+   * quick blink (frame 2) every few seconds. Each one runs on its own phase so they never move in
+   * step; with reduced motion they stand still.
+   */
+  private villagerFrame(i: number): number {
+    if (this.reduced) return 0;
+    const t = this.time + i * 1.37;
+    const breath = Math.floor(t / 1.1) % 2;
+    const blinking = (t + i * 0.9) % (2.9 + i * 0.4) < 0.14;
+    return blinking ? 2 + breath : breath;
   }
 
   /**

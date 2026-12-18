@@ -245,8 +245,13 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
     }
     /* A villager's speech balloon, over their head. */
     .world__say {
+      /* Anchor over the villager, but the balloon centre is clamped so it stays on screen;
+         the tail keeps pointing at the speaker. */
+      --ax: calc(var(--x) * var(--s) * 1px - var(--cam));
+      --half: calc(min(120px, 35vw) + 8px);
+      --cx: clamp(var(--half), var(--ax), calc(100vw - var(--half)));
       position: absolute;
-      left: calc(var(--x) * var(--s) * 1px - var(--cam));
+      left: var(--cx);
       top: calc(var(--gy) - 30 * var(--s) * 1px);
       translate: -50% -100%;
       max-width: min(240px, 70vw);
@@ -266,7 +271,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
     .world__say::after {
       content: '';
       position: absolute;
-      left: 50%;
+      left: clamp(8px, calc(50% + var(--ax) - var(--cx)), calc(100% - 8px));
       top: 100%;
       width: 8px;
       height: 4px;

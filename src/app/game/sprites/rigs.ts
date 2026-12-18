@@ -51,16 +51,16 @@ const HERO_RIG: CharacterRig = {
     // Breathing out (frame 2) the chest sinks, but the hands stay where they hang.
     idle: [hands([11, 18], [10, 18]), hands([11, 18], [10, 18])],
     // Walking, the umbrella stays put over the head (it only bobs with the step) while the lantern
-    // swings with the back hand: one hand shows as the arms pass the body (0-3), both at the wide steps (4-7).
+    // swings with the back hand. The walk repeats its four side-view frames (hero.sprites.ts).
     walk: [
       hands([11, 18], [12, 18]),
       hands([11, 19], [14, 18]),
       hands([11, 19], [13, 18]),
       hands([11, 18], [11, 18]),
-      hands([11, 18], [9, 18]),
-      hands([11, 19], [7, 18]),
-      hands([11, 19], [7, 18]),
-      hands([11, 18], [9, 18])
+      hands([11, 18], [12, 18]),
+      hands([11, 19], [14, 18]),
+      hands([11, 19], [13, 18]),
+      hands([11, 18], [11, 18])
     ],
     // Mid-jump both arms go up above the head: the umbrella rises with the front hand.
     jump: hands([21, 2], [8, 3]),

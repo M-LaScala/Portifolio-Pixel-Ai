@@ -71,7 +71,7 @@ const TIME_BASE: Record<TimeOfDay, TimeBase> = {
   },
   night: {
     skyTop: '#060918', skyMid: '#111836', skyLow: '#273358', ambient: '#4c5890', darkness: 1,
-    bodyX: 0.26, bodyY: 0.2, sun: 0, moon: 1, stars: 1, cloud: '#3a4468', cloudShade: '#1e2440'
+    bodyX: 0.2, bodyY: 0.13, sun: 0, moon: 1, stars: 1, cloud: '#3a4468', cloudShade: '#1e2440'
   }
 };
 
@@ -133,8 +133,9 @@ export function moodFor({ time, season, weather }: Atmosphere): Mood {
     bodyX: base.bodyX,
     bodyY: base.bodyY,
     sun: base.sun * (1 - w.overcast * 0.85),
-    moon: base.moon * (1 - w.overcast * 0.8),
-    stars: base.stars * (1 - Math.min(1, w.cloudCover * 1.1)),
+    // Rain, snow, storms and fog hide the moon behind the clouds; a few clouds only dim it.
+    moon: w.overcast >= 0.55 ? 0 : base.moon * (1 - w.overcast * 0.8),
+    stars: w.overcast >= 0.55 ? 0 : base.stars * (1 - Math.min(1, w.cloudCover * 1.1)),
     cloudCover: w.cloudCover,
     cloudTint: mix(hex(base.cloud), grey, w.overcast * 0.6),
     cloudShade: mix(hex(base.cloudShade), scale(grey, 0.7), w.overcast * 0.6),

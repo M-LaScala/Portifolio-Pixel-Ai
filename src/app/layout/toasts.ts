@@ -24,15 +24,24 @@ import { PixelIcon } from '../shared/pixel-icon';
     </div>
   `,
   styles: `
+    /* Opposite the page panel (it docks on the right), so a toast never covers its title. */
     .stack {
       position: fixed;
       top: calc(var(--hud-h) + 10px);
-      left: 50%;
+      left: clamp(12px, 2vw, 28px);
       z-index: 70;
       display: grid;
       gap: 8px;
-      transform: translateX(-50%);
       pointer-events: none;
+    }
+    /* On narrow screens the panel spans the width: queue just above the hotbar instead. */
+    @media (max-width: 899px) {
+      .stack {
+        top: auto;
+        bottom: calc(var(--hotbar-h) + 10px);
+        left: 50%;
+        transform: translateX(-50%);
+      }
     }
     .toast {
       display: flex;

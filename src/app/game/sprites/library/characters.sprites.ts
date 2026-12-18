@@ -1639,17 +1639,34 @@ const CAT_FRAMES = [
 ];
 
 export const NPC_IDLE: PixelSpriteDef = { id: 'npc.idle', group: 'hero', fps: 2, palette: MATHEUS_PALETTE, frames: MATHEUS_FRAMES.slice(0, 2) };
-export const NPC_WALK: PixelSpriteDef = { id: 'npc.walk', group: 'hero', fps: 12, palette: MATHEUS_PALETTE, frames: MATHEUS_FRAMES.slice(2, 10) };
+export const NPC_WALK: PixelSpriteDef = { id: 'npc.walk', group: 'hero', fps: 12, palette: MATHEUS_PALETTE, frames: [...MATHEUS_FRAMES.slice(2, 6), ...MATHEUS_FRAMES.slice(2, 6)] };
 export const NPC_JUMP: PixelSpriteDef = { id: 'npc.jump', group: 'hero', palette: MATHEUS_PALETTE, frames: MATHEUS_FRAMES.slice(10, 11) };
 
+/**
+ * Idle frames for a villager who would otherwise stand frozen: the drawing itself, a breath (every
+ * row above the waist one pixel higher, the waist row doubled so nothing opens up) and a blink (the
+ * eye pixels painted over, in both breaths, so a blink never moves the body). Frame order: 0 rest,
+ * 1 breath, 2 blink, 3 blink while breathing in.
+ */
+function idleFrames(frame: string, waist: number, eyes: readonly (readonly [number, number, string])[]): string[] {
+  const rows = frame.split('\n').map((row) => row.trim()).filter((row) => row.length > 0);
+  const breathe = (src: string[]) => src.map((row, y) => (y < waist - 1 ? src[y + 1] : row));
+  const blink = rows.map((row, y) => {
+    const chars = [...row];
+    for (const [ex, ey, c] of eyes) if (ey === y) chars[ex] = c;
+    return chars.join('');
+  });
+  return [rows, breathe(rows), blink, breathe(blink)].map((frame) => frame.join('\n'));
+}
+
 /** The village guard, with his spear. */
-export const GUARD: PixelSpriteDef = { id: 'npc.guard', group: 'hero', palette: GUARD_PALETTE, frames: GUARD_FRAMES };
+export const GUARD: PixelSpriteDef = { id: 'npc.guard', group: 'hero', palette: GUARD_PALETTE, frames: idleFrames(GUARD_FRAMES[0], 18, [[15, 8, 'x']]) };
 /** The street vendor, coffee pot in hand (he stands behind his stall's counter). */
-export const VENDOR: PixelSpriteDef = { id: 'npc.vendor', group: 'hero', palette: VENDOR_PALETTE, frames: VENDOR_FRAMES };
+export const VENDOR: PixelSpriteDef = { id: 'npc.vendor', group: 'hero', palette: VENDOR_PALETTE, frames: idleFrames(VENDOR_FRAMES[0], 19, [[14, 7, 'm'], [16, 7, 'u'], [16, 8, 'u']]) };
 /** The overloaded developer and his coffee. */
-export const DEV: PixelSpriteDef = { id: 'npc.dev', group: 'hero', palette: DEV_PALETTE, frames: DEV_FRAMES };
+export const DEV: PixelSpriteDef = { id: 'npc.dev', group: 'hero', palette: DEV_PALETTE, frames: idleFrames(DEV_FRAMES[0], 18, [[16, 7, 'x']]) };
 /** ...and in the rain, under the hero's umbrella (tools/umbrella_pose.py). */
-export const DEV_RAIN: PixelSpriteDef = { id: 'npc.dev-rain', group: 'hero', palette: DEV_RAIN_PALETTE, frames: DEV_RAIN_FRAMES };
+export const DEV_RAIN: PixelSpriteDef = { id: 'npc.dev-rain', group: 'hero', palette: DEV_RAIN_PALETTE, frames: idleFrames(DEV_RAIN_FRAMES[0], 29, [[20, 19, 'x']]) };
 
 /** Michael Jackson, the tuxedo cat. */
 /** Paws on row 17: anchored there, not on the lowest pixel, so the curled tail lies over the grass. */
