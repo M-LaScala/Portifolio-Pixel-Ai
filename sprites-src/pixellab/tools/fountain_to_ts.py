@@ -34,6 +34,26 @@ for f in range(FRAMES):
     frame[(x, y)] = c
   frames.append(frame)
 
+# The jet on top of the bowl: the drawing ends it with an ink cap, so open that cap and draw a
+# spout above it by hand that rises and falls over the frames, with a few drops at its tip.
+PAD = 7                                   # room above the drawing for the spout
+JET_X = (23, 24)                          # the jet's two columns in the drawing
+LIGHT, MID, TIP = (0xb8, 0xec, 0xf3), (0x6a, 0xcc, 0xd7), (0xe8, 0xf6, 0xff)
+HEIGHTS = [3, 5, 6, 4]
+DROPS = [[], [(-1, 1), (2, 1)], [(-1, 2), (2, 2), (-2, 4)], [(-2, 3), (3, 3)]]
+for f, frame in enumerate(frames):
+  moved = {(x, y + PAD): c for (x, y), c in frame.items()}
+  moved[(JET_X[0], PAD)], moved[(JET_X[1], PAD)] = LIGHT, MID     # open the ink cap
+  h = HEIGHTS[f]
+  for k in range(1, h + 1):
+    moved[(JET_X[0], PAD - k)] = LIGHT
+    moved[(JET_X[1], PAD - k)] = MID
+  moved[(JET_X[0], PAD - h)] = TIP
+  for dx, dy in DROPS[f]:
+    moved[(JET_X[0] + dx, PAD - h + dy)] = LIGHT
+  frames[f] = moved
+H += PAD
+
 colors = []
 for fr in frames:
   for c in fr.values():
@@ -50,6 +70,8 @@ new = f"""/** Fountain by the statue, seen from the front (PixelLab; tools/fount
 export const FOUNTAIN: PixelSpriteDef = {{
   id: 'prop.fountain',
   group: 'prop',
+  // Rest on the row above the bottom one, so the basin sinks 1 px into the grass.
+  anchor: [{W // 2}, {H - 1}],
   fps: 6,
   palette: {{
 {palette}
