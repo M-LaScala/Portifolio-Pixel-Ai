@@ -115,6 +115,8 @@ export interface SceneryItem {
   flip?: boolean;
   /** Vertical nudge (positive = down, e.g. to sink a rock into the ground). */
   dy?: number;
+  /** Stands in the ground: the grass lip and the top of the soil are drawn again over its base. */
+  inGround?: boolean;
   /** Can be clicked to shake (trees/bushes). */
   shake?: boolean;
 }
@@ -176,7 +178,7 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.flowers, x: 691, plane: 'main', seasons: WARM },
   { sprite: ART.props.pumpkin, x: 691, plane: 'main', seasons: FALLISH, flip: true },
   // The square (career): statue, fountain
-  { sprite: ART.props.fountain, x: FOUNTAIN_X, plane: 'main' },
+  { sprite: ART.props.fountain, x: FOUNTAIN_X, plane: 'main', dy: 2, inGround: true },
   { sprite: ART.props.flowers, x: 863, plane: 'main', seasons: WARM, flip: true },
   { sprite: ART.props.lamp, x: 900, plane: 'main' },
   { sprite: ART.props.leafpile, x: 892, plane: 'main', seasons: FALLISH, flip: true },

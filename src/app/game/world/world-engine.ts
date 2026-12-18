@@ -76,6 +76,8 @@ const OUTLINE_COLOR = '#ffd84a';
 const CAMPFIRE_LIGHT: RGB = [255, 170, 90];
 const LAMP_LIGHT: RGB = [255, 214, 140];
 const WINDOW_LIGHT: RGB = [255, 196, 110];
+/** Rows of soil under the grass lip drawn again over a scenery item that stands in the ground. */
+const IN_GROUND_SOIL = 2;
 /** Seconds the hero digs before the buried chest shows up. */
 const DIG_TIME = 1.1;
 /** How close the hero must stand to talk to a villager. */
@@ -1022,6 +1024,28 @@ export class WorldEngine {
     return { x: sx, y: sy, w: s.w, h: s.h, s };
   }
 
+  /** Draws the ground's grass lip and the top of its soil again between x0 and x1, over what stands there. */
+  private groundOver(ctx: CanvasRenderingContext2D, x0: number, x1: number, camX: number, groundY: number): void {
+    const ground = this.sprites.get(ART.sky.ground, this.season).frames[0];
+    const gw = ground.width;
+    const rows = GROUND_LIP + IN_GROUND_SOIL;
+    const top = groundY - GROUND_LIP;
+    const start = ((((GROUND_X0 - camX) % gw) + gw) % gw) - gw;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0, top, x1 - x0, rows);
+    ctx.clip();
+    for (let x = start; x < this.W; x += gw) if (x + gw > x0 && x < x1) ctx.drawImage(ground, 0, 0, gw, rows, x, top, gw, rows);
+    // In winter the snow lies on that grass too.
+    const snow = this.snowStrip;
+    if (snow) {
+      const sw = snow.canvas.width;
+      const sx = ((((snow.x0 - camX) % sw) + sw) % sw) - sw;
+      for (let x = sx; x < this.W; x += sw) if (x + sw > x0 && x < x1) ctx.drawImage(snow.canvas, x, top);
+    }
+    ctx.restore();
+  }
+
   private drawScenery(ctx: CanvasRenderingContext2D, plane: SceneryItem['plane'], camX: number, groundY: number): void {
     // The foreground tufts move with the ground (no parallax): they sit still in front of the characters.
     const parallax = plane === 'back' ? 0.9 : 1;
@@ -1040,6 +1064,7 @@ export class WorldEngine {
         hit: item.shake && plane === 'main' ? { kind: 'tree', index } : undefined,
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
+      if (item.inGround) this.groundOver(ctx, box.x, box.x + box.w, camX, groundY);
       if (LIT_SPRITES.has(item.sprite)) this.lanternLights(box, frame);
       if (item.sprite === ART.props.lamp && box.x < this.W && box.x + box.w > 0) {
         this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
