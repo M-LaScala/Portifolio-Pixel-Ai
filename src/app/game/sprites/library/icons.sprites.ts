@@ -124,22 +124,22 @@ export const ICON_SPRITES: PixelSpriteDef[] = [
     ................
     ................
   `),
-  icon('chest', { L: '#dc7248', M: '#a1562a', d: '#753725', D: '#411d1c', G: '#feea81', Y: '#fab845', y: '#d08633' }, `
+  icon('chest', { a: '#232021', b: '#242121', c: '#221f20', d: '#dc7248', e: '#4a211f', f: '#d08633', g: '#451f1e', h: '#5d281d', i: '#703323', j: '#f5b144', k: '#753725', l: '#723625', m: '#803d28', n: '#feea81', p: '#411d1c', q: '#522721', r: '#4f2421', s: '#a1562a', t: '#da8f36', u: '#552d1e', v: '#a3582b', w: '#653420', x: '#f8c867', y: '#47251a', z: '#fabe57', A: '#522b1d', B: '#422218', C: '#fab845', D: '#3e2017', E: '#f9c15b', F: '#914d27', G: '#5a271d', H: '#57271d' }, `
     ................
-    ................
-    ..oooooooooooo..
-    .oGLLLLLLLLLLGo.
-    .oYMMMMMMMMMMYo.
-    .oyddddddddddyo.
-    .ooooooGYoooooo.
-    .oGMMMMYyMMMMGo.
-    .oYMMMMyoMMMMYo.
-    .oyddddddddddyo.
-    .oYMMMMMMMMMMYo.
-    .oyddddddddddyo.
-    .oGDDDDDDDDDDGo.
-    .oooooooooooooo.
-    ................
+    ..abacccccaaab..
+    .cdefddddddfgda.
+    adhijkkkkkkjllda
+    cdhmnddddddnmlda
+    cdpqnllllllnqrdc
+    cspptuuuuuutggvc
+    bspwwmixxkmwwpsa
+    aspyzABCDBAzypsc
+    aspyEeBCCDezypsa
+    ckphEFFggkFEGpkc
+    akpGtHGGGGrtGpkc
+    akpHfvvvvvvfGpka
+    bnfqqksvvskAAfxa
+    aaa..........aac
     ................
   `),
 
