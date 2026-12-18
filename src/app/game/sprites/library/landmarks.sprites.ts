@@ -300,68 +300,107 @@ export const STATUE: PixelSpriteDef = {
   ]
 };
 
-/** Frame 0: closed. Frame 1: open, full of glowing loot. */
+/** Frame 0: closed. Frame 1: open, full of glowing loot. PixelLab art, see sprites-src/pixellab/tools/chest_to_ts.py. */
 export const CHEST: PixelSpriteDef = {
   id: 'landmark.chest',
   group: 'landmark',
   fps: 0,
   palette: {
-    G: '#fff6c8',
-    g: '#ffc93a',
-    L: '#c4904e',
-    M: '#8a6420',
-    m: '#c9952e',
-    n: '#c9952e',
-    o: '#2a1d1a',
-    R: '#e0505a',
-    v: '#45291a',
-    W: '#9a6436',
-    w: '#6e4426',
-    Y: '#ffd36b',
-    y: '#ffd36b'
+    A: '#fabe57',
+    B: '#422218',
+    C: '#522b1d',
+    D: '#f9c15b',
+    E: '#5a271d',
+    F: '#914d27',
+    G: '#57271d',
+    H: '#211f1f',
+    I: '#763924',
+    J: '#59281e',
+    K: '#f09e14',
+    L: '#fee752',
+    M: '#d88419',
+    N: '#a2562c',
+    O: '#281315',
+    P: '#421e1c',
+    Q: '#036e4f',
+    R: '#00d187',
+    S: '#78c7a5',
+    T: '#998f00',
+    U: '#601b75',
+    V: '#932389',
+    W: '#288cca',
+    X: '#f8bd4b',
+    a: '#232021',
+    b: '#242121',
+    c: '#221f20',
+    d: '#dc7248',
+    e: '#4a211f',
+    f: '#d08633',
+    g: '#411d1c',
+    h: '#451f1e',
+    i: '#5d281d',
+    j: '#703323',
+    k: '#f5b144',
+    l: '#753725',
+    m: '#723625',
+    n: '#803d28',
+    o: '#feea81',
+    p: '#522721',
+    q: '#4f2421',
+    r: '#a1562a',
+    s: '#fab845',
+    t: '#552d1e',
+    u: '#a3582b',
+    v: '#da8f36',
+    w: '#653420',
+    x: '#f8c867',
+    y: '#3e2017',
+    z: '#47251a'
   },
   frames: [
     `
-      ..................
-      ..................
-      ....oooooooooo....
-      ..ooLLLLLLLLLLoo..
-      .oLLYmLLLLLLYmLWo.
-      oLLLmMLLLLLLmMLWWo
-      oWWWmMWWWWWWmMWwwo
-      oWWWmMWWWWWWmMwwwo
-      ovvvmMvvyyvvmMvvvo
-      ooooooooyMoooooooo
-      oLLLmMLLyMLLmMLLWo
-      oWWWmMWWoMWWmMWwwo
-      oWWWmMWWWWWWmMwwwo
-      oWwwmMwwwwwwmMwwvo
-      ovvvmMvvvvvvmMvvvo
-      oWwwmMwwwwwwmMwwvo
-      owwwmMwwwwwwmMwvvo
-      ovvvMMvvvvvvMMvvvo
-      oooooooooooooooooo
+      ....................
+      ....................
+      ..abaacccccccaaaab..
+      .cdefgddddddddgfhda.
+      adijkjllllllllmkmmda
+      cdinojddddddddjonmda
+      cdgpoqmmmmmmmmqopqdc
+      crgjstrruuuuurtsmhrc
+      crggvttttttttttvhhuc
+      brgwwwnnjxxlnnwwwgra
+      caaayaabjsvmaaaybbbc
+      argzABCCBsyBCCzAzgrc
+      argzDBeeBssyeezAzgra
+      clgiDEFFFhhlFFEDEglc
+      algEvEGGEEEEEqEvEglc
+      algGfEuuuuuuruEfEgla
+      bggefEGGGGGGGEGfgggb
+      bofpplllruurlllCCfxa
+      anmaaaaaaacaaaaablla
+      aaa..............aac
     `,
     `
-      ....oooooooooo....
-      ..ooLLLLLLLLLLoo..
-      .oLLYmLLLLLLYmLWo.
-      ovvvMMvvvvvvMMvvvo
-      ovvvvvvvGgvvvvvvvo
-      ovvvvvGgggYgvvvvvo
-      ovvvGggYgggggnvvvo
-      ogGggRgggGggggnnno
-      oggggggYggggGgnnno
-      ooooooooyMoooooooo
-      oLLLmMLLyMLLmMLLWo
-      oWWWmMWWoMWWmMWwwo
-      oWWWmMWWWWWWmMwwwo
-      oWwwmMwwwwwwmMwwvo
-      ovvvmMvvvvvvmMvvvo
-      oWwwmMwwwwwwmMwwvo
-      owwwmMwwwwwwmMwvvo
-      ovvvMMvvvvvvMMvvvo
-      oooooooooooooooooo
+      .HHHHHHHHHHHHHHHHHH.
+      .HIJKIIIILMNNNJKJNH.
+      .HOOOOOOOKNOOOOOOOH.
+      .HOOOOOOOOOOOOOOOOH.
+      .HOOPPPPPPPPPPPPOOH.
+      .HOOPPPPPPPPPPPPOOH.
+      .HPOPQQPKLMPRQPPOPH.
+      .HPMLSQLMMLMQQKLMPH.
+      .HMLKMQKLTTLLUUMLMH.
+      .MLKKVUMMWWMMUULKLM.
+      HIILMMLIIXMINNIIIIIH
+      HNPLXPKJPXPPJJPXIPNH
+      HNPKMPPPPXXPPPPXPPNH
+      HIPPXJNNNPPINNJXJPIH
+      HIPJMJJJJJJJJJJMJPIH
+      HIPJMJNNNNNNNNJMJPIH
+      HPPPMJVJJJJJJJJMPPPH
+      HLMJJIIINNNNIIIJJMXH
+      HIIHHHHHHHHHHHHHHIIH
+      HHH.XXM..........HHH
     `
   ]
 };
