@@ -714,8 +714,8 @@ export class WorldEngine {
     // Chimney smoke while the hero is inside the cabin
     if (this.inside === 'about' && Math.random() < dt * (this.reduced ? 2 : 4)) {
       this.particles.emit({
-        x: LOCATIONS.about.x - 25 + (Math.random() - 0.5) * 2,
-        y: -70,
+        x: LOCATIONS.about.x + 22 + (Math.random() - 0.5) * 2,
+        y: -88,
         vx: 3 + this.mood.wind * 10,
         vy: -9,
         life: 3,

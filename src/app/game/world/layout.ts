@@ -59,7 +59,7 @@ export function loopScreenX(x: number, camX: number, w: number, depth = 1): numb
  */
 export const LOCATIONS: Record<LocationId, LocationDef> = {
   home: { id: 'home', route: '', sprite: ART.places.home, x: 190, standX: 166, reach: 34 },
-  about: { id: 'about', route: 'about', sprite: ART.places.about, x: 504, standX: 478, reach: 38, enter: true },
+  about: { id: 'about', route: 'about', sprite: ART.places.about, x: 504, standX: 478, reach: 38, enter: true, dy: 2, inGround: true },
   // The mailbox stands by the cabin: a way to write, not a chapter of the story.
   contact: { id: 'contact', route: 'contact', sprite: ART.places.contact, x: 566, standX: 556, reach: 16 },
   career: { id: 'career', route: 'career', sprite: ART.places.career, x: 772, standX: 750, reach: 26, dy: 2, inGround: true },
