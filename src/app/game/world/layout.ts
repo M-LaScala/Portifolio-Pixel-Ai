@@ -62,7 +62,7 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
   about: { id: 'about', route: 'about', sprite: ART.places.about, x: 504, standX: 478, reach: 38, enter: true },
   // The mailbox stands by the cabin: a way to write, not a chapter of the story.
   contact: { id: 'contact', route: 'contact', sprite: ART.places.contact, x: 566, standX: 556, reach: 16 },
-  career: { id: 'career', route: 'career', sprite: ART.places.career, x: 772, standX: 750, reach: 26 },
+  career: { id: 'career', route: 'career', sprite: ART.places.career, x: 772, standX: 750, reach: 26, dy: 2, inGround: true },
   // The board stands beside the guild's annex, clear of its doors and windows.
   projects: { id: 'projects', route: 'projects', sprite: ART.places.projects, x: 1045, standX: 1023, reach: 30, dy: 2, inGround: true },
   // Not in the hotbar: a place to find by walking (home of the fishing mini game, coming soon).
@@ -170,7 +170,7 @@ export const SCENERY: readonly SceneryItem[] = [
   // A lamp so the west guard isn't standing in the dark at night
   { sprite: ART.props.lamp, x: TOWERS.west + 54, plane: 'main' },
   ...villageFence(),
-  { sprite: ART.props.guild, x: 960, plane: 'behind' },
+  { sprite: ART.props.guild, x: 960, plane: 'behind', dy: 2, inGround: true },
   { sprite: ART.props.stall, x: STALL_X, plane: 'behind' },
   // Cabin (about) and the mailbox (contact)
   { sprite: ART.scenery.bush[1], x: 444, plane: 'main', shake: true, seasons: ['spring', 'summer', 'autumn'] },
