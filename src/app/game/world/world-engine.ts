@@ -229,7 +229,7 @@ export class WorldEngine {
    * its whole layer (it stays bright in the dark), so whatever was drawn later in front of it (the
    * quest board before the guild's windows) has to cut its glow.
    */
-  private occluders: { ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement; x: number; y: number; w: number; h: number; flip: boolean; after: number }[] = [];
+  private occluders: { ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement; img: SpriteBox['s']['images'][number]; x: number; y: number; w: number; h: number; flip: boolean; after: number }[] = [];
   /** The layer each glow was drawn on, by glow index. */
   private glowLayers: CanvasRenderingContext2D[] = [];
   private readonly glowCut = canvas2d();
@@ -843,6 +843,7 @@ export class WorldEngine {
       this.cutSnowLift(actors);
       this.cutSnowLift(front);
     }
+    this.dimHiddenLights();
     if (this.buildLightMap(m)) {
       if (liftSnow) this.liftSnowInLightMap(m);
       for (const layer of [w, actors, front]) this.applyLightMap(layer);
@@ -1055,6 +1056,28 @@ export class WorldEngine {
     ctx.globalAlpha = 1;
   }
 
+  /**
+   * A lit window with something drawn in front of it (the quest board before the guild) shines on
+   * the back of that thing, not on its face: its light is cut to a fraction, so the board isn't lit up.
+   */
+  private dimHiddenLights(): void {
+    for (const light of this.lights) {
+      if (light.from === undefined) continue;
+      const source = this.occluders[light.from - 1];
+      const lx = Math.round(light.x);
+      const ly = Math.round(light.y);
+      for (let i = light.from; i < this.occluders.length; i++) {
+        const o = this.occluders[i];
+        if (o.ctx !== source?.ctx || lx < o.x || lx >= o.x + o.w || ly < o.y || ly >= o.y + o.h) continue;
+        const px = o.flip ? o.x + o.w - 1 - lx : lx - o.x;
+        if (o.img.opaque(px, ly - o.y)) {
+          light.power *= 0.25;
+          break;
+        }
+      }
+    }
+  }
+
   /** The glow with whatever was drawn after it on its layer, in front of it, cut out (already mirrored). */
   private cutGlow(i: number, g: GlowDraw): HTMLCanvasElement {
     const layer = this.glowLayers[i];
@@ -1205,7 +1228,7 @@ export class WorldEngine {
     }
     if (opts.sway) swayBlit(ctx, s.frames[f], sx, sy, s.w, s.h, flip, opts.sway);
     else blit(ctx, s.frames[f], sx, sy, s.w, flip);
-    this.occluders.push({ ctx, canvas: s.frames[f], x: sx, y: sy, w: s.w, h: s.h, flip, after: this.glows.length });
+    this.occluders.push({ ctx, canvas: s.frames[f], img: s.images[f], x: sx, y: sy, w: s.w, h: s.h, flip, after: this.glows.length });
     const glow = s.glow[f];
     if (glow) {
       this.glows.push({ canvas: glow, x: sx, y: sy, w: s.w, flip, power: opts.glow ?? 1 });
@@ -1466,7 +1489,7 @@ export class WorldEngine {
     for (const spot of spots) {
       // A mirrored sprite has its lights on the other side.
       const x = flip ? box.x + box.w - 1 - spot.x : box.x + spot.x;
-      this.lights.push({ x, y: box.y + spot.y, r: 30, color: LANTERN_LIGHT, power: 0.7 });
+      this.lights.push({ x, y: box.y + spot.y, r: 30, color: LANTERN_LIGHT, power: 0.7, from: this.occluders.length });
     }
   }
 

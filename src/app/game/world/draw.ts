@@ -28,6 +28,8 @@ export interface Light {
   r: number;
   color: RGB;
   power: number;
+  /** For a lit window: how many sprites had been drawn when it was registered (see WorldEngine.dimHiddenLights). */
+  from?: number;
 }
 
 /** The emissive pixels of a sprite, drawn over its layer so they stay bright in the dark. */
