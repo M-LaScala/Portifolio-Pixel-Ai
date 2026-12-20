@@ -63,7 +63,8 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
   // The mailbox stands by the cabin: a way to write, not a chapter of the story.
   contact: { id: 'contact', route: 'contact', sprite: ART.places.contact, x: 566, standX: 556, reach: 16 },
   career: { id: 'career', route: 'career', sprite: ART.places.career, x: 772, standX: 750, reach: 26 },
-  projects: { id: 'projects', route: 'projects', sprite: ART.places.projects, x: 984, standX: 962, reach: 30, dy: 2, inGround: true },
+  // The board stands beside the guild's annex, clear of its doors and windows.
+  projects: { id: 'projects', route: 'projects', sprite: ART.places.projects, x: 1045, standX: 1023, reach: 30, dy: 2, inGround: true },
   // Not in the hotbar: a place to find by walking (home of the fishing mini game, coming soon).
   fishing: { id: 'fishing', route: 'fishing', sprite: ART.places.fishing, x: 1186, standX: 1178, reach: 26 },
   cv: { id: 'cv', route: 'cv', sprite: ART.places.cv, x: 1332, standX: 1312, reach: 30 }
@@ -75,7 +76,7 @@ export const MAIN_LOCATIONS: readonly LocationId[] = ['home', 'about', 'career',
 export const LOCATION_ORDER: readonly LocationId[] = ['home', 'about', 'contact', 'career', 'projects', 'fishing', 'cv'];
 
 /** The village's watchtowers; the fence runs along the back between them. */
-export const TOWERS = { west: 372, east: 1062 } as const;
+export const TOWERS = { west: 372, east: 1092 } as const;
 /** The river the bridge spans: a gap in the ground strip between these world x. */
 export const RIVER = { x0: 1130, x1: 1242 } as const;
 /** The stall of the coffee vendor. (The bench by the statue is out for now: sitting comes back later, facing the viewer.) */
@@ -186,11 +187,11 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.lamp, x: 900, plane: 'main' },
   { sprite: ART.props.leafpile, x: 892, plane: 'main', seasons: FALLISH, flip: true },
   // Guild house and quest board (projects)
-  { sprite: ART.props.flowers, x: 1017, plane: 'main', seasons: WARM },
-  { sprite: ART.props.sunflower, x: 1035, plane: 'main', seasons: ['summer'] },
+  { sprite: ART.props.flowers, x: 1070, plane: 'main', seasons: ['spring'] },
+  { sprite: ART.props.sunflower, x: 1070, plane: 'main', seasons: ['summer'] },
   // Past the east tower: the wild, the fishing bridge and the buried chest
-  { sprite: ART.scenery.pine[1], x: 1090, plane: 'main', shake: true },
-  { sprite: ART.scenery.bush[0], x: 1110, plane: 'main', shake: true, flip: true },
+  { sprite: ART.scenery.pine[1], x: 1126, plane: 'main', shake: true },
+  { sprite: ART.scenery.bush[0], x: 1144, plane: 'main', shake: true, flip: true },
   { sprite: ART.scenery.boulder[0], x: 1264, plane: 'front', dy: 2 },
   { sprite: ART.props.mushrooms, x: 1286, plane: 'main', seasons: ['autumn'] },
   { sprite: ART.scenery.oak[1], x: 1368, plane: 'main', shake: true },
