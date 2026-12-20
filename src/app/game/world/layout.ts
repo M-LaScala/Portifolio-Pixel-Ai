@@ -25,6 +25,8 @@ export interface LocationDef {
   enter?: boolean;
   /** Vertical nudge of the sprite (positive = down, sinks it into the ground). */
   dy?: number;
+  /** Stands in the ground: the grass lip and the top of the soil are drawn again over its base. */
+  inGround?: boolean;
 }
 
 export const WORLD_WIDTH = 1320;
@@ -61,7 +63,7 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
   // The mailbox stands by the cabin: a way to write, not a chapter of the story.
   contact: { id: 'contact', route: 'contact', sprite: ART.places.contact, x: 566, standX: 556, reach: 16 },
   career: { id: 'career', route: 'career', sprite: ART.places.career, x: 772, standX: 750, reach: 26 },
-  projects: { id: 'projects', route: 'projects', sprite: ART.places.projects, x: 984, standX: 962, reach: 30 },
+  projects: { id: 'projects', route: 'projects', sprite: ART.places.projects, x: 984, standX: 962, reach: 30, dy: 2, inGround: true },
   // Not in the hotbar: a place to find by walking (home of the fishing mini game, coming soon).
   fishing: { id: 'fishing', route: 'fishing', sprite: ART.places.fishing, x: 1186, standX: 1178, reach: 26 },
   cv: { id: 'cv', route: 'cv', sprite: ART.places.cv, x: 1332, standX: 1312, reach: 30 }

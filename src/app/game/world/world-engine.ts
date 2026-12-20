@@ -1358,6 +1358,7 @@ export class WorldEngine {
         hit: { kind: 'location', id },
         outline: this.hoverId === id
       });
+      if (loc.inGround) this.groundOver(ctx, box.x, box.x + box.w, box.y + box.h, camX, groundY);
       const cx = box.x + box.w / 2;
       if (LIT_SPRITES.has(loc.sprite)) this.lanternLights(box, frame);
       if (id === 'home') {
