@@ -1,24 +1,38 @@
 """PixelLab statue (a medieval scholar with an abacus) -> landmark.statue in
 src/app/game/sprites/library/landmarks.sprites.ts. Drawn from scratch for the platformer view.
-Retouches: the wooden abacus becomes rubbed, golden bronze (it is a statue), and </> is engraved
-on the pedestal's plaque."""
+Retouches: the scholar's own pedestal came in perspective, so he stands on the flat front pedestal of
+try 2 instead; the wooden abacus becomes rubbed, golden bronze (it is a statue); </> is engraved on the
+pedestal's panel."""
 import colorsys
 from PIL import Image
 
-SRC = 'sprites-src/pixellab/raw/props/statue/try3.png'
+SRC = 'sprites-src/pixellab/raw/props/statue/try3.png'     # the scholar
+PEDESTAL = 'sprites-src/pixellab/raw/props/statue/try2.png'  # its pedestal, from row PEDESTAL_TOP down
+PEDESTAL_TOP = 50
+BOOTS = (0x2a, 0x4b, 0x44)   # try 2's brown boots peeking under the robe become bronze
 TS = 'src/app/game/sprites/library/landmarks.sprites.ts'
 KEYS = 'ABCDEFGHIJKLMNPQRSTUVWXYZabcdefghijklmnpqrstuvwxyz0123456789'   # no 'o'
 # Each wood colour of the abacus -> a golden bronze of the same lightness, so beads and frame keep their contrast.
 GOLD = {(0x40, 0x17, 0x0f): (0x4a, 0x34, 0x18), (0x74, 0x2a, 0x0e): (0x7a, 0x5c, 0x2a), (0x9c, 0x43, 0x0f): (0xa8, 0x80, 0x3a),
         (0xc5, 0x66, 0x12): (0xd4, 0xb0, 0x58), (0xee, 0x93, 0x1e): (0xf0, 0xdc, 0x8a), (0xff, 0xca, 0x4e): (0xff, 0xf0, 0xb0)}
 ABACUS_MAX_Y = 50                      # the orange below this is the plaque, which stays
-ENGRAVE = (0x3a, 0x32, 0x20)
+ENGRAVE = (0xc8, 0xc8, 0xcc)
 # '</>' on the plaque, from its top-left glass corner (x, y).
 GLYPHS = [(1, 0), (0, 1), (1, 2), (4, 0), (4, 1), (3, 2), (6, 0), (7, 1), (6, 2)]
-PLAQUE_AT = (5, 63)
+PLAQUE_AT = (11, 64)
 
-im = Image.open(SRC).convert('RGBA')
-im = im.crop(im.getbbox())
+def load(path):
+  im = Image.open(path).convert('RGBA')
+  return im.crop(im.getbbox())
+scholar, base = load(SRC), load(PEDESTAL)
+im = Image.new('RGBA', (base.width, base.height), (0, 0, 0, 0))
+im.alpha_composite(base.crop((0, PEDESTAL_TOP, base.width, base.height)), (0, PEDESTAL_TOP))
+im.alpha_composite(scholar.crop((0, 0, base.width, PEDESTAL_TOP)), (0, 0))
+for y in range(PEDESTAL_TOP - 4, PEDESTAL_TOP + 1):
+  for x in range(im.width):
+    p = im.getpixel((x, y))
+    if p[3] and p[0] > p[2] + 20 and p[0] > p[1]:
+      im.putpixel((x, y), BOOTS + (255,))
 for y in range(min(ABACUS_MAX_Y, im.height)):
   for x in range(im.width):
     p = im.getpixel((x, y))
