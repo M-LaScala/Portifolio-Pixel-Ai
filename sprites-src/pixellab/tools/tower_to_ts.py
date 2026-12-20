@@ -4,13 +4,13 @@ The drawing faces right; the west tower is mirrored in layout.ts so both face ou
 import colorsys, re
 from PIL import Image
 
-SRC = 'sprites-src/pixellab/raw/props/tower.png'
+SRC = 'sprites-src/pixellab/raw/props/tower-tall/try3.png'
 TS = 'src/app/game/sprites/library/village.sprites.ts'
 KEYS = 'ABCDEFGHIJKLMNPQRSTUVWXYZabcdefghijklmnpqrstuvwxyz0123456789'   # no 'o'
 
 im = Image.open(SRC).convert('RGBA')
 im = im.crop(im.getbbox())
-WINDOW = (14, 20, 26, 32)                      # the lookout cabin, where the lit window is
+WINDOW = (12, 36, 30, 58)                      # the lookout cabin: gable window and side window
 def lit(c):
   h, s, v = colorsys.rgb_to_hsv(*(x / 255 for x in c))
   return 25 <= h * 360 <= 65 and s > 0.3 and v > 0.75
