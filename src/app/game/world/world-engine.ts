@@ -224,6 +224,15 @@ export class WorldEngine {
   /** Screen x of the campfire this frame (NaN when it is off screen), for the rim light on characters. */
   private fireX = NaN;
   private glows: GlowDraw[] = [];
+  /**
+   * Every sprite drawn this frame, with how many glows existed before it: a lit window is drawn after
+   * its whole layer (it stays bright in the dark), so whatever was drawn later in front of it (the
+   * quest board before the guild's windows) has to cut its glow.
+   */
+  private occluders: { ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement; x: number; y: number; w: number; h: number; flip: boolean; after: number }[] = [];
+  /** The layer each glow was drawn on, by glow index. */
+  private glowLayers: CanvasRenderingContext2D[] = [];
+  private readonly glowCut = canvas2d();
 
   // Loop / input
   private raf = 0;
@@ -755,6 +764,8 @@ export class WorldEngine {
     this.hits = [];
     this.lights = [];
     this.glows = [];
+    this.occluders = [];
+    this.glowLayers = [];
     this.fireX = NaN;
 
     // 1. Sky + clouds
@@ -1039,9 +1050,31 @@ export class WorldEngine {
     for (let i = from; i < to; i++) {
       const g = this.glows[i];
       ctx.globalAlpha = Math.min(1, m.darkness * 1.3 * g.power);
-      blit(ctx, g.canvas, g.x, g.y, g.w, g.flip);
+      blit(ctx, this.cutGlow(i, g), g.x, g.y, g.w, false);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** The glow with whatever was drawn after it on its layer, in front of it, cut out (already mirrored). */
+  private cutGlow(i: number, g: GlowDraw): HTMLCanvasElement {
+    const layer = this.glowLayers[i];
+    const h = g.canvas.height;
+    const over = this.occluders.filter(
+      (o) => o.after > i && o.ctx === layer && o.x < g.x + g.w && o.x + o.w > g.x && o.y < g.y + h && o.y + o.h > g.y
+    );
+    const [c, cut] = this.glowCut;
+    if (c.width !== g.w || c.height !== h) {
+      c.width = g.w;
+      c.height = h;
+      cut.imageSmoothingEnabled = false;
+    } else cut.clearRect(0, 0, g.w, h);
+    blit(cut, g.canvas, 0, 0, g.w, g.flip);
+    if (over.length) {
+      cut.globalCompositeOperation = 'destination-out';
+      for (const o of over) blit(cut, o.canvas, o.x - g.x, o.y - g.y, o.w, o.flip);
+      cut.globalCompositeOperation = 'source-over';
+    }
+    return c;
   }
 
   /**
@@ -1172,8 +1205,12 @@ export class WorldEngine {
     }
     if (opts.sway) swayBlit(ctx, s.frames[f], sx, sy, s.w, s.h, flip, opts.sway);
     else blit(ctx, s.frames[f], sx, sy, s.w, flip);
+    this.occluders.push({ ctx, canvas: s.frames[f], x: sx, y: sy, w: s.w, h: s.h, flip, after: this.glows.length });
     const glow = s.glow[f];
-    if (glow) this.glows.push({ canvas: glow, x: sx, y: sy, w: s.w, flip, power: opts.glow ?? 1 });
+    if (glow) {
+      this.glows.push({ canvas: glow, x: sx, y: sy, w: s.w, flip, power: opts.glow ?? 1 });
+      this.glowLayers[this.glows.length - 1] = ctx;
+    }
     if (opts.hit) this.hits.push({ ...opts.hit, x: sx, y: sy, w: s.w, h: s.h, img: s.images[f], flip });
     return { x: sx, y: sy, w: s.w, h: s.h, s };
   }
