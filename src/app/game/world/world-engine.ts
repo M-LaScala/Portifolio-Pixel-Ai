@@ -795,16 +795,25 @@ export class WorldEngine {
     this.drawScenery(layerCtx, 'back', camX, groundY);
     this.haze(layerCtx, m.haze, 0.07 * hazeAmount);
     w.drawImage(layerCtx.canvas, 0, 0);
+    if (liftSnow) this.cutSnowLift(layerCtx);
     const ground = this.sprites.get(ART.sky.ground, this.season).frames[0];
     const groundW = ground.width;
     const groundX = ((((GROUND_X0 - camX) % groundW) + groundW) % groundW) - groundW;
     for (let x = groundX; x < W; x += groundW) w.drawImage(ground, x, groundY - GROUND_LIP);
     this.drawSnowCover(w, camX, groundY);
     this.drawRiver(w, camX, groundY);
-    this.drawScenery(w, 'behind', camX, groundY);
-    this.drawVillagers(w, camX, groundY);
-    this.drawLandmarks(w, camX, groundY);
-    this.drawScenery(w, 'main', camX, groundY);
+    // Tall scenery (the watchtowers, big trees) reaches up in front of the peaks: it goes on its own
+    // buffer first so it can cut the snow lift, or it would be lit where it covers the snow.
+    const near = liftSnow ? this.mask : w;
+    if (liftSnow) near.clearRect(0, 0, W, H);
+    this.drawScenery(near, 'behind', camX, groundY);
+    this.drawVillagers(near, camX, groundY);
+    this.drawLandmarks(near, camX, groundY);
+    this.drawScenery(near, 'main', camX, groundY);
+    if (liftSnow) {
+      w.drawImage(near.canvas, 0, 0);
+      this.cutSnowLift(near);
+    }
     // The campfire's smoke rises behind whoever stands by the fire.
     this.particles.draw(w, camX, groundY, false, true);
     const worldGlows = this.glows.length;
@@ -819,6 +828,10 @@ export class WorldEngine {
     const front = this.dissolve;
     front.clearRect(0, 0, W, H);
     this.drawScenery(front, 'front', camX, groundY);
+    if (liftSnow) {
+      this.cutSnowLift(actors);
+      this.cutSnowLift(front);
+    }
     if (this.buildLightMap(m)) {
       if (liftSnow) this.liftSnowInLightMap(m);
       for (const layer of [w, actors, front]) this.applyLightMap(layer);
@@ -987,6 +1000,13 @@ export class WorldEngine {
     g.putImageData(img, 0, 0);
     this.snowMasks.set(tile, c);
     return c;
+  }
+
+  /** Removes from the snow lift whatever this layer covers, so only the uncovered snow is lifted. */
+  private cutSnowLift(layer: CanvasRenderingContext2D): void {
+    this.snowLift.globalCompositeOperation = 'destination-out';
+    this.snowLift.drawImage(layer.canvas, 0, 0);
+    this.snowLift.globalCompositeOperation = 'source-over';
   }
 
   /** Paints the visible mountain snow into the light map in a pale tint (rosy at dusk, lavender at night). */
