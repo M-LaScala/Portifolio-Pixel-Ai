@@ -86,6 +86,8 @@ const THING_REACH = 16;
 const CHEST_SINK = 8;
 /** Lantern light, and where the lights are found in each sprite (glow pixels, measured once). */
 const LANTERN_LIGHT: RGB = [255, 200, 120];
+/** Cool moonlight around the villagers and the cat at night, so they don't vanish into the dark. */
+const MOON_LIGHT: RGB = [150, 176, 232];
 const LIT_SPRITES = new Set<string>([ART.props.tower, ART.props.guild, ART.props.stall, ART.places.fishing]);
 /** What bends in the wind: the trees, the bushes and the flowers. */
 const SWAYS = new Set<string>([
@@ -832,6 +834,8 @@ export class WorldEngine {
     const actors = this.actors;
     actors.clearRect(0, 0, W, H);
     this.critters.draw(actors, this.drawSprite, camX, groundY, W, this.time, m, this.catHovered);
+    // The black cat, in a little moonlight (it was a hole in the dark at night).
+    this.lights.push({ x: loopScreenX(this.critters.catX, camX, W), y: groundY - 6, r: 14, color: MOON_LIGHT, power: 0.55 });
     this.npcTop = this.drawCharacter(actors, this.npc.body, camX, groundY);
     if (!this.inside) this.drawCharacter(actors, this.hero, camX, groundY);
     if (this.fishing) this.fishing.drawWorld(actors, this.fishingView(camX, groundY));
@@ -1287,7 +1291,7 @@ export class WorldEngine {
         outline: this.hoverHit?.kind === 'tree' && this.hoverHit.index === index
       });
       if (item.inGround) this.groundOver(ctx, box.x, box.x + box.w, box.y + box.h, camX, groundY);
-      if (LIT_SPRITES.has(item.sprite)) this.lanternLights(box, frame, item.flip);
+      if (LIT_SPRITES.has(item.sprite)) this.lanternLights(box, frame, item.flip, item.sprite === ART.props.guild);
       if (item.sprite === ART.props.lamp && box.x < this.W && box.x + box.w > 0) {
         this.lights.push({ x: box.x + 5, y: box.y + 7, r: 46, color: LAMP_LIGHT, power: this.mood.darkness > 0.25 ? 0.85 : 0 });
       }
@@ -1466,8 +1470,11 @@ export class WorldEngine {
     return chest.h - CHEST_SINK;
   }
 
-  /** Lights at the glowing pixels (lanterns, lit windows) of a lit sprite, at night. */
-  private lanternLights(box: SpriteBox, frame: number, flip = false): void {
+  /**
+   * Lights at the glowing pixels (lanterns, lit windows) of a lit sprite, at night. `small`: lights
+   * that stay at the windows (the guild's pale facade, lit by every window, glowed like a floodlit wall).
+   */
+  private lanternLights(box: SpriteBox, frame: number, flip = false, small = false): void {
     if (this.mood.darkness < 0.25 || box.x > this.W || box.x + box.w < 0) return;
     const s = box.s;
     const f = ((frame % s.frames.length) + s.frames.length) % s.frames.length;
@@ -1493,7 +1500,7 @@ export class WorldEngine {
     for (const spot of spots) {
       // A mirrored sprite has its lights on the other side.
       const x = flip ? box.x + box.w - 1 - spot.x : box.x + spot.x;
-      this.lights.push({ x, y: box.y + spot.y, r: 30, color: LANTERN_LIGHT, power: 0.7, from: this.occluders.length });
+      this.lights.push({ x, y: box.y + spot.y, r: small ? 16 : 30, color: LANTERN_LIGHT, power: small ? 0.45 : 0.7, from: this.occluders.length });
     }
   }
 
@@ -1505,8 +1512,14 @@ export class WorldEngine {
       // In the rain the dev holds the hero's umbrella (his own frame); the vendor has his awning and
       // the guard holds his spear.
       const sprite = rain && v.id === 'dev' ? ART.characters.devRain : v.sprite;
-      this.sprite(ctx, sprite, this.villagerFrame(i), v.x, 0, camX, groundY, { flip, hit: { kind: 'villager', villager: v.id } });
+      const box = this.sprite(ctx, sprite, this.villagerFrame(i), v.x, 0, camX, groundY, { flip, hit: { kind: 'villager', villager: v.id } });
       if (v.id === 'vendor') this.sprite(ctx, ART.props.stall, 1, STALL_X, 0, camX, groundY);
+      // At night a soft light keeps each villager readable: the vendor's face in his stall lantern's
+      // warmth, the others in moonlight.
+      if (box.x < this.W && box.x + box.w > 0) {
+        const vendor = v.id === 'vendor';
+        this.lights.push({ x: box.x + box.w / 2, y: box.y + 10, r: 20, color: vendor ? LANTERN_LIGHT : MOON_LIGHT, power: vendor ? 0.6 : 0.5 });
+      }
     });
   }
 

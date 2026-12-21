@@ -2,6 +2,7 @@ import { css, hex, mix, multiply } from '../engine/color';
 import { hash2 } from '../engine/random';
 import { canvas2d } from './draw';
 import { loopScreenX } from './layout';
+import { GROUND_DEPTH } from './terrain';
 import type { Mood } from './mood';
 
 interface Ripple {
@@ -90,9 +91,18 @@ export class Lake {
     }
     ctx.globalAlpha = 1;
 
-    // Shoreline highlight
-    ctx.fillStyle = css(mix(m.skyLow, [255, 255, 255], 0.4));
-    ctx.globalAlpha = 0.35;
+    // The bank's own reflection, right under the shore, is pushed darker and bluer than the bank: at the
+    // same value they read as two banks stacked before the water. It fades out over its last rows.
+    const bank = Math.round(GROUND_DEPTH / Math.max(0.3, squash));
+    ctx.fillStyle = css(multiply(hex('#1c3048'), m.ambient));
+    for (let i = 0; i < bank + 4 && i < depth; i++) {
+      ctx.globalAlpha = 0.42 * Math.min(1, (bank + 4 - i) / 6);
+      ctx.fillRect(0, waterTop + i, W, 1);
+    }
+
+    // Shoreline highlight: a line of light where the water meets the bank
+    ctx.fillStyle = css(mix(m.skyLow, [255, 255, 255], 0.5));
+    ctx.globalAlpha = 0.55;
     ctx.fillRect(0, waterTop, W, 1);
 
     if (frozen) {

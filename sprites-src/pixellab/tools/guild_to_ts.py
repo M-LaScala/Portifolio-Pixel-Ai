@@ -1,6 +1,8 @@
 """PixelLab guild house -> GUILD in src/app/game/sprites/library/village.sprites.ts.
 Drawn from scratch for the platformer view (flat front, not 3D). The art came with blue glass:
-the glass of each window is repainted warm and marked to glow at night (the banner stays blue)."""
+the glass of each window is repainted warm and marked to glow at night (the banner stays blue); the
+cream plaster is toned down. Its winter variant comes from winter_to_ts.py: run that one after this."""
+import colorsys
 from PIL import Image
 
 SRC = 'sprites-src/pixellab/raw/props/guild/try1.png'
@@ -22,6 +24,16 @@ for x0, y0, x1, y1 in WINDOWS:
 alpha = im.getchannel('A')
 q = im.convert('RGB').quantize(56, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
 im = q.convert('RGBA'); im.putalpha(alpha)
+# The cream plaster was much lighter than everything else in the village, and at dusk and night it
+# glowed like a floodlit wall: it is taken one step down in value.
+PLASTER = 0.86
+for y in range(im.height):
+  for x in range(im.width):
+    p = im.getpixel((x, y))
+    if not p[3] or (x, y) in glow: continue
+    h, s_, v = colorsys.rgb_to_hsv(*[c / 255 for c in p[:3]])
+    if 0.06 <= h <= 0.16 and s_ < 0.42 and v > 0.78:
+      im.putpixel((x, y), tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h, s_, v * PLASTER)) + (255,))
 
 pal, rows = {}, []
 for y in range(im.height):
