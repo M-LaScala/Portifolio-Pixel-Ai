@@ -274,11 +274,14 @@ export class WeatherSystem {
     ctx.globalAlpha = 1;
   }
 
-  drawSnow(ctx: CanvasRenderingContext2D): void {
+  drawSnow(ctx: CanvasRenderingContext2D, groundY: number, h: number): void {
     if (!this.flakes.length) return;
     ctx.fillStyle = '#ffffff';
     for (const f of this.flakes) {
-      ctx.globalAlpha = f.size > 1 ? 0.95 : 0.7;
+      // A flake ends on the ground or out on the lake, where it melts away instead of sinking in.
+      const floor = groundY + 4 + (f.phase % 1) * (h - groundY);
+      const melt = Math.min(1, Math.max(0, (floor - f.y) / 8));
+      ctx.globalAlpha = (f.size > 1 ? 0.95 : 0.7) * melt;
       ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
     }
     ctx.globalAlpha = 1;
@@ -328,7 +331,8 @@ export class WeatherSystem {
     // dithered, so the mist has stepped edges instead of a smooth gradient.
     const bands = [
       { y: groundY - 44, speed: 3, parallax: 0.4, alpha: 0.5 },
-      { y: groundY - 4, speed: -5, parallax: 1, alpha: 0.62 }
+      // Low around the feet: the characters stay readable through it.
+      { y: groundY + 4, speed: -5, parallax: 1, alpha: 0.5 }
     ];
     bands.forEach((band, i) => {
       const tile = this.fogTinted[i];
@@ -359,23 +363,29 @@ export class WeatherSystem {
   }
 }
 
-/** A wispy, dithered fog band that tiles horizontally. */
+const BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map((r) => r.map((v) => (v + 0.5) / 16));
+
+/**
+ * A wispy, dithered fog band that tiles horizontally: thickest in the middle, thinning over many rows
+ * to nothing, and rising and falling along its length so it never reads as a straight stripe.
+ */
 function fogTile(seed: number): HTMLCanvasElement {
   const W = 320;
-  const H = 34;
+  const H = 56;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#e6ecf2';
   for (let x = 0; x < W; x++) {
-    const thickness = periodicFbm(x, W, 70, 3, seed) * H * 0.9;
+    const thickness = (0.35 + periodicFbm(x, W, 70, 3, seed) * 0.65) * H * 0.9;
+    const middle = H / 2 + (periodicFbm(x, W, 110, 2, seed + 41) - 0.5) * H * 0.35;
     for (let y = 0; y < H; y++) {
-      const d = Math.abs(y - H / 2) / Math.max(1, thickness / 2);
+      const d = Math.abs(y - middle) / Math.max(1, thickness / 2);
       if (d > 1) continue;
-      const level = 1 - d;
-      const threshold = ((x * 7 + y * 13) % 16) / 16;
-      if (level * 1.4 > threshold) ctx.fillRect(x, y, 1, 1);
+      // Dense only near the middle; the edges are a long, sparse fade.
+      const level = (1 - d) ** 1.6;
+      if (level * 1.2 > BAYER4[y % 4][x % 4]) ctx.fillRect(x, y, 1, 1);
     }
   }
   return canvas;

@@ -132,13 +132,14 @@ export function moodFor({ time, season, weather }: Atmosphere): Mood {
     hazeStrength: w.haze,
     bodyX: base.bodyX,
     bodyY: base.bodyY,
-    sun: base.sun * (1 - w.overcast * 0.85),
-    // Rain, snow, storms and fog hide the moon behind the clouds; a few clouds only dim it.
+    // Rain, snow, storms and fog hide the sun and the moon behind the clouds; a few clouds only dim them.
+    sun: w.overcast >= 0.55 ? 0 : base.sun * (1 - w.overcast * 0.85),
     moon: w.overcast >= 0.55 ? 0 : base.moon * (1 - w.overcast * 0.8),
     stars: w.overcast >= 0.55 ? 0 : base.stars * (1 - Math.min(1, w.cloudCover * 1.1)),
     cloudCover: w.cloudCover,
-    cloudTint: mix(hex(base.cloud), grey, w.overcast * 0.6),
-    cloudShade: mix(hex(base.cloudShade), scale(grey, 0.7), w.overcast * 0.6),
+    // Fair-weather clouds stay white; under a closed sky they turn to lead grey.
+    cloudTint: mix(hex(base.cloud), grey, Math.min(1, w.overcast * 1.2)),
+    cloudShade: mix(hex(base.cloudShade), scale(grey, 0.7), Math.min(1, w.overcast * 1.2)),
     rain: w.rain,
     snow: w.snow,
     wind: w.wind,

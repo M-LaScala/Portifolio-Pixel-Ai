@@ -780,7 +780,8 @@ export class WorldEngine {
     const w = this.world;
     w.clearRect(0, 0, W, H);
     // Each distant layer is hazed on its own buffer (aerial perspective), then stacked.
-    const hazeAmount = 0.5 + m.hazeStrength;
+    // Fog thickens the haze with distance: the far ridges fade into it, the near layers much less.
+    const hazeAmount = 0.5 + m.hazeStrength + m.fog * 0.9;
     const layerCtx = this.dissolve;
     // Winter dusk and night darken the whole scene, which would turn the snowy peak into brown
     // rock: record where the snow shows (nearer layers cut it out) and lift it in the light map.
@@ -874,7 +875,7 @@ export class WorldEngine {
 
     // 5. Weather, fog, flashes
     this.weather.drawRain(ctx, this.windMood);
-    this.weather.drawSnow(ctx);
+    this.weather.drawSnow(ctx, groundY, H);
     this.weather.drawWind(ctx);
     this.weather.drawFog(ctx, m, W, groundY, this.time, camX);
     if (this.sky.flashLevel > 0) {
@@ -959,12 +960,15 @@ export class WorldEngine {
       ctx.globalAlpha = Math.min(1, 0.55 + m.cloudCover * 0.5);
       ctx.drawImage(cloud, Math.round(x), y);
     }
-    // Overcast: a heavy ceiling of cloud at the top of the sky
+    // Overcast: a heavy ceiling of cloud across the top of the sky, two rows deep
     if (m.cloudCover > 0.75) {
-      ctx.globalAlpha = (m.cloudCover - 0.75) * 3;
       const ceiling = this.cloudTinted[0];
-      for (let x = -((Math.round(drift * 0.5) % 60) + 60); x < this.W; x += 40) {
-        ctx.drawImage(ceiling, x, -14 + (x % 3));
+      for (const [row, alpha] of [[-14, 1], [-2, 0.6]] as const) {
+        ctx.globalAlpha = Math.min(1, (m.cloudCover - 0.75) * 4.5) * alpha;
+        const shift = row === -2 ? 20 : 0;
+        for (let x = -((Math.round(drift * 0.5) % 60) + 60) - shift; x < this.W; x += 40) {
+          ctx.drawImage(ceiling, x, row + (x % 3));
+        }
       }
     }
     ctx.globalAlpha = 1;
