@@ -14,6 +14,9 @@ const CAT_SHELTER = 518;
 /** Sprite frames: 0-1 walk, 2 sit, 3 lie, 4 lick a paw, 5 stretch. */
 type CatPose = 'walk' | 'sit' | 'lie' | 'lick' | 'stretch';
 const CAT_FRAME: Record<Exclude<CatPose, 'walk'>, number> = { sit: 2, lie: 3, lick: 4, stretch: 5 };
+/** How far below the shoreline the fish jumps (lake px), and how high. */
+const FISH_DEPTH = 12;
+const FISH_ARC = 9;
 /** Seconds a fish takes to jump out of the lake and dive back in. */
 const FISH_JUMP = 0.9;
 
@@ -102,7 +105,7 @@ export class Critters {
       f.t += dt;
       if (f.t >= FISH_JUMP) {
         f.active = false;
-        w.ripple(f.x + f.dir * 12, 3, 12);
+        w.ripple(f.x + f.dir * 12, FISH_DEPTH, 12);
         w.splash();
       }
     } else if (w.mood.frozen < 0.5) {
@@ -252,7 +255,8 @@ export class Critters {
     if (!f.active) return;
     const t = f.t / FISH_JUMP;
     const x = Math.round(loopScreenX(f.x + f.dir * t * 12, camX, W));
-    const y = Math.round(waterTop - Math.sin(t * Math.PI) * 14 - 2);
+    // Out in the lake, not at its edge: a jump from the shoreline rose over the bank's dirt.
+    const y = Math.round(waterTop + FISH_DEPTH - Math.sin(t * Math.PI) * FISH_ARC);
     blit(ctx, sprite.frames[0], x - (sprite.w >> 1), y - (sprite.h >> 1), sprite.w, f.dir < 0);
   }
 

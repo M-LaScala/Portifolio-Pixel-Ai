@@ -218,7 +218,9 @@ export function groundImage(tokens: SeasonTokens, season: Season): PixelImage {
       } else if (y < surface) {
         img.clear(x, y);
       } else if (y === surface) {
-        img.set(x, y, frozen ? '#e6f2fa' : tokens.water2);
+        // A soft surface line with a few glints: a bright full row read as loose shards between the legs.
+        const n = hash2(x, y, 79);
+        img.set(x, y, frozen ? (n < 0.25 ? '#e6f2fa' : '#cfe4f0') : n < 0.18 ? tokens.water2 : tokens.water1);
       } else {
         const n = hash2(x, y, 79);
         img.set(x, y, frozen ? (n < 0.2 ? '#cfe4f0' : tokens.water2) : n < 0.08 ? tokens.water2 : n < 0.5 ? tokens.water1 : tokens.water0);

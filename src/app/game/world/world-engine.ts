@@ -1550,7 +1550,7 @@ export class WorldEngine {
       const speed = 10 + (i % 4) * 4;
       const x = x0 + 2 + ((i * 37 + this.time * speed) % width);
       const y = top + ((i * 5) % depth);
-      ctx.globalAlpha = 0.35 + (i % 3) * 0.15;
+      ctx.globalAlpha = 0.2 + (i % 3) * 0.08;
       ctx.fillRect(Math.round(x), y, i % 2 ? 3 : 2, 1);
     }
     ctx.globalAlpha = 1;
@@ -1690,7 +1690,8 @@ export class WorldEngine {
 
   private rainSplash(x: number, water: boolean): void {
     if (water) {
-      if (this.mood.frozen < 0.5 && this.lake.rippleCount < 40) this.lake.ripple(x, 2 + Math.random() * 30, 4);
+      // Rings big enough to read at the lake's scale (4 px ones were lost in the wobble).
+      if (this.mood.frozen < 0.5 && this.lake.rippleCount < 70) this.lake.ripple(x, 2 + Math.random() * 30, 7 + Math.random() * 3);
       return;
     }
     this.particles.emit({ x, y: -1, vx: (Math.random() - 0.5) * 16, vy: -14, gravity: 120, life: 0.22, color: '#c8d8f0' });

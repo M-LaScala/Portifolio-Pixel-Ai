@@ -1,11 +1,12 @@
 """PixelLab fishing bridge -> BRIDGE in src/app/game/sprites/library/village.sprites.ts.
 An edit of the old bridge (raw/props/bridge/old-norod.png), so it keeps its size and its deck on
-row 37 (the sprite's anchor). Frame 0 has the rod leaning on the railing, copied from the old
-frame 0; frame 1 is without it (the hero holds the rod). The lanterns glow at night."""
-import colorsys, re
+row 37 (the sprite's anchor). Frame 0 has the rod leaning on the railing (raw/props/bridge/old-rod.png,
+its line cut short); frame 1 is without it (the hero holds the rod). The lanterns glow at night."""
+import colorsys
 from PIL import Image
 
 SRC = 'sprites-src/pixellab/raw/props/bridge/edit1.png'
+ROD = 'sprites-src/pixellab/raw/props/bridge/old-rod.png'
 TS = 'src/app/game/sprites/library/village.sprites.ts'
 KEYS = 'ABCDEFGHIJKLMNPQRSTUVWXYZabcdefghijklmnpqrstuvwxyz0123456789'   # no 'o'
 LANTERNS = [(10, 10, 13, 14), (119, 10, 121, 14)]
@@ -13,16 +14,17 @@ LANTERNS = [(10, 10, 13, 14), (119, 10, 121, 14)]
 s = open(TS, encoding='utf8').read()
 a = s.index('/** Fishing bridge (east).')
 b = s.index('\n};', a) + 3
-old = s[a:b]
 
-# The rod: what the old frame 0 has and its frame 1 does not, in the old colours.
-TOKENS = {'@stone0': '#3a3848', '@wood3': '#c4904e', '@outline': '#2a1d1a', '@roof2': '#bf5a3a',
-          '@dirt1': '#5e3c24', '@wood0': '#45291a', '@wood2': '#9a6436', '@wood1': '#6e4426'}
-head = old[:old.index('frames')]
-oldpal = {k: TOKENS.get(v, v) for k, v in re.findall(r"\n\s+(\w): (?:\{ color: )?'([#@]\w+)'", head)}
-parts = old.split('`')
-f0, f1 = ([r.strip() for r in parts[i].strip().split('\n')] for i in (1, 3))
-rod = {(x, y): oldpal[c] for y, (r0, r1) in enumerate(zip(f0, f1)) for x, (c, d) in enumerate(zip(r0, r1)) if c != d and c in oldpal}
+# The rod leaning on the railing: the old bridge's frame 0 minus its frame 1, saved once as
+# raw/props/bridge/old-rod.png. Its line hung from the tip through the deck down into the river and
+# read as a stray thread left behind, so it is cut short above the railing with the float dangling.
+OUTLINE, FLOAT = '#2a1d1a', '#bf5a3a'
+LINE_X, FLOAT_Y = (79, 80), 26
+rod_im = Image.open(ROD).convert('RGBA')
+rod = {(x, y): '#%02x%02x%02x' % rod_im.getpixel((x, y))[:3]
+       for y in range(rod_im.height) for x in range(rod_im.width)
+       if rod_im.getpixel((x, y))[3] >= 128 and not (x in LINE_X and y >= FLOAT_Y)}
+rod.update({(78, FLOAT_Y): OUTLINE, (79, FLOAT_Y): FLOAT, (80, FLOAT_Y): OUTLINE, (79, FLOAT_Y + 1): OUTLINE})
 
 im = Image.open(SRC).convert('RGBA').crop((0, 0, 132, 58))
 alpha = im.getchannel('A')

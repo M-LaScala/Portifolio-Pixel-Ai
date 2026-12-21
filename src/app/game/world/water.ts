@@ -79,7 +79,8 @@ export class Lake {
     }
     // Tint and depth fade
     const tint = multiply(frozen ? hex('#d6e8f4') : m.water, m.ambient);
-    ctx.globalAlpha = frozen ? 0.5 : 0.34;
+    // Ice is matte: it only keeps a faint ghost of the scene, where open water mirrors it.
+    ctx.globalAlpha = frozen ? 0.74 : 0.34;
     ctx.fillStyle = css(tint);
     ctx.fillRect(0, waterTop, W, depth);
     for (let i = 0; i < 4; i++) {
