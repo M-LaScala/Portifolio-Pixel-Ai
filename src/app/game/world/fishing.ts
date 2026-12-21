@@ -18,6 +18,10 @@ export interface FishingState {
   /** First time this catch is in the notebook. */
   first?: boolean;
   reason?: LostReason;
+  /** Waiting: something is nibbling (a false alarm, the real bite is still to come). */
+  nibble?: boolean;
+  /** Ready: the line has already been cast before (so the button casts it again). */
+  again?: boolean;
 }
 
 export interface FishingHost {
@@ -27,6 +31,8 @@ export interface FishingHost {
   changed(state: FishingState): void;
   /** Something was landed: log it. Returns true the first time. */
   landed(id: CatchId): boolean;
+  /** Accessibility: a press starts pulling and the next one lets go (no holding), with longer to hook. */
+  toggleReel(): boolean;
 }
 
 /** Screen-space helpers the engine gives the game each frame. */
@@ -41,8 +47,15 @@ export interface FishingView {
 }
 
 const CAST_TIME = 0.55;
-const CAUGHT_TIME = 2.6;
-const LOST_TIME = 1.8;
+const CAUGHT_TIME = 3;
+/** A landed catch can be dismissed with a press after this. */
+const CAUGHT_LOCK = 1;
+/** What went wrong stays up this long; presses do nothing meanwhile (they used to cast again by mistake). */
+const LOST_TIME = 2;
+/** Presses right after getting ready or casting are leftovers of the previous one. */
+const SETTLE_TIME = 0.35;
+/** Seconds to react to a bite: the easiest catch, how much the hardest takes off, and the no-holding factor. */
+const BITE = { base: 1.9, hard: 0.6, assist: 2 };
 /** The float lands this far in front of the hero (world px). */
 const CAST_REACH = 22;
 /** Rod tip relative to the hero's feet, facing right. */
@@ -61,12 +74,16 @@ export class FishingGame {
   private hooked: CatchDef | null = null;
   private waitFor = 0;
   private biteWindow = 0;
-  private nextNibble = 0;
+  /** Times of the false nibbles still to come before the bite. */
+  private nibbles: number[] = [];
   private nibble = 0;
+  private nibbleSaid = 0;
+  private casts = 0;
   private dashIn = 0;
   private dash = 0;
   private dashLeft = 0;
   private reelTick = 0;
+  private splashIn = 0;
   private ripples: { age: number; size: number }[] = [];
 
   constructor(
@@ -83,15 +100,22 @@ export class FishingGame {
 
   /** E / Space / a press on the screen: `down` on press, false on release. */
   press(down: boolean): void {
+    const toggle = this.host.toggleReel();
+    if (toggle && this.phase === 'reel') {
+      if (down) this.holding = !this.holding;
+      return;
+    }
     this.holding = down;
     if (!down) return;
     switch (this.phase) {
       case 'ready':
+        if (this.casts && this.t < SETTLE_TIME) break;
+        this.casts++;
         this.to('cast');
         this.host.sfx('cast');
         break;
       case 'wait':
-        this.lose('early');
+        if (this.t >= SETTLE_TIME) this.lose('early');
         break;
       case 'bite':
         this.to('reel');
@@ -101,8 +125,7 @@ export class FishingGame {
         this.host.sfx('click');
         break;
       case 'caught':
-      case 'lost':
-        if (this.t > 0.5) this.to('ready');
+        if (this.t > CAUGHT_LOCK) this.to('ready');
         break;
     }
   }
@@ -120,27 +143,43 @@ export class FishingGame {
           const a = this.host.atmosphere();
           // Fish bite sooner in the rain and at dawn/dusk.
           const lively = (a.weather === 'rain' || a.weather === 'storm' ? 0.75 : 1) * (a.time === 'dawn' || a.time === 'dusk' ? 0.8 : 1);
-          this.waitFor = (1.6 + Math.random() * 3.8) * lively;
-          this.nextNibble = 0.6 + Math.random();
+          this.waitFor = (2.4 + Math.random() * 3) * lively;
+          // One or two false nibbles, spread over the wait: something always happens before the bite.
+          const count = this.waitFor > 3 ? 2 : 1;
+          this.nibbles = Array.from({ length: count }, (_, i) => (this.waitFor * (i + 0.7 + Math.random() * 0.4)) / (count + 0.7));
+          this.nibble = 0;
+          this.nibbleSaid = 0;
         }
         break;
       case 'wait':
-        this.nibble = Math.max(0, this.nibble - dt * 4);
-        if (this.t >= this.nextNibble && this.t < this.waitFor - 0.5) {
+        this.nibble = Math.max(0, this.nibble - dt * 3);
+        if (this.nibbles.length && this.t >= this.nibbles[0]) {
+          this.nibbles.shift();
           this.nibble = 1;
-          this.nextNibble = this.t + 0.7 + Math.random() * 1.4;
-          this.ripple(0.4);
+          this.nibbleSaid = 0.9;
+          this.ripple(0.5);
           this.host.sfx('nibble');
+          this.emit({ nibble: true });
+        } else if (this.nibbleSaid > 0) {
+          this.nibbleSaid -= dt;
+          if (this.nibbleSaid <= 0) this.emit();
         }
         if (this.t >= this.waitFor) {
           this.hooked = pickCatch(this.host.atmosphere(), Math.random());
-          this.biteWindow = 0.95 - DIFFICULTY[this.hooked.rarity] * 0.35;
+          this.biteWindow = (BITE.base - DIFFICULTY[this.hooked.rarity] * BITE.hard) * (this.host.toggleReel() ? BITE.assist : 1);
+          this.splashIn = 0;
           this.to('bite');
           this.ripple(1);
           this.host.sfx('bite');
         }
         break;
       case 'bite':
+        // The float keeps splashing for as long as the bite lasts.
+        this.splashIn -= dt;
+        if (this.splashIn <= 0) {
+          this.splashIn = 0.3;
+          this.ripple(1);
+        }
         if (this.t >= this.biteWindow) this.lose('missed');
         break;
       case 'reel':
@@ -217,7 +256,7 @@ export class FishingGame {
   }
 
   private emit(extra: Partial<FishingState> = {}): void {
-    this.host.changed({ phase: this.phase, ...extra });
+    this.host.changed({ phase: this.phase, again: this.casts > 0, ...extra });
   }
 
   private ripple(size: number): void {
@@ -253,7 +292,8 @@ export class FishingGame {
       by = Math.round(tip.y + (surface - tip.y) * k - Math.sin(k * Math.PI) * 14);
     } else if (out) {
       const bob = v.reduced ? 0 : Math.round(Math.sin(v.time * 2.4) * 0.6);
-      by = surface + bob + (this.phase === 'wait' ? Math.round(this.nibble) : this.phase === 'bite' ? 2 : 1);
+      by = surface + bob + (this.phase === 'wait' ? Math.round(this.nibble * 1.4) : this.phase === 'bite' ? 2 : 1);
+      if (this.phase === 'bite' && !v.reduced) bx = fx + Math.round(Math.sin(v.time * 34));
       if (this.phase === 'reel') bx = fx - Math.round(Math.sin(v.time * 9) * this.tension * 2);
     }
     if (this.phase === 'cast' || out) {
@@ -303,8 +343,10 @@ export class FishingGame {
     }
   }
 
-  /** The tension meter next to the hero while reeling (drawn on top, never darkened). */
+  /** Over the lake, never darkened: the fish below, the "!" of a bite, and the tension meter while reeling. */
   drawUi(ctx: CanvasRenderingContext2D, v: FishingView): void {
+    if (this.phase === 'wait' && !v.frozen) this.drawShadow(ctx, v);
+    if (this.phase === 'bite') this.drawBite(ctx, v);
     if (this.phase !== 'reel') return;
     const x = Math.round(v.sx(this.heroX)) - 16;
     const top = Math.round(v.groundY) - 40;
@@ -337,9 +379,54 @@ export class FishingGame {
     ctx.fillRect(x + 6, top + h - filled, 1, filled);
   }
 
-  /** The "!" over the hero's head when something bites. */
-  get biting(): boolean {
-    return this.phase === 'bite';
+  /** A fish's shadow circling under the float while the hero waits, closer and closer until it bites. */
+  private drawShadow(ctx: CanvasRenderingContext2D, v: FishingView): void {
+    const near = Math.min(1, this.t / this.waitFor);
+    const reach = 26 - near * 22;
+    const angle = v.reduced ? 0.6 : this.t * 1.5;
+    const x = Math.round(v.sx(this.floatX) + Math.cos(angle) * reach);
+    const y = Math.round(v.groundY) + 33 - Math.round(near * 15) + Math.round(Math.sin(angle) * 2);
+    const dir = Math.sin(angle) > 0 ? -1 : 1;
+    ctx.globalAlpha = 0.45 + near * 0.3;
+    ctx.fillStyle = '#0b1a2c';
+    ctx.fillRect(x - 4, y, 8, 1);
+    ctx.fillRect(x - 5, y + 1, 10, 1);
+    ctx.fillRect(x - 4, y + 2, 8, 1);
+    // Tail, behind the way it swims.
+    const tail = dir > 0 ? x - 8 : x + 5;
+    ctx.fillRect(tail, y, 2, 3);
+    ctx.fillRect(dir > 0 ? x - 6 : x + 5, y + 1, 1, 1);
+    ctx.globalAlpha = 1;
+  }
+
+  /** The bite: a big "!" balloon over the hero's head and drops flying off the float. */
+  private drawBite(ctx: CanvasRenderingContext2D, v: FishingView): void {
+    const w = 11;
+    const h = 15;
+    // It pops up in the first tenth of a second, then shakes.
+    const pop = v.reduced ? 1 : Math.min(1, this.t / 0.1);
+    const shake = v.reduced ? 0 : Math.round(Math.sin(v.time * 30));
+    const x = Math.round(v.sx(this.heroX)) - (w >> 1) + shake;
+    const y = Math.round(v.groundY) - 33 - Math.round(h * pop);
+    ctx.fillStyle = '#2a1d1a';
+    ctx.fillRect(x + 1, y, w - 2, h);
+    ctx.fillRect(x, y + 1, w, h - 2);
+    ctx.fillRect(x + 4, y + h, 3, 1);
+    ctx.fillRect(x + 5, y + h + 1, 1, 1);
+    ctx.fillStyle = '#fff6e0';
+    ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+    ctx.fillStyle = '#d8342c';
+    ctx.fillRect(x + 4, y + 3, 3, 6);
+    ctx.fillRect(x + 4, y + 10, 3, 2);
+
+    if (v.reduced) return;
+    const fx = Math.round(v.sx(this.floatX));
+    const surface = Math.round(v.groundY) + 10;
+    const k = (this.t % 0.45) / 0.45;
+    ctx.fillStyle = v.frozen ? '#ffffff' : '#e8f6ff';
+    for (const [dx, up] of [[-7, 7], [-3, 10], [4, 10], [8, 6]]) {
+      ctx.fillRect(fx + Math.round(dx * k), surface - Math.round(Math.sin(k * Math.PI) * up), 1, k < 0.6 ? 2 : 1);
+    }
   }
 }
 

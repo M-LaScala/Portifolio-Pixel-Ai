@@ -61,6 +61,8 @@ export interface EngineCallbacks {
   fishing(state: FishingState | null): void;
   /** Something was landed: log it in the notebook. Returns true the first time. */
   landed(id: CatchId): boolean;
+  /** Accessibility: reel with one press to pull and another to let go, instead of holding. */
+  toggleReel(): boolean;
 }
 
 export interface ViewInsets {
@@ -88,6 +90,9 @@ const CHEST_SINK = 8;
 const LANTERN_LIGHT: RGB = [255, 200, 120];
 /** Cool moonlight around the villagers and the cat at night, so they don't vanish into the dark. */
 const MOON_LIGHT: RGB = [150, 176, 232];
+/** After the rod is put away, taps on the world are ignored for this long (ms): a second click on
+    "Notebook" or "Leave" lands on the world, their panel being gone, and sent the hero walking off. */
+const QUIET_TIME = 500;
 const LIT_SPRITES = new Set<string>([ART.props.tower, ART.props.guild, ART.props.stall, ART.places.fishing]);
 /** What bends in the wind: the trees, the bushes and the flowers. */
 const SWAYS = new Set<string>([
@@ -189,6 +194,8 @@ export class WorldEngine {
   private nearbyThingId: Thing | null = null;
   /** The fishing game, while the hero holds the rod on the bridge. */
   private fishing: FishingGame | null = null;
+  /** Until then (performance.now()), taps do nothing: see QUIET_TIME. */
+  private quietUntil = 0;
   private fishOnArrival = false;
   private catHovered = false;
   /** Seconds to the next time a villager mutters something. */
@@ -874,7 +881,6 @@ export class WorldEngine {
     this.critters.drawFish(ctx, this.sprites.get(ART.critters.fish, this.season), camX, waterTop, W);
     if (this.fishing) {
       this.fishing.drawUi(ctx, this.fishingView(camX, groundY));
-      if (this.fishing.biting) this.marker(ctx, this.hero.x, 24, camX, groundY);
     }
 
     // 5. Weather, fog, flashes
@@ -1627,7 +1633,8 @@ export class WorldEngine {
    */
   private drawCharacter(ctx: CanvasRenderingContext2D, who: Hero, camX: number, groundY: number): number {
     const flip = who.facing < 0;
-    const rain = this.mood.rain > 0.3;
+    // Fishing takes the hand of the umbrella: it is put away while he holds the rod.
+    const rain = this.mood.rain > 0.3 && !(this.fishing && who === this.hero);
     const { sprite, frame, head, hands, holding } = who.frame(rain);
     const rig = who.rig;
     // Where the body will land (as this.sprite places it), so the umbrella can go behind it.
@@ -1763,7 +1770,8 @@ export class WorldEngine {
       atmosphere: () => this.atmosphere,
       sfx: (sfx) => this.callbacks.sfx(sfx),
       changed: (state) => this.callbacks.fishing(state),
-      landed: (id) => this.callbacks.landed(id)
+      landed: (id) => this.callbacks.landed(id),
+      toggleReel: () => this.callbacks.toggleReel()
     });
   }
 
@@ -1771,6 +1779,7 @@ export class WorldEngine {
   stopFishing(): void {
     if (!this.fishing) return;
     this.fishing = null;
+    this.quietUntil = performance.now() + QUIET_TIME;
     this.callbacks.fishing(null);
   }
 
@@ -1839,6 +1848,7 @@ export class WorldEngine {
   }
 
   private onTap(e: PointerEvent): void {
+    if (performance.now() < this.quietUntil) return;
     const { x, y } = this.toWorld(e);
     const camX = Math.round(this.camX);
     const groundY = Math.round(this.groundY);

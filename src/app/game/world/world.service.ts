@@ -13,6 +13,7 @@ import { Thing, ViewInsets, WorldEngine } from './world-engine';
 import { FishingState } from './fishing';
 
 const MOTION_KEY = 'reduced-motion';
+const TOGGLE_REEL_KEY = 'toggle-reel';
 const TALKED_KEY = 'talked';
 const EXPLORED_KEY = 'explored';
 const DUG_KEY = 'chest-dug';
@@ -68,6 +69,10 @@ export class WorldService {
   });
   /** The fishing game at the bridge (null when the hero is not holding the rod). */
   readonly fishing = signal<FishingState | null>(null);
+  /** Accessibility: in the fishing game, one press pulls and another lets go (no holding). */
+  readonly toggleReel = signal(localStore.get(TOGGLE_REEL_KEY) === 'on');
+  /** The notebook was opened with the rod in hand: closing it takes the rod again. */
+  private backToRod = false;
   /** A conversation with Matheus is open (the dialogue box on the home screen). */
   readonly talking = signal(false);
   /** The place the hotbar marks as "here". Closing a window goes back to "/" with the hero left where
@@ -100,6 +105,8 @@ export class WorldService {
       // Any page puts the fishing rod away.
       if (id !== 'home') this.engine?.stopFishing();
       if (!stay) this.travel(id, first);
+      if (id === 'home' && stay && this.backToRod && this.nearby() === 'fishing') this.engine?.fish();
+      if (id !== 'fishing') this.backToRod = false;
       if (id !== 'home') this.endTalk();
       // Arriving at the fire starts a chat; on page load only the session's first visit does.
       else if (!stay && (!first || !this.talked)) this.openTalk();
@@ -177,10 +184,13 @@ export class WorldService {
           sessionStore.set(DUG_KEY, '1');
         },
         fishing: (state) => {
+          // Taking the rod: get the notebook's page ready, so its button answers at once.
+          if (state && !this.fishing()) void import('../../pages/fishing/fishing').catch(() => undefined);
           this.fishing.set(state);
           if (state) this.visit('fishing');
         },
-        landed: (id) => this.notebook.record(id)
+        landed: (id) => this.notebook.record(id),
+        toggleReel: () => this.toggleReel()
       },
       this.atmosphere.current()
     );
@@ -232,6 +242,11 @@ export class WorldService {
     localStore.set(MOTION_KEY, reduced ? 'on' : 'off');
   }
 
+  setToggleReel(on: boolean): void {
+    this.toggleReel.set(on);
+    localStore.set(TOGGLE_REEL_KEY, on ? 'on' : 'off');
+  }
+
   goTo(id: LocationId): void {
     // The bridge is played in the world: walk there and take the rod (the notebook is its page).
     if (id === 'fishing') {
@@ -265,9 +280,10 @@ export class WorldService {
     this.engine?.stopFishing();
   }
 
-  /** Opens the fishing notebook (the bridge's page), leaving the hero on the bridge. */
+  /** Opens the fishing notebook (the bridge's page), leaving the hero on the bridge (see `backToRod`). */
   openNotebook(): void {
     this.audio.play('click');
+    this.backToRod = !!this.fishing();
     void this.router.navigateByUrl('/' + LOCATIONS.fishing.route, { state: STAY });
   }
 
@@ -295,6 +311,7 @@ export class WorldService {
   /** Talk to Matheus wherever he is (his speech balloon). The hero stays where they are. */
   talk(): void {
     this.audio.play('click');
+    this.backToRod = false;
     if (this.location() === 'home') {
       this.openTalk();
       return;

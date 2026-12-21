@@ -70,6 +70,8 @@ export const pt = {
     },
     access: 'Acessibilidade',
     motion: 'Movimento reduzido',
+    toggleReel: 'Pescar sem segurar o botão',
+    toggleReelHint: 'Um toque puxa a linha e outro solta. Também dá mais tempo para fisgar.',
     motionHint: 'Menos animação, câmera sem deslizar e viagens instantâneas. Segue a configuração do seu sistema até você mudar aqui.',
     spritesLead: 'Todo o visual do jogo é desenhado em código, pixel a pixel: são {{n}} sprites. Veja cada uma em todas as estações, com zoom, e exporte em PNG.'
   },
@@ -130,11 +132,12 @@ export const pt = {
       'Olá, viajante! Eu sou o {{firstName}}, desenvolvedor back-end especializado em C#/.NET, APIs REST e Oracle PL/SQL.',
       'O almanaque de hoje marca {{forecast}}. Volte outro dia: o mundo muda a cada visita.',
       'A casa guarda minha ficha, a estátua da praça conta minha jornada e o quadro de missões mostra meus projetos.',
-      'E o baú... bem, o baú guarda meu currículo. Se quiser falar comigo, a caixa de correio fica no portão da casa.'
+      'E o baú... bem, o baú guarda meu currículo. Se quiser falar comigo, a caixa de correio fica no portão da casa.',
+      'Ah, e se sobrar um tempinho, tem uma ponte de pesca no fim da vila. Dizem que há 16 coisas para tirar da água.'
     ],
     dialogueNext: 'Próxima fala',
     lostHint: 'Se estiver perdido, utilize a navegação abaixo para se guiar.',
-    dialogueAgain: 'De volta, viajante? Escolha um caminho: minha jornada, meus projetos ou meu currículo.',
+    dialogueAgain: 'De volta, viajante? Escolha um caminho: minha jornada, meus projetos, meu currículo... ou uma pescaria na ponte.',
     talk: 'Conversar com o {{firstName}}',
     closeDialogue: 'Encerrar conversa',
     stats: {
@@ -262,18 +265,25 @@ export const pt = {
     size: '{{n}} KB · PDF'
   },
   fishing: {
-    intro: 'Tudo o que já saiu do rio fica registrado aqui. Cada estação, hora e clima traz peixes diferentes.',
+    intro: 'Tudo o que já saiu do lago fica registrado aqui. Cada estação, hora e clima traz peixes diferentes.',
     progress: '{{n}} de {{total}} registrados',
     unknown: '???',
     count: 'Pescado {{n}}×',
     anytime: 'Qualquer época',
     daytime: 'De dia',
     go: 'Ir pescar',
+    now: 'Agora: {{forecast}}.',
+    almanacHint: 'Falta algum? Mude a estação, a hora e o clima no Almanaque.',
+    almanac: 'Abrir o Almanaque',
+    bitesNow: 'Morde agora',
     hud: {
       cast: 'Lançar a linha',
+      again: 'Lançar de novo',
       wait: 'Espere a boia afundar…',
+      nibble: 'Só beliscou… espere!',
       bite: 'Fisgou! Aperte agora!',
       reel: 'Segure para puxar · solte se a linha esticar',
+      reelToggle: 'Aperte para puxar · aperte de novo para soltar',
       caught: 'Você pescou: {{name}}!',
       new: 'Novo no caderno!',
       early: 'Cedo demais! O peixe fugiu.',
@@ -282,8 +292,9 @@ export const pt = {
       slack: 'A linha afrouxou e ele fugiu.',
       notebook: 'Caderno',
       leave: 'Sair',
-      touch: 'Toque e segure a tela',
-      walk: 'A/D para sair'
+      space: 'Espaço',
+      click: 'ou clique na tela',
+      touch: 'Toque na tela'
     },
     items: {
       lambari: { name: 'Lambari', note: 'Pequeno e agitado: belisca a isca o tempo todo.' },
@@ -301,7 +312,7 @@ export const pt = {
       boot: { name: 'Bota velha', note: 'Deprecated, mas ainda em produção.' },
       keyboard: { name: 'Teclado sem Esc', note: 'Explica por que ninguém consegue sair do Vim.' },
       duck: { name: 'Pato de borracha', note: 'Ouviu todos os seus bugs sem julgar.' },
-      'river-king': { name: 'Rei do Rio', note: 'Dizem que só aparece à noite, ainda mais nas tempestades.' }
+      'river-king': { name: 'Rei do Lago', note: 'Dizem que só aparece à noite, ainda mais nas tempestades.' }
     }
   },
   villagers: {
@@ -367,7 +378,7 @@ export const pt = {
       konami: { title: 'Código secreto', desc: '↑ ↑ ↓ ↓ ← → ← → B A' },
       'first-catch': { title: 'Primeira fisgada', desc: 'Pesque algo na ponte.' },
       angler: { title: 'Pescador dedicado', desc: 'Pesque 10 vezes.' },
-      'river-legend': { title: 'Lenda do rio', desc: 'Pesque o Rei do Rio.' },
+      'river-legend': { title: 'Lenda do lago', desc: 'Pesque o Rei do Lago.' },
       'full-notebook': { title: 'Caderno completo', desc: 'Registre tudo no caderno de pesca.' }
     }
   },

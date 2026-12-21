@@ -26,6 +26,13 @@
         <span class="dialogue__next" aria-hidden="true">▼</span>
       }
     </button>
+    @if (isLast()) {
+      <!-- The bridge is not in the hotbar and is a long walk: a shortcut for who wants it. -->
+      <button type="button" class="px-btn px-btn--sm dialogue__fish" (click)="world.fish()">
+        <app-icon name="rod" [scale]="2" />
+        {{ 'fishing.go' | t }}
+      </button>
+    }
     <p class="dialogue__hint">
       <span class="dialogue__hint-arrow" aria-hidden="true">▼</span>
       {{ 'home.lostHint' | t }}

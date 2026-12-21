@@ -67,6 +67,8 @@ export const en: Dictionary = {
     },
     access: 'Accessibility',
     motion: 'Reduced motion',
+    toggleReel: 'Fish without holding the button',
+    toggleReelHint: 'One press pulls the line and another lets go. You also get longer to hook the fish.',
     motionHint: 'Less animation, a camera that does not glide and instant travel. Follows your system setting until you change it here.',
     spritesLead: 'Every visual in the game is drawn in code, pixel by pixel: {{n}} sprites in all. See each one in every season, zoom in and export it as PNG.'
   },
@@ -126,11 +128,12 @@ export const en: Dictionary = {
       "Hi, traveler! I'm {{firstName}}, a back-end developer specialized in C#/.NET, REST APIs and Oracle PL/SQL.",
       "Today's almanac says {{forecast}}. Come back another day: the world changes on every visit.",
       'The house holds my character sheet, the statue in the square tells my journey and the quest board shows my projects.',
-      'And the chest... well, the chest holds my resume. If you want to reach me, the mailbox is by the garden gate.'
+      'And the chest... well, the chest holds my resume. If you want to reach me, the mailbox is by the garden gate.',
+      'Oh, and if you have a minute to spare, there is a fishing bridge at the end of the village. They say there are 16 things to pull out of the water.'
     ],
     dialogueNext: 'Next line',
     lostHint: 'If you get lost, use the navigation below to find your way.',
-    dialogueAgain: 'Back again, traveler? Pick a path: my journey, my projects or my resume.',
+    dialogueAgain: 'Back again, traveler? Pick a path: my journey, my projects, my resume... or some fishing at the bridge.',
     talk: 'Talk to {{firstName}}',
     closeDialogue: 'End conversation',
     stats: {
@@ -258,18 +261,25 @@ export const en: Dictionary = {
     size: '{{n}} KB · PDF'
   },
   fishing: {
-    intro: 'Everything that ever came out of the river is logged here. Each season, time and weather brings different fish.',
+    intro: 'Everything that ever came out of the lake is logged here. Each season, time and weather brings different fish.',
     progress: '{{n}} of {{total}} logged',
     unknown: '???',
     count: 'Caught {{n}}×',
     anytime: 'Any time',
     daytime: 'Daytime',
     go: 'Go fishing',
+    now: 'Right now: {{forecast}}.',
+    almanacHint: 'Missing one? Change the season, time and weather in the Almanac.',
+    almanac: 'Open the Almanac',
+    bitesNow: 'Biting now',
     hud: {
       cast: 'Cast the line',
+      again: 'Cast again',
       wait: 'Wait for the float to sink…',
+      nibble: 'Just a nibble… wait!',
       bite: 'A bite! Press now!',
       reel: 'Hold to reel · let go if the line gets tight',
+      reelToggle: 'Press to reel · press again to let go',
       caught: 'You caught: {{name}}!',
       new: 'New in the notebook!',
       early: 'Too early! The fish swam off.',
@@ -278,8 +288,9 @@ export const en: Dictionary = {
       slack: 'The line went slack and it got away.',
       notebook: 'Notebook',
       leave: 'Leave',
-      touch: 'Tap and hold the screen',
-      walk: 'A/D to leave'
+      space: 'Space',
+      click: 'or click the screen',
+      touch: 'Tap the screen'
     },
     items: {
       lambari: { name: 'Lambari', note: 'Small and restless: it nibbles the bait all the time.' },
@@ -297,7 +308,7 @@ export const en: Dictionary = {
       boot: { name: 'Old boot', note: 'Deprecated, but still in production.' },
       keyboard: { name: 'Keyboard without Esc', note: 'Explains why nobody can quit Vim.' },
       duck: { name: 'Rubber duck', note: 'Listened to all your bugs without judging.' },
-      'river-king': { name: 'River King', note: 'They say it only shows up at night, even more during storms.' }
+      'river-king': { name: 'Lake King', note: 'They say it only shows up at night, even more during storms.' }
     }
   },
   villagers: {
@@ -363,7 +374,7 @@ export const en: Dictionary = {
       konami: { title: 'Secret code', desc: '↑ ↑ ↓ ↓ ← → ← → B A' },
       'first-catch': { title: 'First bite', desc: 'Catch something at the bridge.' },
       angler: { title: 'Dedicated angler', desc: 'Go fishing 10 times.' },
-      'river-legend': { title: 'River legend', desc: 'Catch the River King.' },
+      'river-legend': { title: 'Lake legend', desc: 'Catch the Lake King.' },
       'full-notebook': { title: 'Full notebook', desc: 'Log everything in the fishing notebook.' }
     }
   },

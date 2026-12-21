@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { CATCHES, CatchDef } from '../../core/fishing/fishing.model';
+import { AtmosphereService } from '../../core/atmosphere/atmosphere.service';
+import { CATCHES, CatchDef, canBite } from '../../core/fishing/fishing.model';
 import { FishingService } from '../../core/fishing/fishing.service';
 import { I18nService, TranslationKey } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { UiService } from '../../core/ui/ui.service';
 import { WorldService } from '../../game/world/world.service';
 import { GameWindow } from '../../layout/game-window';
 import { PixelIcon } from '../../shared/pixel-icon';
 
 /**
  * The fishing notebook, the bridge's page: every catch, as a silhouette until it is caught, with
- * when it bites. "Go fishing" closes the page and hands the hero the rod.
+ * when it bites, and a way to the almanac to change that. "Go fishing" closes the page and hands the hero the rod.
  */
 @Component({
   selector: 'app-fishing',
@@ -23,6 +25,13 @@ import { PixelIcon } from '../../shared/pixel-icon';
           <app-icon name="fish" [scale]="2" />
           {{ 'fishing.progress' | t: { n: notebook.found(), total: notebook.total } }}
         </p>
+        <div class="weather">
+          <p>{{ 'fishing.now' | t: { forecast: atmosphere.forecast() } }} {{ 'fishing.almanacHint' | t }}</p>
+          <button type="button" class="px-btn" (click)="ui.open('almanac')">
+            <app-icon name="calendar" [scale]="2" />
+            {{ 'fishing.almanac' | t }}
+          </button>
+        </div>
         <ul class="grid">
           @for (item of items(); track item.def.id) {
             <li class="card" [class.is-unknown]="!item.count" [class.is-legend]="item.def.kind === 'legend'">
@@ -31,6 +40,9 @@ import { PixelIcon } from '../../shared/pixel-icon';
               </span>
               <strong class="name">{{ item.count ? (item.name | t) : ('fishing.unknown' | t) }}</strong>
               <span class="when">{{ item.when }}</span>
+              @if (item.now) {
+                <span class="now">{{ 'fishing.bitesNow' | t }}</span>
+              }
               @if (item.count) {
                 <span class="note">{{ item.note | t }}</span>
                 <span class="count">{{ 'fishing.count' | t: { n: item.count } }}</span>
@@ -100,6 +112,29 @@ import { PixelIcon } from '../../shared/pixel-icon';
       font-size: var(--fs-sm);
       color: var(--ink-muted);
     }
+    .weather {
+      display: grid;
+      justify-items: start;
+      gap: 8px;
+      padding: 10px 12px;
+      font-size: var(--fs-sm);
+      background: var(--parchment-2);
+      border: 2px solid var(--ink);
+    }
+    .weather p {
+      margin: 0;
+    }
+    .weather .px-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .now {
+      padding: 1px 6px;
+      font-size: var(--fs-xs);
+      color: #fff6d8;
+      background: var(--leaf-dark);
+    }
     .note {
       font-size: var(--fs-sm);
     }
@@ -114,17 +149,21 @@ import { PixelIcon } from '../../shared/pixel-icon';
 export class Fishing {
   protected readonly notebook = inject(FishingService);
   protected readonly world = inject(WorldService);
+  protected readonly atmosphere = inject(AtmosphereService);
+  protected readonly ui = inject(UiService);
   private readonly i18n = inject(I18nService);
 
   protected readonly items = computed(() => {
     const caught = this.notebook.caught();
+    const atmosphere = this.atmosphere.current();
     this.i18n.lang();
     return CATCHES.map((def) => ({
       def,
       count: caught[def.id] ?? 0,
       name: `fishing.items.${def.id}.name` as TranslationKey,
       note: `fishing.items.${def.id}.note` as TranslationKey,
-      when: this.when(def)
+      when: this.when(def),
+      now: canBite(def, atmosphere)
     }));
   });
 

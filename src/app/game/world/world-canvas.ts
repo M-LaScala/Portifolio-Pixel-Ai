@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, viewChild } from '@angular/core';
-import { TranslationKey } from '../../core/i18n/i18n.service';
+import { I18nService, TranslationKey } from '../../core/i18n/i18n.service';
 import { CatchId } from '../../core/fishing/fishing.model';
 import { PixelIcon } from '../../shared/pixel-icon';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -31,7 +31,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
           class="world__tag"
           [class.is-hover]="world.hovered() === tag.id"
           [class.is-here]="world.current() === tag.id"
-          [class.is-prompted]="world.prompt() === tag.id"
+          [class.is-prompted]="world.prompt() === tag.id || (tag.id === 'fishing' && !!world.fishing())"
           [style.--x]="tag.x"
           [style.--h]="tag.h"
         >
@@ -51,39 +51,22 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
         {{ 'world.interact' | t }} · {{ villagerName(thing) | t }}
       </button>
     }
+    <!-- Always in the page, so screen readers announce every change; a bite interrupts. -->
+    <p class="sr-only" role="status" [attr.aria-live]="world.fishing()?.phase === 'bite' ? 'assertive' : 'polite'">{{ fishText() }}</p>
     @if (world.fishing(); as f) {
       <!-- The fishing game: what to do now, plus the notebook and a way out. Presses go to the canvas. -->
-      <div class="fish" [class.is-bite]="f.phase === 'bite'" aria-live="polite">
-        <p class="fish__msg">
-          @switch (f.phase) {
-            @case ('ready') {
-              <kbd class="px-kbd">E</kbd> {{ 'fishing.hud.cast' | t }}
-            }
-            @case ('cast') {
-              {{ 'fishing.hud.wait' | t }}
-            }
-            @case ('wait') {
-              {{ 'fishing.hud.wait' | t }}
-            }
-            @case ('bite') {
-              <kbd class="px-kbd">E</kbd> {{ 'fishing.hud.bite' | t }}
-            }
-            @case ('reel') {
-              <kbd class="px-kbd">E</kbd> {{ 'fishing.hud.reel' | t }}
-            }
-            @case ('caught') {
-              {{ 'fishing.hud.caught' | t: { name: (itemName(f.catch!) | t) } }}
-              @if (f.first) {
-                <span class="fish__new">{{ 'fishing.hud.new' | t }}</span>
-              }
-            }
-            @case ('lost') {
-              {{ lostKey(f.reason) | t }}
-            }
+      <div class="fish" [class.is-bite]="f.phase === 'bite'">
+        <p class="fish__msg" aria-hidden="true">
+          {{ fishText() }}
+          @if (f.phase === 'caught' && f.first) {
+            <span class="fish__new">{{ 'fishing.hud.new' | t }}</span>
           }
         </p>
-        @if (f.phase === 'ready' || f.phase === 'reel') {
-          <p class="fish__touch">{{ 'fishing.hud.touch' | t }}</p>
+        @if (f.phase === 'ready' || f.phase === 'bite' || f.phase === 'reel') {
+          <p class="fish__how fish__how--keys" aria-hidden="true">
+            <kbd class="px-kbd">E</kbd> <kbd class="px-kbd">{{ 'fishing.hud.space' | t }}</kbd> {{ 'fishing.hud.click' | t }}
+          </p>
+          <p class="fish__how fish__how--touch" aria-hidden="true">{{ 'fishing.hud.touch' | t }}</p>
         }
         <div class="fish__actions">
           <button type="button" class="px-btn" (click)="world.openNotebook()">
@@ -167,7 +150,8 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
         transform: translate(-50%, -100%);
       }
     }
-    .world__tag.is-prompted {
+    /* Its prompt (or the fishing panel) already says the name: one label at a time. */
+    .world__tag.world__tag.is-prompted {
       opacity: 0;
     }
     /* Michael Jackson's name tag follows him around the yard. */
@@ -220,10 +204,16 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
       background: var(--gold);
       border: 2px solid var(--ink);
     }
-    .fish__touch {
-      display: none;
+    .fish__how {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       margin: 0;
       font-size: var(--fs-sm);
+      line-height: 1.6;
+    }
+    .fish__how--touch {
+      display: none;
     }
     .fish__actions {
       display: flex;
@@ -235,11 +225,12 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
       align-items: center;
       gap: 6px;
     }
-    @media (hover: none) {
-      .fish kbd {
+    /* Phones and tablets only: a touch laptop has a keyboard and a mouse too. */
+    @media (hover: none) and (pointer: coarse) {
+      .fish__how--keys {
         display: none;
       }
-      .fish__touch {
+      .fish__how--touch {
         display: block;
       }
     }
@@ -368,6 +359,7 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
 export class WorldCanvas {
   protected readonly world = inject(WorldService);
   protected readonly ui = inject(UiService);
+  private readonly i18n = inject(I18nService);
   private readonly sprites = inject(SpriteRegistry);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -388,6 +380,28 @@ export class WorldCanvas {
 
   protected labelKey(id: LocationId): TranslationKey {
     return LABEL_KEY[id];
+  }
+
+  /** What the fishing panel says, also read out by screen readers. */
+  protected fishText(): string {
+    const f = this.world.fishing();
+    if (!f) return '';
+    const hud = (key: 'cast' | 'again' | 'wait' | 'nibble' | 'bite' | 'reel' | 'reelToggle' | 'caught') => `fishing.hud.${key}` as const;
+    switch (f.phase) {
+      case 'ready':
+        return this.i18n.t(hud(f.again ? 'again' : 'cast'));
+      case 'cast':
+      case 'wait':
+        return this.i18n.t(hud(f.nibble ? 'nibble' : 'wait'));
+      case 'bite':
+        return this.i18n.t(hud('bite'));
+      case 'reel':
+        return this.i18n.t(hud(this.world.toggleReel() ? 'reelToggle' : 'reel'));
+      case 'caught':
+        return this.i18n.t(hud('caught'), { name: this.i18n.t(this.itemName(f.catch!)) });
+      case 'lost':
+        return this.i18n.t(this.lostKey(f.reason));
+    }
   }
 
   protected itemName(id: CatchId): TranslationKey {

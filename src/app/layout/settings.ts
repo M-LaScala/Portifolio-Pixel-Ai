@@ -100,6 +100,11 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
               <span>{{ 'settings.motion' | t }}</span>
             </label>
             <p class="hint">{{ 'settings.motionHint' | t }}</p>
+            <label class="toggle">
+              <input type="checkbox" [checked]="world.toggleReel()" (change)="world.setToggleReel($any($event.target).checked)" />
+              <span>{{ 'settings.toggleReel' | t }}</span>
+            </label>
+            <p class="hint">{{ 'settings.toggleReelHint' | t }}</p>
           }
           @case ('achievements') {
             <app-achievements-list />

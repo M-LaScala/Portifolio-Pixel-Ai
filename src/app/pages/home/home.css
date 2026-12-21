@@ -90,6 +90,13 @@
   animation: px-bob 0.8s steps(2) infinite;
 }
 
+.dialogue__fish {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
 /* The way around is the hotbar below: the dialogue only points at it. */
 .dialogue__hint {
   display: flex;
