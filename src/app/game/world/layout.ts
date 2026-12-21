@@ -190,10 +190,9 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.flowers, x: 1070, plane: 'main', seasons: ['spring'] },
   { sprite: ART.props.sunflower, x: 1070, plane: 'main', seasons: ['summer'] },
   // Past the east tower: the wild, the fishing bridge and the buried chest
-  // Past the bridge (on it they stood on the deck): the pine over the mushrooms, the bush behind the boulder
+  // Past the bridge (on it they stood on the deck): the pine over the mushrooms, the bush at its right end
   { sprite: ART.scenery.pine[1], x: 1298, plane: 'main', shake: true },
   { sprite: ART.scenery.bush[0], x: 1262, plane: 'main', shake: true, flip: true },
-  { sprite: ART.scenery.boulder[0], x: 1264, plane: 'front', dy: 2 },
   { sprite: ART.props.mushrooms, x: 1286, plane: 'main', seasons: ['autumn'] },
   { sprite: ART.scenery.oak[1], x: 1368, plane: 'main', shake: true },
   { sprite: ART.scenery.boulder[1], x: 1396, plane: 'front', dy: 2 },
