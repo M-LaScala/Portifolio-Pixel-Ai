@@ -52,3 +52,9 @@ Thumbs.db
 !/sprites-src/legado/
 # ...e os quadros do PixelLab com o conversor que os leva para o jogo
 !/sprites-src/pixellab/
+
+# Blind critiques of the site: kept locally only
+critiques/
+
+# Claude Code tools (critic agents, dev server launcher): kept locally only
+.claude/
