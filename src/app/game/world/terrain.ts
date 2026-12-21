@@ -170,6 +170,12 @@ export function groundImage(tokens: SeasonTokens, season: Season): PixelImage {
     for (let y = T; y < H; y++) {
       const n = hash2(x, y, 72);
       img.set(x, y, n < 0.12 ? tokens.dirt2 : n > 0.9 ? tokens.dirt0 : tokens.dirt1);
+      // Frost in winter: rime on the bank, thick under the snow line and thinning out downwards.
+      if (season === 'winter') {
+        const frost = hash2(x, y, 78);
+        const depth = (y - T) / (H - T);
+        if (frost < 0.45 - depth * 0.55) img.set(x, y, frost < 0.12 ? tokens.snow1 : tokens.snow0);
+      }
     }
     img.set(x, H - 1, tokens.dirt0);
     // Grass surface (trodden into a dirt path in front of each landmark).

@@ -1,8 +1,8 @@
 """PixelLab statue (a medieval scholar with an abacus) -> landmark.statue in
 src/app/game/sprites/library/landmarks.sprites.ts. Drawn from scratch for the platformer view.
 Retouches: the scholar's own pedestal came in perspective, so he stands on the flat front pedestal of
-try 2 instead; the wooden abacus becomes rubbed, golden bronze (it is a statue); </> is engraved on the
-pedestal's panel."""
+try 2 instead; the wooden abacus becomes rubbed, golden bronze (it is a statue); the green patina is
+dulled; </> is engraved on the pedestal's panel. Its winter variant comes from winter_to_ts.py."""
 import colorsys
 from PIL import Image
 
@@ -40,6 +40,16 @@ for y in range(min(ABACUS_MAX_Y, im.height)):
     h, s, v = colorsys.rgb_to_hsv(*[c / 255 for c in p[:3]])
     if 0.02 <= h <= 0.14 and s > 0.45:
       im.putpixel((x, y), GOLD.get(p[:3], (0xa8, 0x80, 0x3a)) + (255,))
+# The green patina was the most saturated colour on screen (jade, almost neon in the winter light):
+# it is dulled and darkened into the family of the moss and the pines.
+PATINA_SAT, PATINA_VAL = 0.6, 0.88
+for y in range(im.height):
+  for x in range(im.width):
+    p = im.getpixel((x, y))
+    if not p[3]: continue
+    h, s, v = colorsys.rgb_to_hsv(*[c / 255 for c in p[:3]])
+    if 0.25 <= h <= 0.5 and s > 0.2:
+      im.putpixel((x, y), tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h, s * PATINA_SAT, v * PATINA_VAL)) + (255,))
 for dx, dy in GLYPHS:
   im.putpixel((PLAQUE_AT[0] + dx, PLAQUE_AT[1] + dy), ENGRAVE + (255,))
 alpha = im.getchannel('A')
