@@ -80,7 +80,7 @@ export const ART = {
   },
   /** Trees, bushes and rocks: each kind has a few variations. */
   scenery: {
-    pine: ['tree.pine.0', 'tree.pine.1', 'tree.pine.2'],
+    pine: ['tree.pine.0', 'tree.pine.1'],
     oak: ['tree.oak.0', 'tree.oak.1', 'tree.oak.2'],
     blossom: ['tree.blossom.0'],
     bush: ['tree.bush.0', 'tree.bush.1', 'tree.bush.2'],

@@ -148,7 +148,6 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.props.billboard.pt, x: -168, plane: 'main', lang: 'pt' },
   { sprite: ART.props.billboard.en, x: -168, plane: 'main', lang: 'en' },
   // West woods
-  { sprite: ART.scenery.pine[2], x: -40, plane: 'main', shake: true },
   { sprite: ART.scenery.oak[2], x: 34, plane: 'main', shake: true },
   { sprite: ART.scenery.pine[0], x: 92, plane: 'main', shake: true },
   { sprite: ART.scenery.bush[0], x: 122, plane: 'main', shake: true },
@@ -197,7 +196,6 @@ export const SCENERY: readonly SceneryItem[] = [
   { sprite: ART.scenery.oak[1], x: 1368, plane: 'main', shake: true },
   { sprite: ART.scenery.boulder[1], x: 1396, plane: 'front', dy: 2 },
   { sprite: ART.scenery.pine[0], x: 1430, plane: 'main', shake: true },
-  { sprite: ART.scenery.oak[2], x: 1484, plane: 'main', shake: true },
   { sprite: ART.scenery.pine[1], x: 1536, plane: 'main', shake: true },
   // Foreground tufts that pass in front of the hero (the rocks above sit in front of it too)
   { sprite: ART.scenery.bush[1], x: 66, plane: 'front' },

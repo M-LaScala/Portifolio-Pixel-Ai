@@ -7,10 +7,11 @@ from PIL import Image
 HERE = os.path.dirname(__file__)
 RAW = os.path.join(HERE, '..', 'raw', 'trees')
 OUT = os.path.join(HERE, '..', '..', '..', 'src', 'app', 'game', 'sprites', 'procedural', 'tree-art.ts')
-# The three pines (small, medium, large: 100/110/140 px) are 2026-12-25 PixelLab redraws; the old
+# The two pines (small and medium: 100/109 px) are 2026-12-25 PixelLab redraws; the old
 # single pine.png stays in raw/ for comparison but is no longer exported.
-TREES = ['oak', 'oak-winter', 'cherry', 'cherry-winter', 'pine-s', 'pine-m', 'pine-l', 'bush']
-FILES = {'oak': 'oak-big.png', 'oak-winter': 'oak-big-winter.png', 'cherry': 'cherry.png', 'cherry-winter': 'cherry-winter.png', 'pine-s': 'pine-s.png', 'pine-m': 'pine-m.png', 'pine-l': 'pine-l.png', 'bush': 'bush.png'}
+# The medium oak (99 px, 2026-12-25) is a PixelLab edit of the old oak, so both match.
+TREES = ['oak', 'oak-winter', 'oak-m', 'oak-m-winter', 'cherry', 'cherry-winter', 'pine-s', 'pine-m', 'bush']
+FILES = {'oak': 'oak-big.png', 'oak-winter': 'oak-big-winter.png', 'oak-m': 'oak-m.png', 'oak-m-winter': 'oak-m-winter.png', 'cherry': 'cherry.png', 'cherry-winter': 'cherry-winter.png', 'pine-s': 'pine-s.png', 'pine-m': 'pine-m.png', 'bush': 'bush.png'}
 lum = lambda p: 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]
 
 def kind(p, blossom=False):
