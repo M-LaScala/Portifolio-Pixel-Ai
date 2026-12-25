@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { sessionStore } from '../platform/storage';
 
 export type Overlay = 'almanac' | 'settings' | null;
-export type SettingsTab = 'general' | 'achievements' | 'sprites';
+export type SettingsTab = 'general' | 'achievements' | 'fishing' | 'sprites';
 
 /** Global UI state: which overlay is open and whether the boot screen was already shown this session. */
 @Injectable({ providedIn: 'root' })

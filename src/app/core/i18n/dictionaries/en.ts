@@ -25,8 +25,7 @@ export const en: Dictionary = {
     projects: 'Projects',
     contact: 'Contact',
     cv: 'Resume',
-    notFound: 'Page not found',
-    fishing: 'Fishing notebook'
+    notFound: 'Page not found'
   },
   common: {
     close: 'Close',
@@ -54,6 +53,7 @@ export const en: Dictionary = {
     tabs: {
       general: 'General',
       achievements: 'Achievements',
+      fishing: 'Fishing',
       sprites: 'Sprites'
     },
     sound: 'Sound',
@@ -286,8 +286,7 @@ export const en: Dictionary = {
       missed: 'It got away…',
       snapped: 'The line snapped!',
       slack: 'The line went slack and it got away.',
-      notebook: 'Notebook',
-      leave: 'Leave',
+      close: 'Put the rod away',
       space: 'Space',
       click: 'or click the screen',
       touch: 'Tap the screen'

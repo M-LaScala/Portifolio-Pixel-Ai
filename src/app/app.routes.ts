@@ -15,6 +15,7 @@ export const routes: Routes = [
   { path: 'projects', ...page('projects', 'pages.projects'), loadComponent: () => import('./pages/projects/projects').then((m) => m.Projects) },
   { path: 'contact', ...page('contact', 'pages.contact'), loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact) },
   { path: 'cv', ...page('cv', 'pages.cv'), loadComponent: () => import('./pages/cv/cv').then((m) => m.Cv) },
-  { path: 'fishing', ...page('fishing', 'pages.fishing'), loadComponent: () => import('./pages/fishing/fishing').then((m) => m.Fishing) },
+  // The bridge is played in the world and its notebook is a settings tab: an old link lands at the fire.
+  { path: 'fishing', redirectTo: '' },
   { path: '**', ...page(null, 'pages.notFound'), loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound) }
 ];

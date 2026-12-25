@@ -9,6 +9,7 @@ import { WorldService } from '../game/world/world.service';
 import { PixelIcon } from '../shared/pixel-icon';
 import { PixelModal } from '../shared/pixel-modal';
 import { AchievementsList } from './achievements-list';
+import { FishingNotebook } from './fishing-notebook';
 import { SpriteLab } from './sprite-lab/sprite-lab';
 
 interface TabDef {
@@ -20,6 +21,7 @@ interface TabDef {
 const TABS: readonly TabDef[] = [
   { id: 'general', icon: 'gear', label: 'settings.tabs.general' },
   { id: 'achievements', icon: 'trophy', label: 'settings.tabs.achievements' },
+  { id: 'fishing', icon: 'notebook', label: 'settings.tabs.fishing' },
   { id: 'sprites', icon: 'gamepad', label: 'settings.tabs.sprites' }
 ];
 
@@ -30,10 +32,10 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
   { id: 'ambience', label: 'settings.volume.ambience' }
 ];
 
-/** Settings, opened from the gear in the HUD: sound and accessibility, achievements, the Sprite Lab (in place). */
+/** Settings, opened from the gear in the HUD: sound and accessibility, achievements, the fishing notebook, the Sprite Lab (in place). */
 @Component({
   selector: 'app-settings',
-  imports: [PixelModal, PixelIcon, TranslatePipe, AchievementsList, SpriteLab],
+  imports: [PixelModal, PixelIcon, TranslatePipe, AchievementsList, FishingNotebook, SpriteLab],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-pixel-modal [title]="'settings.title' | t" icon="gear" [fixed]="true" (closed)="ui.close()">
@@ -108,6 +110,9 @@ const CHANNELS: readonly { id: VolumeChannel; label: TranslationKey }[] = [
           }
           @case ('achievements') {
             <app-achievements-list />
+          }
+          @case ('fishing') {
+            <app-fishing-notebook />
           }
           @case ('sprites') {
             <p class="lead">{{ 'settings.spritesLead' | t: { n: spriteCount } }}</p>

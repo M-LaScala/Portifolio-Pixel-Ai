@@ -54,30 +54,29 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
     <!-- Always in the page, so screen readers announce every change; a bite interrupts. -->
     <p class="sr-only" role="status" [attr.aria-live]="world.fishing()?.phase === 'bite' ? 'assertive' : 'polite'">{{ fishText() }}</p>
     @if (world.fishing(); as f) {
-      <!-- The fishing game: what to do now, plus the notebook and a way out. Presses go to the canvas. -->
-      <div class="fish" [class.is-bite]="f.phase === 'bite'">
-        <p class="fish__msg" aria-hidden="true">
-          {{ fishText() }}
-          @if (f.phase === 'caught' && f.first) {
-            <span class="fish__new">{{ 'fishing.hud.new' | t }}</span>
-          }
-        </p>
-        @if (f.phase === 'ready' || f.phase === 'bite' || f.phase === 'reel') {
-          <p class="fish__how fish__how--keys" aria-hidden="true">
-            <kbd class="px-kbd">E</kbd> <kbd class="px-kbd">{{ 'fishing.hud.space' | t }}</kbd> {{ 'fishing.hud.click' | t }}
+      <!-- The fishing game: what to do now and the X that puts the rod away (the notebook is a settings
+           tab). Presses go to the canvas. -->
+      <!-- Waiting for a bite the bobber says it all: no panel at all (screen readers still hear the line
+           above; Esc or A/D put the rod away). -->
+      @if (f.phase !== 'cast' && f.phase !== 'wait') {
+        <div class="fish" [class.is-bite]="f.phase === 'bite'">
+          <button type="button" class="px-btn px-btn--icon px-btn--close px-btn--sm fish__close" (click)="world.stopFishing()" [attr.aria-label]="'fishing.hud.close' | t">
+            <app-icon name="close" [scale]="2" />
+          </button>
+          <p class="fish__msg" aria-hidden="true">
+            {{ fishText() }}
+            @if (f.phase === 'caught' && f.first) {
+              <span class="fish__new">{{ 'fishing.hud.new' | t }}</span>
+            }
           </p>
-          <p class="fish__how fish__how--touch" aria-hidden="true">{{ 'fishing.hud.touch' | t }}</p>
-        }
-        <div class="fish__actions">
-          <button type="button" class="px-btn" (click)="world.openNotebook()">
-            <app-icon name="notebook" [scale]="2" />
-            {{ 'fishing.hud.notebook' | t }}
-          </button>
-          <button type="button" class="px-btn" (click)="world.stopFishing()">
-            {{ 'fishing.hud.leave' | t }}
-          </button>
+          @if (f.phase === 'ready' || f.phase === 'bite' || f.phase === 'reel') {
+            <p class="fish__how fish__how--keys" aria-hidden="true">
+              <kbd class="px-kbd">E</kbd> <kbd class="px-kbd">{{ 'fishing.hud.space' | t }}</kbd> {{ 'fishing.hud.click' | t }}
+            </p>
+            <p class="fish__how fish__how--touch" aria-hidden="true">{{ 'fishing.hud.touch' | t }}</p>
+          }
         </div>
-      </div>
+      }
     }
     @if (world.speech(); as speech) {
       <p class="world__say" [style.--x]="villagerX(speech.id)" aria-live="polite">{{ speech.text }}</p>
@@ -174,8 +173,8 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
       justify-items: center;
       gap: 6px;
       width: max-content;
-      max-width: min(340px, 92vw);
-      padding: 8px 12px;
+      max-width: min(400px, 92vw);
+      padding: 8px 56px;
       text-align: center;
       color: var(--ink);
       background: var(--parchment);
@@ -215,15 +214,12 @@ const LABEL_KEY: Record<LocationId, TranslationKey> = {
     .fish__how--touch {
       display: none;
     }
-    .fish__actions {
-      display: flex;
-      gap: 8px;
+    /* The same X as every window, in the panel's top-right corner (the side padding keeps the text clear of it). */
+    .fish__close {
+      position: absolute;
+      top: 6px;
+      right: 6px;
       pointer-events: auto;
-    }
-    .fish__actions .px-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
     /* Phones and tablets only: a touch laptop has a keyboard and a mouse too. */
     @media (hover: none) and (pointer: coarse) {

@@ -28,8 +28,7 @@ export const pt = {
     projects: 'Projetos',
     contact: 'Contato',
     cv: 'Currículo',
-    notFound: 'Página não encontrada',
-    fishing: 'Caderno de pesca'
+    notFound: 'Página não encontrada'
   },
   common: {
     close: 'Fechar',
@@ -57,6 +56,7 @@ export const pt = {
     tabs: {
       general: 'Geral',
       achievements: 'Conquistas',
+      fishing: 'Pesca',
       sprites: 'Sprites'
     },
     sound: 'Som',
@@ -290,8 +290,7 @@ export const pt = {
       missed: 'Ele escapou…',
       snapped: 'A linha arrebentou!',
       slack: 'A linha afrouxou e ele fugiu.',
-      notebook: 'Caderno',
-      leave: 'Sair',
+      close: 'Guardar a vara',
       space: 'Espaço',
       click: 'ou clique na tela',
       touch: 'Toque na tela'

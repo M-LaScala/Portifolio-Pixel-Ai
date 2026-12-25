@@ -111,8 +111,8 @@ secreto clássico para descobrir.
 
 Na ponte depois da vila, `E` (ou um clique na ponte) pega a vara. `E`, `Espaço` ou um toque na tela lança a linha;
 quando a boia afunda e aparece o `!`, aperte de novo para fisgar. Depois, segure para puxar e solte quando a linha
-esticar: mantenha o ponteiro na faixa verde até a barra dourada encher. `A`/`D` ou `Esc` guardam a vara.
+esticar: mantenha o ponteiro na faixa verde até a barra dourada encher. O X do painel, `A`/`D` ou `Esc` guardam a vara.
 São 16 itens (12 peixes, 3 achados de dev e o lendário Rei do Rio), que mudam com a estação, a hora e o clima.
-O caderno de pesca (a página da ponte) guarda o que já foi pescado no navegador. Os itens ficam em
+O caderno de pesca (a aba Pesca das configurações) guarda o que já foi pescado no navegador. Os itens ficam em
 `src/app/core/fishing/fishing.model.ts`, os textos em `fishing.items` dos dicionários e os desenhos em
 `fish.sprites.ts` (gerados por `sprites-src/tools/build_lote12.py`).

@@ -1,61 +1,58 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { AtmosphereService } from '../../core/atmosphere/atmosphere.service';
-import { CATCHES, CatchDef, canBite } from '../../core/fishing/fishing.model';
-import { FishingService } from '../../core/fishing/fishing.service';
-import { I18nService, TranslationKey } from '../../core/i18n/i18n.service';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { UiService } from '../../core/ui/ui.service';
-import { WorldService } from '../../game/world/world.service';
-import { GameWindow } from '../../layout/game-window';
-import { PixelIcon } from '../../shared/pixel-icon';
+import { AtmosphereService } from '../core/atmosphere/atmosphere.service';
+import { CATCHES, CatchDef, canBite } from '../core/fishing/fishing.model';
+import { FishingService } from '../core/fishing/fishing.service';
+import { I18nService, TranslationKey } from '../core/i18n/i18n.service';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { UiService } from '../core/ui/ui.service';
+import { WorldService } from '../game/world/world.service';
+import { PixelIcon } from '../shared/pixel-icon';
 
 /**
- * The fishing notebook, the bridge's page: every catch, as a silhouette until it is caught, with
- * when it bites, and a way to the almanac to change that. "Go fishing" closes the page and hands the hero the rod.
+ * The fishing notebook, a tab of the settings: every catch, as a silhouette until it is caught, with
+ * when it bites, and a way to the almanac to change that. "Go fishing" closes the settings and hands the hero the rod.
  */
 @Component({
-  selector: 'app-fishing',
-  imports: [GameWindow, PixelIcon, TranslatePipe],
+  selector: 'app-fishing-notebook',
+  imports: [PixelIcon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-game-window [title]="'pages.fishing' | t" icon="notebook">
-      <div class="notebook">
-        <p class="lead">{{ 'fishing.intro' | t }}</p>
-        <p class="progress">
-          <app-icon name="fish" [scale]="2" />
-          {{ 'fishing.progress' | t: { n: notebook.found(), total: notebook.total } }}
-        </p>
-        <div class="weather">
-          <p>{{ 'fishing.now' | t: { forecast: atmosphere.forecast() } }} {{ 'fishing.almanacHint' | t }}</p>
-          <button type="button" class="px-btn" (click)="ui.open('almanac')">
-            <app-icon name="calendar" [scale]="2" />
-            {{ 'fishing.almanac' | t }}
-          </button>
-        </div>
-        <ul class="grid">
-          @for (item of items(); track item.def.id) {
-            <li class="card" [class.is-unknown]="!item.count" [class.is-legend]="item.def.kind === 'legend'">
-              <span class="art">
-                <app-icon [name]="item.def.sprite" [scale]="3" [alt]="item.count ? (item.name | t) : ''" />
-              </span>
-              <strong class="name">{{ item.count ? (item.name | t) : ('fishing.unknown' | t) }}</strong>
-              <span class="when">{{ item.when }}</span>
-              @if (item.now) {
-                <span class="now">{{ 'fishing.bitesNow' | t }}</span>
-              }
-              @if (item.count) {
-                <span class="note">{{ item.note | t }}</span>
-                <span class="count">{{ 'fishing.count' | t: { n: item.count } }}</span>
-              }
-            </li>
-          }
-        </ul>
-        <button type="button" class="px-btn px-btn--leaf go" (click)="world.fish()">
-          <app-icon name="rod" [scale]="2" />
-          {{ 'fishing.go' | t }}
+    <div class="notebook">
+      <p class="lead">{{ 'fishing.intro' | t }}</p>
+      <p class="progress">
+        <app-icon name="fish" [scale]="2" />
+        {{ 'fishing.progress' | t: { n: notebook.found(), total: notebook.total } }}
+      </p>
+      <div class="weather">
+        <p>{{ 'fishing.now' | t: { forecast: atmosphere.forecast() } }} {{ 'fishing.almanacHint' | t }}</p>
+        <button type="button" class="px-btn" (click)="ui.open('almanac')">
+          <app-icon name="calendar" [scale]="2" />
+          {{ 'fishing.almanac' | t }}
         </button>
       </div>
-    </app-game-window>
+      <ul class="grid">
+        @for (item of items(); track item.def.id) {
+          <li class="card" [class.is-unknown]="!item.count" [class.is-legend]="item.def.kind === 'legend'">
+            <span class="art">
+              <app-icon [name]="item.def.sprite" [scale]="3" [alt]="item.count ? (item.name | t) : ''" />
+            </span>
+            <strong class="name">{{ item.count ? (item.name | t) : ('fishing.unknown' | t) }}</strong>
+            <span class="when">{{ item.when }}</span>
+            @if (item.now) {
+              <span class="now">{{ 'fishing.bitesNow' | t }}</span>
+            }
+            @if (item.count) {
+              <span class="note">{{ item.note | t }}</span>
+              <span class="count">{{ 'fishing.count' | t: { n: item.count } }}</span>
+            }
+          </li>
+        }
+      </ul>
+      <button type="button" class="px-btn px-btn--leaf go" (click)="goFish()">
+        <app-icon name="rod" [scale]="2" />
+        {{ 'fishing.go' | t }}
+      </button>
+    </div>
   `,
   styles: `
     .notebook {
@@ -146,7 +143,7 @@ import { PixelIcon } from '../../shared/pixel-icon';
     }
   `
 })
-export class Fishing {
+export class FishingNotebook {
   protected readonly notebook = inject(FishingService);
   protected readonly world = inject(WorldService);
   protected readonly atmosphere = inject(AtmosphereService);
@@ -166,6 +163,11 @@ export class Fishing {
       now: canBite(def, atmosphere)
     }));
   });
+
+  protected goFish(): void {
+    this.ui.close();
+    this.world.fish();
+  }
 
   /** "Spring · Rain", "Night", or "Any time": when this catch bites. */
   private when(def: CatchDef): string {

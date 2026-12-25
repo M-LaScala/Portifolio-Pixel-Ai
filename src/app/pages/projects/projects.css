@@ -59,9 +59,15 @@
 
 .note__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
+}
+
+/* On a narrow card the status chip drops under the name instead of sticking out of the card. */
+.note__head .px-chip {
+  flex-shrink: 0;
 }
 
 .note__name {
