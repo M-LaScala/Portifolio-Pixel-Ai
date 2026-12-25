@@ -850,6 +850,7 @@ export class WorldEngine {
     const actorGlows = this.glows.length;
     const front = this.dissolve;
     front.clearRect(0, 0, W, H);
+    this.drawDugChest(front, camX, groundY);
     this.drawScenery(front, 'front', camX, groundY);
     if (liftSnow) {
       this.cutSnowLift(actors);
@@ -1459,21 +1460,34 @@ export class WorldEngine {
   /**
    * The buried chest (CV): a mound with the shovel until the hero digs, then the hole with the chest
    * in it (the hole's near wall drawn over the chest). Returns the height for the quest marker.
+   * Once dug, only the hole's back goes here: the chest and the near wall go in front of the actors
+   * (`drawDugChest`), so a hero standing on the spot is behind the hole instead of floating over it.
    */
   private drawDigSpot(ctx: CanvasRenderingContext2D, camX: number, groundY: number): number {
     const loc = LOCATIONS.cv;
-    const hit = { kind: 'location' as const, id: 'cv' as const };
-    const outline = this.hoverId === 'cv';
     if (!this.chestDug) {
-      const box = this.sprite(ctx, ART.props.digSpot, 0, loc.x, 0, camX, groundY, { hit, outline });
+      const box = this.sprite(ctx, ART.props.digSpot, 0, loc.x, 0, camX, groundY, {
+        hit: { kind: 'location', id: 'cv' },
+        outline: this.hoverId === 'cv'
+      });
       return box.h - (box.s.h - box.s.ay);
     }
-    const hole = this.sprite(ctx, ART.props.digSpot, 1, loc.x, 0, camX, groundY);
+    this.sprite(ctx, ART.props.digSpot, 1, loc.x, 0, camX, groundY);
+    return this.sprites.get(loc.sprite, this.season).h - CHEST_SINK;
+  }
+
+  /** The dug-up chest and the hole's near wall, drawn in front of the hero and the NPCs. */
+  private drawDugChest(ctx: CanvasRenderingContext2D, camX: number, groundY: number): void {
+    if (!this.chestDug) return;
+    const loc = LOCATIONS.cv;
+    const hole = this.sprites.get(ART.props.digSpot, this.season);
     const chest = this.sprites.get(loc.sprite, this.season);
-    const chestX = loc.x - hole.s.ax + 2 + chest.ax;
-    this.sprite(ctx, loc.sprite, this.chestOpen ? 1 : 0, chestX, CHEST_SINK, camX, groundY, { hit, outline });
+    const chestX = loc.x - hole.ax + 2 + chest.ax;
+    this.sprite(ctx, loc.sprite, this.chestOpen ? 1 : 0, chestX, CHEST_SINK, camX, groundY, {
+      hit: { kind: 'location', id: 'cv' },
+      outline: this.hoverId === 'cv'
+    });
     this.sprite(ctx, ART.props.digSpot, 2, loc.x, 0, camX, groundY);
-    return chest.h - CHEST_SINK;
   }
 
   /**
