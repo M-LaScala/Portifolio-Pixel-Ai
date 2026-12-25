@@ -7,23 +7,27 @@ from PIL import Image
 HERE = os.path.dirname(__file__)
 RAW = os.path.join(HERE, '..', 'raw', 'trees')
 OUT = os.path.join(HERE, '..', '..', '..', 'src', 'app', 'game', 'sprites', 'procedural', 'tree-art.ts')
-TREES = ['oak', 'oak-winter', 'cherry', 'cherry-winter', 'pine', 'pine-small', 'bush']
-FILES = {'oak': 'oak-big.png', 'oak-winter': 'oak-big-winter.png', 'cherry': 'cherry.png', 'cherry-winter': 'cherry-winter.png', 'pine': 'pine.png', 'pine-small': 'pine-small.png', 'bush': 'bush.png'}
+# The three pines (small, medium, large: 100/110/140 px) are 2026-12-25 PixelLab redraws; the old
+# single pine.png stays in raw/ for comparison but is no longer exported.
+TREES = ['oak', 'oak-winter', 'cherry', 'cherry-winter', 'pine-s', 'pine-m', 'pine-l', 'bush']
+FILES = {'oak': 'oak-big.png', 'oak-winter': 'oak-big-winter.png', 'cherry': 'cherry.png', 'cherry-winter': 'cherry-winter.png', 'pine-s': 'pine-s.png', 'pine-m': 'pine-m.png', 'pine-l': 'pine-l.png', 'bush': 'bush.png'}
 lum = lambda p: 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]
 
-def kind(p):
+def kind(p, blossom=False):
   h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in p[:3]))
   if v < 0.13: return 'o'
   # green leaves, or pink blossom (the cherry: its palest pinks are nearly white, and its dark
   # purple trunk shadows are bark, not blossom)
-  green = 55 <= h * 360 <= 190 and s > 0.15
-  pink = h * 360 >= 280 and v >= 0.35
+  # (up to 220: the new pines shade their needles with blue-teal, which is foliage, not bark)
+  green = 55 <= h * 360 <= 220 and s > 0.15
+  # (only the cherry has pink leaves: the pines shade their trunks with purple, which is bark)
+  pink = blossom and h * 360 >= 280 and v >= 0.35
   return 'L' if green or pink else 'B'
 
 def tone_map(path):
   im = Image.open(os.path.join(RAW, path)).convert('RGBA')
   px = {(x, y): im.getpixel((x, y)) for y in range(im.height) for x in range(im.width)}
-  solid = {k: (p, kind(p)) for k, p in px.items() if p[3] >= 128}
+  solid = {k: (p, kind(p, 'cherry' in path)) for k, p in px.items() if p[3] >= 128}
   def edges(g, n):
     v = sorted(lum(p) for p, k in solid.values() if k == g)
     return [v[int(len(v) * i / n)] for i in range(1, n)] if v else []

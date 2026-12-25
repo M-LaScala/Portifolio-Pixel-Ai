@@ -31,16 +31,17 @@ export const FLORA_SPRITES: ProceduralSpriteDef[] = [
   // The pink trees (in spring) are a PixelLab cherry, with its own bare winter drawing: 78 and 74 px
   proc('tree.oak.2', 'tree', (season, t) => [artTree('cherry', season, t, { leaf: 'leafB', seed: 303, grow: CHERRY_78 })]),
   proc('tree.blossom.0', 'tree', (season, t) => [artTree('cherry', season, t, { leaf: 'leaf', flip: true, blossom: true, seed: 404, grow: CHERRY_74 })]),
-  // The pines share one PixelLab pine, and the bushes one PixelLab bush (halved from 64 px wide)
-  proc('tree.pine.0', 'tree', (season, t) => [artTree('pine', season, t, { leaf: 'pine', seed: 505 })]),
-  proc('tree.pine.1', 'tree', (season, t) => [artTree('pine', season, t, { leaf: 'pine', flip: true, seed: 606 })]),
-  proc('tree.pine.2', 'tree', (season, t) => [artTree('pine', season, t, { leaf: 'pine', seed: 707 })]),
+  // Three PixelLab pines, small/medium/large (100, 109, 139 px); the bushes share one PixelLab bush
+  // (halved from 64 px wide)
+  proc('tree.pine.0', 'tree', (season, t) => [artTree('pine-s', season, t, { leaf: 'pine', seed: 505 })]),
+  proc('tree.pine.1', 'tree', (season, t) => [artTree('pine-m', season, t, { leaf: 'pine', flip: true, seed: 606 })]),
+  proc('tree.pine.2', 'tree', (season, t) => [artTree('pine-l', season, t, { leaf: 'pine', seed: 707 })]),
   proc('tree.bush.0', 'tree', (season, t) => [artTree('bush', season, t, { leaf: 'leaf', flowers: true, seed: 808 })]),
   proc('tree.bush.1', 'tree', (season, t) => [artTree('bush', season, t, { leaf: 'leafC', flip: true, flowers: true, seed: 909 })]),
   proc('tree.bush.2', 'tree', (season, t) => [artTree('bush', season, t, { leaf: 'leafB', flowers: true, seed: 1010 })]),
   // The middle row behind the buildings: smaller (0.7x) and cooler, so it reads as further away
   proc('tree.mid.oak', 'tree', (season, t) => [artTree('oak', season, t, { leaf: 'leafC', seed: 1313, scale: 0.7, cool: true })]),
-  proc('tree.mid.pine', 'tree', (season, t) => [artTree('pine', season, t, { leaf: 'pine', flip: true, seed: 1414, scale: 0.86, cool: true })]),
+  proc('tree.mid.pine', 'tree', (season, t) => [artTree('pine-s', season, t, { leaf: 'pine', flip: true, seed: 1414, scale: 0.75, cool: true })]),
   proc('prop.boulder.0', 'prop', (_season, t) => [boulder(1111, t, 24, 15)]),
   proc('prop.boulder.1', 'prop', (_season, t) => [boulder(1212, t, 16, 11)])
 ];
